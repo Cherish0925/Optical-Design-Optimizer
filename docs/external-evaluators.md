@@ -13,7 +13,13 @@ residual(x)
 jacobian(x)
 ```
 
-The residual vector should already contain the intended weighting so that (F(x)=\tfrac12 r(x)^\top r(x)). If an engine reports a scalar merit function with a different normalization, the adapter owns that conversion.
+The residual vector should already contain the intended weighting so that
+
+$$
+F(x)=\tfrac12 r(x)^\top r(x).
+$$
+
+If an engine reports a scalar merit function with a different normalization, the adapter owns that conversion.
 
 ## Zemax worker
 
