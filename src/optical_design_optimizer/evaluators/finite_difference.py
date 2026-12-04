@@ -1,0 +1,186 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from time import perf_counter
+
+import numpy as np
+
+from ..problem import Array, Bounds, EvaluationWork, ResidualEvaluator
+
+
+@dataclass(frozen=True)
+class FiniteDifferenceOptions:
+    method: str = "central"
+    relative_step: float | None = None
+    minimum_step: float = 1.0e-12
+
+    def validate(self) -> None:
+        if self.method not in {"central", "forward"}:
+            raise ValueError("method must be 'central' or 'forward'")
+        if self.relative_step is not None and self.relative_step <= 0.0:
+            raise ValueError("relative_step must be positive")
+        if self.minimum_step <= 0.0:
+            raise ValueError("minimum_step must be positive")
+
+
+class FiniteDifferenceLeastSquares:
+    """Add a bounds-aware numerical Jacobian to a residual evaluator.
+
+    The wrapped residual must already contain all intended weights. The wrapper
+    caches the most recent residual, so a solver can request ``residual(x)`` and
+    then ``jacobian(x)`` without paying for the centre point twice.
+    """
+
+    def __init__(
+        self,
+        evaluator: ResidualEvaluator,
+        options: FiniteDifferenceOptions | None = None,
+        step_scale: Array | None = None,
+    ) -> None:
+        self._evaluator = evaluator
+        self._options = options or FiniteDifferenceOptions()
+        self._options.validate()
+        self._n_variables = evaluator.n_variables
+        self._bounds = evaluator.bounds
+        self._bounds.validate(self._n_variables)
+        self._step_scale = None
+        if step_scale is not None:
+            scale = np.asarray(step_scale, dtype=float)
+            if scale.shape != (self._n_variables,):
+                raise ValueError("step_scale must have shape (n,)")
+            if np.any(~np.isfinite(scale)) or np.any(scale <= 0.0):
+                raise ValueError("step_scale must be finite and positive")
+            self._step_scale = scale.copy()
+        self._work = EvaluationWork()
+        self._cached_x: Array | None = None
+        self._cached_residual: Array | None = None
+
+    @property
+    def n_variables(self) -> int:
+        return self._n_variables
+
+    @property
+    def bounds(self) -> Bounds:
+        return self._bounds
+
+    @property
+    def work(self) -> EvaluationWork:
+        return self._work
+
+    def residual(self, x: Array) -> Array:
+        value = self._call_residual(np.asarray(x, dtype=float))
+        self._cached_x = np.asarray(x, dtype=float).copy()
+        self._cached_residual = value.copy()
+        return value
+
+    def jacobian(self, x: Array) -> Array:
+        x = np.asarray(x, dtype=float)
+        if x.shape != (self._n_variables,):
+            raise ValueError("x must have shape (n,)")
+
+        self._work = EvaluationWork(
+            residual_evaluations=self._work.residual_evaluations,
+            jacobian_evaluations=self._work.jacobian_evaluations,
+            jacobian_requests=self._work.jacobian_requests + 1,
+            residual_seconds=self._work.residual_seconds,
+            jacobian_seconds=self._work.jacobian_seconds,
+        )
+
+        if self._cached_x is not None and np.array_equal(x, self._cached_x):
+            centre = self._cached_residual.copy()  # type: ignore[union-attr]
+        else:
+            centre = self._call_residual(x)
+            self._cached_x = x.copy()
+            self._cached_residual = centre.copy()
+
+        jacobian = np.zeros((centre.size, self._n_variables), dtype=float)
+        eps = np.finfo(float).eps
+        default_relative = (
+            eps ** (1.0 / 3.0)
+            if self._options.method == "central"
+            else np.sqrt(eps)
+        )
+        relative = self._options.relative_step or default_relative
+
+        for index in range(self._n_variables):
+            if self._bounds.lower[index] == self._bounds.upper[index]:
+                continue
+
+            natural = (
+                max(1.0, abs(float(x[index])))
+                if self._step_scale is None
+                else max(abs(float(x[index])), float(self._step_scale[index]))
+            )
+            requested = max(self._options.minimum_step, relative * natural)
+            forward_room = float(self._bounds.upper[index] - x[index])
+            backward_room = float(x[index] - self._bounds.lower[index])
+
+            if self._options.method == "central":
+                symmetric = min(requested, forward_room, backward_room)
+                if symmetric >= self._options.minimum_step:
+                    plus = x.copy()
+                    minus = x.copy()
+                    plus[index] += symmetric
+                    minus[index] -= symmetric
+                    r_plus = self._call_residual(plus)
+                    r_minus = self._call_residual(minus)
+                    jacobian[:, index] = (r_plus - r_minus) / (2.0 * symmetric)
+                    continue
+
+            forward = min(requested, forward_room)
+            backward = min(requested, backward_room)
+            if forward >= backward and forward >= self._options.minimum_step:
+                if forward_room >= 2.0 * forward:
+                    plus_1 = x.copy()
+                    plus_2 = x.copy()
+                    plus_1[index] += forward
+                    plus_2[index] += 2.0 * forward
+                    jacobian[:, index] = (
+                        -3.0 * centre
+                        + 4.0 * self._call_residual(plus_1)
+                        - self._call_residual(plus_2)
+                    ) / (2.0 * forward)
+                else:
+                    plus = x.copy()
+                    plus[index] += forward
+                    jacobian[:, index] = (
+                        self._call_residual(plus) - centre
+                    ) / forward
+            elif backward >= self._options.minimum_step:
+                if backward_room >= 2.0 * backward:
+                    minus_1 = x.copy()
+                    minus_2 = x.copy()
+                    minus_1[index] -= backward
+                    minus_2[index] -= 2.0 * backward
+                    jacobian[:, index] = (
+                        3.0 * centre
+                        - 4.0 * self._call_residual(minus_1)
+                        + self._call_residual(minus_2)
+                    ) / (2.0 * backward)
+                else:
+                    minus = x.copy()
+                    minus[index] -= backward
+                    jacobian[:, index] = (
+                        centre - self._call_residual(minus)
+                    ) / backward
+
+        if not np.all(np.isfinite(jacobian)):
+            raise FloatingPointError("finite-difference jacobian is non-finite")
+        return jacobian
+
+    def _call_residual(self, x: Array) -> Array:
+        started = perf_counter()
+        value = np.asarray(self._evaluator.residual(x), dtype=float)
+        elapsed = perf_counter() - started
+        self._work = EvaluationWork(
+            residual_evaluations=self._work.residual_evaluations + 1,
+            jacobian_evaluations=self._work.jacobian_evaluations,
+            jacobian_requests=self._work.jacobian_requests,
+            residual_seconds=self._work.residual_seconds + elapsed,
+            jacobian_seconds=self._work.jacobian_seconds,
+        )
+        if value.ndim != 1:
+            raise ValueError("residual must be one-dimensional")
+        if not np.all(np.isfinite(value)):
+            raise FloatingPointError("residual contains non-finite values")
+        return value

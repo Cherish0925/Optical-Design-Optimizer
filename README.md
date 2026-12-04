@@ -1,106 +1,118 @@
 # Optical Design Optimizer
 
-High-performance local optimization for optical design.
+Local optimization algorithms for optical design.
 
-This project studies the update law
+This repository studies the update
 
 $$
-(x_k,r_k,J_k,L,U,h_k) \mapsto \Delta x_k
+(x_k,r_k,J_k,L,U,h_k)\mapsto \Delta x_k
 $$
 
-for optical merit-function minimization. A lens engine supplies residuals, merit values, Jacobians, variables, and bounds; this repository decides how the variables should move.
+for optical merit-function minimization. An optical engine owns lens loading, ray tracing, merit evaluation, derivatives, variables and constraints. This repository owns the numerical decision that moves the design.
 
-## Problem
+## Research target
 
-We consider weighted nonlinear least squares
+The practical target is a local optimizer that reaches lower merit values on real lens-design problems at competitive computational cost. The mathematical form is
 
 $$
 \min_{L\le x\le U} F(x),
 \qquad
-F(x)=\frac12 r(x)^\top W r(x).
+F(x)=\frac12\|r(x)\|_2^2,
 $$
 
-Classical optical local optimization is built around damped least squares / Levenberg–Marquardt. The short formula is not the difficult part. Performance is determined by the geometry around it: variable scaling, damping, rank deficiency, bounds, step length, model trust, Jacobian cost, and strongly coupled optical variables.
+where the evaluator returns an already weighted residual vector. If an optical engine uses a different scalar normalization, its adapter must preserve the engine's physical merit while exposing a consistent residual representation.
 
-The research target is a stronger **optical local optimizer**, not a larger collection of heuristics and not a generic benchmark score.
+Damped least squares / Levenberg–Marquardt is the reference family, not a predetermined final answer. The short equation
 
-## Design
+$$
+\min_p\|Jp+r\|_2^2+\lambda\|Dp\|_2^2
+$$
+
+leaves the important questions open: the metric $D$, damping, admissible step geometry, bounds, weak and coupled directions, derivative cost, model fidelity and the trajectory through local basins.
+
+## Architecture
 
 ```text
-lens / optical state
-        |
-        v
-+-------------------+
-| OpticalEvaluator  |  x -> residual, merit, Jacobian, bounds
-+-------------------+
-        |
-        v
-+-------------------+
-| LocalOptimizer    |  (x,r,J,bounds,history) -> step
-+-------------------+
-        |
-        v
-    new design
+                       optimizer research
+                              |
+                              v
++-----------------------------------------------------------+
+| Optical-Design-Optimizer                                  |
+| (x, residual, Jacobian, bounds, history) -> next design   |
++-----------------------------------------------------------+
+             ^                              ^
+             |                              |
+   analytic/public problems        external optical evaluator
+                                            |
+                               +------------+------------+
+                               |                         |
+                         Zemax / ZOS-API          other optical SDK
 ```
 
-Evaluators and optimizers are independent. The same optimizer can run against an analytic problem, a public nonlinear least-squares problem, a Zemax worker, or another optical engine without changing its mathematics.
+The optimizer never imports proprietary optical software. External engines implement the evaluator contract and remain in the environment in which they are licensed.
 
-## Research direction
+## What success means
 
-The first baseline is a numerically stable scaled DLS/LM implementation. Research concentrates on variables that can materially change optical-design performance:
+A meaningful comparison uses the same initial lens, variables, bounds, merit definition and optical evaluator. The primary quantities are:
 
-- the metric in which a step should be small;
-- when the local linear model is trustworthy;
-- how damping and step length should respond to actual reduction;
-- how bounds change the admissible geometry;
-- how to treat weak, redundant, or strongly coupled directions;
-- when a new Jacobian is worth its cost;
-- whether a low-dimensional subspace contains most useful optical motion;
-- how real lens trajectories differ from textbook least-squares problems.
+- final merit value and achieved lens state;
+- success across real lens families, not one hand-picked case;
+- wall time;
+- residual-vector evaluations;
+- native Jacobian evaluations and Jacobian requests;
+- behavior under unit changes, active bounds, near-rank structure and coupled variables.
 
-Public nonlinear least-squares problems are auxiliary instruments. Claims about optical design must ultimately come from real optical merit functions and real lens trajectories.
+A public nonlinear least-squares result is useful when it isolates a mathematical cause. It is not evidence of optical superiority by itself.
 
-## Current baseline
+## Current state
 
-The reference solver computes
+Implemented:
 
-$$
-\min_p \|Jp+r\|^2 + \lambda\|Dp\|^2
-$$
+- a compact scaled DLS/LM reference solver;
+- augmented least-squares steps without explicitly forming $J^\top J$;
+- Marquardt-style column scaling;
+- active/free treatment of box bounds;
+- damping updates from actual versus predicted reduction;
+- projected-gradient stopping in scaled coordinates;
+- bounds-aware finite-difference Jacobians when only residuals are available;
+- explicit accounting of primitive residual work, native Jacobian work and Jacobian requests;
+- analytic examples and numerical cases on Python 3.10, 3.12 and 3.13.
 
-through an augmented least-squares system rather than explicitly forming $J^\top J$. It uses Marquardt-style column scaling, a scaled projected-gradient stopping quantity, an active/free split at box bounds, and damping updates from actual versus predicted reduction.
+Not yet established:
 
-The baseline is deliberately small. It exists to make stronger update representations measurable; it is not presented as a new optical-design result.
+- a connection to a licensed optical engine;
+- a real-lens result;
+- equivalence between GUI and API merit evaluation;
+- superiority over a commercial optical optimizer.
 
-## Repository layout
+The next decisive step is a Windows Zemax worker that exposes the same lens state to the commercial reference optimizer and to the optimizer in this repository.
 
-```text
-src/optical_design_optimizer/
-    problem.py
-    optimizers/
-        dls.py
-    evaluators/
-        analytic.py
+## Start here
 
-examples/
-    rosenbrock.py
+For a coding or research agent:
 
-tests/
-    test_dls.py
+1. [`AGENTS.md`](AGENTS.md)
+2. [`docs/research-state.md`](docs/research-state.md)
+3. [`docs/research.md`](docs/research.md)
+4. [`docs/worker-contract.md`](docs/worker-contract.md)
+5. [`docs/experiment-design.md`](docs/experiment-design.md)
 
-docs/
-    research.md
-    external-evaluators.md
-    background.md
-```
+Background and external-engine notes:
 
-External optical engines belong behind the evaluator interface. Proprietary binaries, lens files, licenses, and private benchmark data are not stored in this public repository.
+- [`docs/background.md`](docs/background.md)
+- [`docs/external-evaluators.md`](docs/external-evaluators.md)
+- [`docs/zemax-characterization.md`](docs/zemax-characterization.md)
+- [`docs/references.md`](docs/references.md)
 
 ## Quick start
 
 ```bash
-python -m pip install -e .
+python -m pip install -e ".[test]"
+python -m pytest
 python examples/rosenbrock.py
+python examples/finite_difference.py
 ```
 
-The Rosenbrock example converges from $(-1.2,1)$ to $(1,1)$. Numerical cases in `tests/test_dls.py` cover unbounded nonlinear convergence, an active bound, variable rescaling across eight orders of magnitude, and simultaneous active/free variables.
+## Public and private material
+
+The repository is public. Proprietary lens files, optical-engine binaries, licenses, credentials, private merit-function settings and private benchmark results do not belong here. Keep them in a controlled workspace and connect them through an evaluator adapter.

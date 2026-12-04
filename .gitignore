@@ -4,5 +4,12 @@ __pycache__/
 .venv/
 dist/
 build/
-.private/
+.pytest_cache/
+.env
+.env.*
+*.lic
+*.key
+private/
 data/private/
+vendor-sdk/
+zemax-runtime/

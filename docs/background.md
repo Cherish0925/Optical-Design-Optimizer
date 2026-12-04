@@ -1,32 +1,22 @@
-# Optical local optimization: public background
+# Public background
 
-## Zemax OpticStudio
+## OpticStudio
 
-OpticStudio exposes Damped Least Squares as a local optimization algorithm through ZOS-API. The API supports selecting DLS, running automatic cycles, and reading initial and current merit values.
+OpticStudio documents two local optimization algorithms: Damped Least Squares and Orthogonal Descent. DLS uses numerical derivatives and is recommended for imaging and classical optical optimization; Orthogonal Descent is useful when the merit landscape is noisy or discontinuous. Both are local methods and depend on the starting point.
 
-Public reference:
-
-- ZOS-API local optimization interface: https://developer.synopsys.com/docs/zos-api-interface-2024-r2/interface_z_o_s_a_p_i_1_1_tools_1_1_optimization_1_1_i_local_optimization.xhtml
-- Ansys/Synopsys article on DLS and Orthogonal Descent: https://optics.synopsys.com/hc/en-us/articles/42661692035475-How-to-optimize-non-sequential-optical-systems
-
-The published guidance describes DLS as the preferred gradient-based method for classical imaging optimization, while Orthogonal Descent is useful when the merit landscape is less smooth.
+ZOS-API supports external programs in Python, C#, C++ and MATLAB. A standalone program can launch OpticStudio as a background process, and official samples include opening a sequential lens and running local optimization.
 
 ## CODE V
 
-Synopsys states publicly that CODE V local optimization is based on damped least squares and that proprietary enhancements include exact constraint handling and other optical-design-specific improvements. CODE V also provides Step Optimization for cases where traditional DLS convergence is inefficient.
+CODE V publicly describes its local optimization as damped least squares with proprietary optical-design enhancements, including exact constraint handling. It also advertises Step Optimization for some cases where traditional DLS is inefficient.
 
-Public references:
+## Consequence
 
-- CODE V brochure: https://www.synopsys.com/content/dam/synopsys/optical-solutions/documents/brochures/code-v-optical-design-software.pdf
-- Choosing Optical Design Software: https://www.synopsys.com/content/dam/synopsys/optical-solutions/documents/choosing/choosingopticaldesignsoftware.pdf
-
-## Consequence for this project
-
-Reimplementing the textbook DLS equation is insufficient. The research opportunity lies in the update geometry and information policy around it:
+The research target is not the textbook DLS equation alone. The relevant object is
 
 $$
-\text{metric} + \text{damping} + \text{step length} + \text{bounds}
-+ \text{subspace} + \text{Jacobian usage} + \text{trajectory}.
+\text{metric}+\text{damping}+\text{step geometry}+\text{constraints}
++\text{derivative policy}+\text{trajectory}.
 $$
 
-Zemax can also serve as an observable reference through its public API. Controlled runs under rescaling, bounds, different starting points, and different lens structures can reveal which behaviors matter in practice. The goal is an independently designed optimizer with better optical outcomes, not a binary-level reproduction of commercial software.
+Commercial methods are strong references, not proof that one fixed DLS formulation is optimal. The search space remains open wherever a different representation produces better real-lens outcomes.

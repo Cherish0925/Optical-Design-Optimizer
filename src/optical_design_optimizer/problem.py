@@ -24,41 +24,59 @@ class Bounds:
     def validate(self, n: int) -> None:
         if self.lower.shape != (n,) or self.upper.shape != (n,):
             raise ValueError("bounds must have shape (n,)")
+        if np.any(~np.isfinite(self.lower) & (self.lower != -np.inf)):
+            raise ValueError("lower bounds contain invalid values")
+        if np.any(~np.isfinite(self.upper) & (self.upper != np.inf)):
+            raise ValueError("upper bounds contain invalid values")
         if np.any(self.lower > self.upper):
             raise ValueError("lower bound exceeds upper bound")
 
     def project(self, x: Array) -> Array:
         return np.minimum(np.maximum(x, self.lower), self.upper)
 
-    def feasible_step_fraction(self, x: Array, step: Array) -> float:
-        alpha = 1.0
-        positive = step > 0.0
-        negative = step < 0.0
 
-        if np.any(positive):
-            room = (self.upper[positive] - x[positive]) / step[positive]
-            finite = room[np.isfinite(room)]
-            if finite.size:
-                alpha = min(alpha, float(np.min(finite)))
+@dataclass(frozen=True)
+class EvaluationWork:
+    """Primitive work performed by an evaluator.
 
-        if np.any(negative):
-            room = (self.lower[negative] - x[negative]) / step[negative]
-            finite = room[np.isfinite(room)]
-            if finite.size:
-                alpha = min(alpha, float(np.min(finite)))
+    ``residual_evaluations`` counts every optical residual-vector evaluation,
+    including calls used to form a finite-difference Jacobian.
+    ``jacobian_evaluations`` counts native/direct Jacobian evaluations.
+    ``jacobian_requests`` counts how often an optimizer requested a Jacobian.
+    """
 
-        return max(0.0, min(1.0, alpha))
+    residual_evaluations: int = 0
+    jacobian_evaluations: int = 0
+    jacobian_requests: int = 0
+    residual_seconds: float = 0.0
+    jacobian_seconds: float = 0.0
+
+    def __sub__(self, other: "EvaluationWork") -> "EvaluationWork":
+        return EvaluationWork(
+            residual_evaluations=self.residual_evaluations
+            - other.residual_evaluations,
+            jacobian_evaluations=self.jacobian_evaluations
+            - other.jacobian_evaluations,
+            jacobian_requests=self.jacobian_requests - other.jacobian_requests,
+            residual_seconds=self.residual_seconds - other.residual_seconds,
+            jacobian_seconds=self.jacobian_seconds - other.jacobian_seconds,
+        )
 
 
-class LeastSquaresEvaluator(Protocol):
+class ResidualEvaluator(Protocol):
     @property
     def n_variables(self) -> int: ...
 
     @property
     def bounds(self) -> Bounds: ...
 
+    @property
+    def work(self) -> EvaluationWork: ...
+
     def residual(self, x: Array) -> Array: ...
 
+
+class LeastSquaresEvaluator(ResidualEvaluator, Protocol):
     def jacobian(self, x: Array) -> Array: ...
 
 
@@ -90,4 +108,8 @@ class SolveResult:
     iterations: int
     residual_evaluations: int
     jacobian_evaluations: int
+    jacobian_requests: int
+    residual_seconds: float
+    jacobian_seconds: float
+    elapsed_seconds: float
     history: tuple[IterationRecord, ...]

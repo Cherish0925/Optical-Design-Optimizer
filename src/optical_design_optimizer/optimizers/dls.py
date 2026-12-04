@@ -1,16 +1,18 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from time import perf_counter
 
 import numpy as np
 
-from ..problem import Array, IterationRecord, LeastSquaresEvaluator, SolveResult
+from ..problem import Array, EvaluationWork, IterationRecord, LeastSquaresEvaluator, SolveResult
 
 
 @dataclass(frozen=True)
 class DLSOptions:
     max_iterations: int = 200
     max_residual_evaluations: int = 2000
+    max_jacobian_requests: int = 1000
     initial_damping: float = 1.0e-3
     minimum_damping: float = 1.0e-15
     maximum_damping: float = 1.0e15
@@ -49,13 +51,11 @@ class DampedLeastSquares:
             raise ValueError("x0 must have shape (n,)")
         x = bounds.project(x)
 
-        nf = 0
-        nJ = 0
+        work_start = evaluator.work
+        time_start = perf_counter()
 
         r = evaluator.residual(x)
-        nf += 1
         J = evaluator.jacobian(x)
-        nJ += 1
         self._validate_shapes(r, J, n)
 
         merit = 0.5 * float(r @ r)
@@ -67,13 +67,34 @@ class DampedLeastSquares:
         history: list[IterationRecord] = []
 
         for iteration in range(o.max_iterations):
+            if self._budget_exhausted(evaluator.work - work_start, o):
+                return self._result(
+                    evaluator,
+                    work_start,
+                    time_start,
+                    x,
+                    r,
+                    merit,
+                    self._budget_status(evaluator.work - work_start, o),
+                    iteration,
+                    history,
+                )
+
             gradient = J.T @ r
             pg = self._projected_gradient(x, gradient, bounds.lower, bounds.upper)
             pg_inf = float(np.linalg.norm(pg / scale, ord=np.inf))
 
             if pg_inf <= o.gradient_tolerance:
                 return self._result(
-                    x, r, merit, "projected_gradient", iteration, nf, nJ, history
+                    evaluator,
+                    work_start,
+                    time_start,
+                    x,
+                    r,
+                    merit,
+                    "projected_gradient",
+                    iteration,
+                    history,
                 )
 
             accepted = False
@@ -81,20 +102,26 @@ class DampedLeastSquares:
             last_scaled_norm = 0.0
             last_ratio = float("-inf")
 
-            while nf < o.max_residual_evaluations:
+            while not self._budget_exhausted(evaluator.work - work_start, o):
                 active = self._active_outward_mask(
                     x, gradient, bounds.lower, bounds.upper
                 )
                 free = ~active
                 if not np.any(free):
                     return self._result(
-                        x, r, merit, "projected_gradient", iteration, nf, nJ, history
+                        evaluator,
+                        work_start,
+                        time_start,
+                        x,
+                        r,
+                        merit,
+                        "projected_gradient",
+                        iteration,
+                        history,
                     )
 
                 step = np.zeros(n, dtype=float)
-                step[free] = self._step(
-                    J[:, free], r, scale[free], damping
-                )
+                step[free] = self._step(J[:, free], r, scale[free], damping)
                 trial_x = bounds.project(x + step)
                 step = trial_x - x
 
@@ -105,7 +132,15 @@ class DampedLeastSquares:
                     1.0 + float(np.linalg.norm(scale * x))
                 ):
                     return self._result(
-                        x, r, merit, "step", iteration, nf, nJ, history
+                        evaluator,
+                        work_start,
+                        time_start,
+                        x,
+                        r,
+                        merit,
+                        "step",
+                        iteration,
+                        history,
                     )
 
                 linear_residual = r + J @ step
@@ -119,7 +154,6 @@ class DampedLeastSquares:
                     continue
 
                 trial_r = evaluator.residual(trial_x)
-                nf += 1
                 trial_merit = 0.5 * float(trial_r @ trial_r)
                 actual = merit - trial_merit
                 ratio = actual / predicted
@@ -130,7 +164,6 @@ class DampedLeastSquares:
                     r = trial_r
                     merit = trial_merit
                     J = evaluator.jacobian(x)
-                    nJ += 1
                     self._validate_shapes(r, J, n)
 
                     norms = np.linalg.norm(J, axis=0)
@@ -139,9 +172,7 @@ class DampedLeastSquares:
                         scale[informative], norms[informative]
                     )
 
-                    damping *= max(
-                        1.0 / 3.0, 1.0 - (2.0 * ratio - 1.0) ** 3
-                    )
+                    damping *= max(1.0 / 3.0, 1.0 - (2.0 * ratio - 1.0) ** 3)
                     damping = max(o.minimum_damping, damping)
                     growth = 2.0
                     accepted = True
@@ -165,13 +196,22 @@ class DampedLeastSquares:
             )
 
             if not accepted:
+                work = evaluator.work - work_start
                 status = (
-                    "residual_budget"
-                    if nf >= o.max_residual_evaluations
+                    self._budget_status(work, o)
+                    if self._budget_exhausted(work, o)
                     else "damping_limit"
                 )
                 return self._result(
-                    x, r, merit, status, iteration + 1, nf, nJ, history
+                    evaluator,
+                    work_start,
+                    time_start,
+                    x,
+                    r,
+                    merit,
+                    status,
+                    iteration + 1,
+                    history,
                 )
 
             if previous_merit - merit <= o.merit_tolerance * max(
@@ -185,11 +225,27 @@ class DampedLeastSquares:
                     <= o.gradient_tolerance
                 ):
                     return self._result(
-                        x, r, merit, "merit", iteration + 1, nf, nJ, history
+                        evaluator,
+                        work_start,
+                        time_start,
+                        x,
+                        r,
+                        merit,
+                        "merit",
+                        iteration + 1,
+                        history,
                     )
 
         return self._result(
-            x, r, merit, "iteration_limit", o.max_iterations, nf, nJ, history
+            evaluator,
+            work_start,
+            time_start,
+            x,
+            r,
+            merit,
+            "iteration_limit",
+            o.max_iterations,
+            history,
         )
 
     @staticmethod
@@ -222,6 +278,19 @@ class DampedLeastSquares:
         return pg
 
     @staticmethod
+    def _budget_exhausted(work: EvaluationWork, options: DLSOptions) -> bool:
+        return (
+            work.residual_evaluations >= options.max_residual_evaluations
+            or work.jacobian_requests >= options.max_jacobian_requests
+        )
+
+    @staticmethod
+    def _budget_status(work: EvaluationWork, options: DLSOptions) -> str:
+        if work.residual_evaluations >= options.max_residual_evaluations:
+            return "residual_budget"
+        return "jacobian_budget"
+
+    @staticmethod
     def _validate_shapes(r: Array, J: Array, n: int) -> None:
         if r.ndim != 1:
             raise ValueError("residual must be one-dimensional")
@@ -230,22 +299,28 @@ class DampedLeastSquares:
 
     @staticmethod
     def _result(
+        evaluator: LeastSquaresEvaluator,
+        work_start: EvaluationWork,
+        time_start: float,
         x: Array,
         r: Array,
         merit: float,
         status: str,
         iterations: int,
-        nf: int,
-        nJ: int,
         history: list[IterationRecord],
     ) -> SolveResult:
+        work = evaluator.work - work_start
         return SolveResult(
             x=x.copy(),
             merit=float(merit),
             residual=r.copy(),
             status=status,
             iterations=int(iterations),
-            residual_evaluations=int(nf),
-            jacobian_evaluations=int(nJ),
+            residual_evaluations=work.residual_evaluations,
+            jacobian_evaluations=work.jacobian_evaluations,
+            jacobian_requests=work.jacobian_requests,
+            residual_seconds=work.residual_seconds,
+            jacobian_seconds=work.jacobian_seconds,
+            elapsed_seconds=perf_counter() - time_start,
             history=tuple(history),
         )

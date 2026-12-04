@@ -1,72 +1,67 @@
 # Zemax behavior characterization
 
-Zemax is useful here as an observable reference optimizer. The most valuable question is not which private implementation detail it contains, but which mathematical behavior makes its optical trajectories strong.
+Zemax is an observable reference optimizer. The useful scientific question is which mathematical behavior makes its optical trajectories strong and where that behavior is systematically limited.
 
-With ZOS-API available on a licensed Windows worker, characterize the effective map
+Treat the commercial optimizer as
 
 $$
-\mathcal Z:(x,\text{lens},\text{merit settings})\mapsto x_{\mathrm{final}}
+\mathcal Z:(x,\text{lens},\text{merit settings})\mapsto x_{\mathrm{final}}.
 $$
 
-and, where the API exposes enough intermediate state, the local update behavior.
+Use only information exposed by ordinary software operation and ZOS-API. The purpose is independent mathematical understanding and a stronger optimizer, not binary-level reproduction.
 
-## Experiments with high information value
-
-### Variable reparameterization
+## Variable reparameterization
 
 Represent the same physical degree of freedom in different units,
 
 $$
-x = S y,
+x=Sy,
 $$
 
-with diagonal $S$ spanning several orders of magnitude. Compare the physical trajectories after transforming back. This directly probes whether the optimizer is close to unit-invariant and constrains the effective scaling metric.
+with diagonal $S$ spanning several orders of magnitude. Transform trajectories back to physical coordinates. This constrains the effective scaling metric and reveals whether unit changes alter basin selection.
 
-### Merit scaling and weighting
+## Merit weighting
 
-Scale residual groups or merit-function weights while preserving the location of the physical optimum. The response distinguishes a raw-gradient policy from a Gauss–Newton/DLS policy whose damping is tied to $J^\top J$, and reveals how strongly weighting influences step geometry rather than only the objective.
+Scale residual groups or operand weights while preserving the intended physical optimum. The response distinguishes raw-gradient behavior from a least-squares geometry tied to $J^\top J$ and shows whether weighting changes only the objective or also the effective step metric.
 
-### Weak and redundant directions
+## Weak and redundant directions
 
-Construct or select lens states in which two variables have nearly dependent sensitivities. Follow how the optimizer moves as the smallest singular value of $J$ changes. This exposes whether useful behavior comes from truncation, damping, variable scaling, or another treatment of near-rank structure.
+Use lens states in which variables have nearly dependent sensitivities. Follow behavior as the smallest singular value of $J$ changes. This separates damping, truncation, scaling and other treatments of near-rank structure.
 
-### Active bounds
+## Active bounds
 
-Move a solution toward a thickness, curvature, or other admissible bound and compare trajectories before and after the bound becomes active. This separates penalty-like behavior from projection, active-set, reflective, or other feasible-set geometry.
+Move a solution toward a thickness, curvature or other admissible bound. Compare trajectories before and after the bound becomes active. This reveals the effective feasible-set geometry.
 
-### Starting scale and basin selection
+## Starting state and basin
 
-Run identical lens forms from controlled perturbations of the same starting design. Record final merit, final variables, runtime, and the basin reached. Local convergence speed and basin quality are different properties; a method can be faster locally yet consistently land in a worse lens form.
+Run controlled perturbations of one lens form. Record final merit, variables and time. Local convergence speed and basin quality are different properties.
 
-### Jacobian economics
+## Derivative economics
 
-When comparable information is available, measure how much progress is obtained per expensive derivative evaluation rather than per outer iteration. This is especially important when an external optical engine makes Jacobian calls much more expensive than residual evaluations.
+Measure progress per residual evaluation, native Jacobian evaluation and wall time. A method that uses fewer outer iterations can still be more expensive if each derivative is costly.
 
-## Model fitting
+## Candidate explanations
 
-Candidate explanations should remain small. Examples are
-
-$$
-(J^\top J + \lambda D^\top D)p=-J^\top r,
-$$
-
-a trust-region form
+Keep candidate models small, for example
 
 $$
-\min_p \|Jp+r\|^2
+(J^\top J+\lambda D^\top D)p=-J^\top r
+$$
+
+or
+
+$$
+\min_p\|Jp+r\|^2
 \quad\text{s.t.}\quad
-\|Dp\|\le \Delta,
+\|Dp\|\le\Delta.
 $$
 
-or a low-dimensional/subspace variant.
+A candidate is useful when one set of state variables predicts behavior across several structurally different experiments. A separate rule for every lens teaches little.
 
-A candidate is useful when one set of state variables predicts behavior across several structurally different experiments. Adding a separate rule for every lens teaches little.
+## Research output
 
-## Research use
+The characterization should identify:
 
-The characterization has two outputs:
-
-1. identify which parts of commercial behavior already explain the performance gap;
-2. expose regimes where the commercial update is systematically weak.
-
-The second output is the more valuable one. It turns the commercial optimizer from a score to beat into a source of precise research questions for an independently designed optical optimizer.
+1. which public mathematical ingredients explain the observed commercial behavior;
+2. which optical structures remain poorly handled;
+3. what independent update representation could improve those structures.

@@ -11,10 +11,12 @@ def test_rosenbrock_reaches_minimum():
     def J(x):
         return np.array([[-20.0 * x[0], 10.0], [-1.0, 0.0]])
 
-    p = AnalyticLeastSquares(r, J, 2)
-    out = DampedLeastSquares().solve(p, np.array([-1.2, 1.0]))
-    assert out.merit < 1e-18
-    assert np.linalg.norm(out.x - np.ones(2)) < 1e-8
+    problem = AnalyticLeastSquares(r, J, 2)
+    result = DampedLeastSquares().solve(problem, np.array([-1.2, 1.0]))
+    assert result.merit < 1e-18
+    assert np.linalg.norm(result.x - np.ones(2)) < 1e-8
+    assert result.residual_evaluations > 0
+    assert result.jacobian_evaluations == result.jacobian_requests
 
 
 def test_box_bound_is_respected():
@@ -25,23 +27,23 @@ def test_box_bound_is_respected():
         return np.array([[1.0]])
 
     bounds = Bounds(np.array([-1.0]), np.array([2.0]))
-    p = AnalyticLeastSquares(r, J, 1, bounds)
-    out = DampedLeastSquares().solve(p, np.array([0.0]))
-    assert out.x[0] <= 2.0 + 1e-12
-    assert abs(out.x[0] - 2.0) < 1e-8
+    problem = AnalyticLeastSquares(r, J, 1, bounds)
+    result = DampedLeastSquares().solve(problem, np.array([0.0]))
+    assert result.x[0] <= 2.0 + 1e-12
+    assert abs(result.x[0] - 2.0) < 1e-8
 
 
 def test_variable_rescaling_preserves_physical_solution():
-    for s in (1e-4, 1e4):
-        def r(x, s=s):
-            return np.array([s * x[0] - 2.0])
+    for scale in (1e-4, 1e4):
+        def r(x, scale=scale):
+            return np.array([scale * x[0] - 2.0])
 
-        def J(x, s=s):
-            return np.array([[s]])
+        def J(x, scale=scale):
+            return np.array([[scale]])
 
-        p = AnalyticLeastSquares(r, J, 1)
-        out = DampedLeastSquares().solve(p, np.array([0.0]))
-        assert abs(s * out.x[0] - 2.0) < 1e-8
+        problem = AnalyticLeastSquares(r, J, 1)
+        result = DampedLeastSquares().solve(problem, np.array([0.0]))
+        assert abs(scale * result.x[0] - 2.0) < 1e-8
 
 
 def test_active_bound_does_not_freeze_other_variables():
@@ -52,7 +54,7 @@ def test_active_bound_does_not_freeze_other_variables():
         return np.eye(2)
 
     bounds = Bounds(np.array([0.0, -10.0]), np.array([10.0, 10.0]))
-    p = AnalyticLeastSquares(r, J, 2, bounds)
-    out = DampedLeastSquares().solve(p, np.array([0.0, 0.0]))
-    assert abs(out.x[0]) < 1e-12
-    assert abs(out.x[1] - 3.0) < 1e-8
+    problem = AnalyticLeastSquares(r, J, 2, bounds)
+    result = DampedLeastSquares().solve(problem, np.array([0.0, 0.0]))
+    assert abs(result.x[0]) < 1e-12
+    assert abs(result.x[1] - 3.0) < 1e-8
