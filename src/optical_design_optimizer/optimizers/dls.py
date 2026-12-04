@@ -81,8 +81,21 @@ class DampedLeastSquares:
             last_ratio = float("-inf")
 
             while nf < o.max_residual_evaluations:
-                step = self._step(J, r, scale, damping)
-                step *= bounds.feasible_step_fraction(x, step)
+                active = self._active_outward_mask(
+                    x, gradient, bounds.lower, bounds.upper
+                )
+                free = ~active
+                if not np.any(free):
+                    return self._result(
+                        x, r, merit, "projected_gradient", iteration, nf, nJ, history
+                    )
+
+                step = np.zeros(n, dtype=float)
+                step[free] = self._step(
+                    J[:, free], r, scale[free], damping
+                )
+                trial_x = bounds.project(x + step)
+                step = trial_x - x
 
                 scaled_norm = float(np.linalg.norm(scale * step))
                 last_scaled_norm = scaled_norm
@@ -104,7 +117,6 @@ class DampedLeastSquares:
                         break
                     continue
 
-                trial_x = x + step
                 trial_r = evaluator.residual(trial_x)
                 nf += 1
                 trial_merit = 0.5 * float(trial_r @ trial_r)
@@ -186,6 +198,15 @@ class DampedLeastSquares:
         rhs = np.concatenate((-r, np.zeros(n, dtype=float)))
         step, *_ = np.linalg.lstsq(augmented, rhs, rcond=None)
         return np.asarray(step, dtype=float)
+
+    @staticmethod
+    def _active_outward_mask(
+        x: Array, gradient: Array, lower: Array, upper: Array
+    ) -> Array:
+        tol = 32.0 * np.finfo(float).eps * (1.0 + np.abs(x))
+        at_lower = x <= lower + tol
+        at_upper = x >= upper - tol
+        return (at_lower & (gradient > 0.0)) | (at_upper & (gradient < 0.0))
 
     @staticmethod
     def _projected_gradient(
