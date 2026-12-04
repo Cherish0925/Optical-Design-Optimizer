@@ -29,9 +29,10 @@ class DampedLeastSquares:
         min_p ||J p + r||^2 + lambda ||D p||^2,
 
     using an augmented least-squares system rather than explicitly forming
-    J.T @ J. D is a Marquardt column scaling. Bounds shorten the proposed step
-    along its ray. Damping follows the agreement between predicted and actual
-    reduction.
+    J.T @ J. D is a Marquardt column scaling. Variables whose active bounds
+    block the descent direction are held fixed while the remaining variables
+    solve the reduced DLS system. Damping follows the agreement between
+    predicted and actual reduction.
     """
 
     def __init__(self, options: DLSOptions | None = None) -> None:
