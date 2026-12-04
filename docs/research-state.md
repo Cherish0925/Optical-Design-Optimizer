@@ -12,7 +12,7 @@
 
 ## External target
 
-The first optical integration target is Zemax OpticStudio 2024 R1 through ZOS-API on Windows. The Linux research system should call a persistent Windows worker. OptiX or another vendor SDK may be added later behind the same evaluator contract; it is not required for the first Zemax-based comparison.
+The first optical integration target is the configured Zemax OpticStudio release through ZOS-API on Windows. The Linux research system should call a persistent Windows worker. OptiX or another vendor SDK may be added later behind the same evaluator contract; it is not required for the first Zemax-based comparison.
 
 ## Unknown
 

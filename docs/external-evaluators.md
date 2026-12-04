@@ -29,7 +29,7 @@ persistent Windows worker
         |
         | ZOS-API
         v
-OpticStudio 2024 R1
+configured OpticStudio release
 ```
 
 Keep OpticStudio alive across evaluations. Repeated application startup would contaminate numerical timing and waste a license seat.

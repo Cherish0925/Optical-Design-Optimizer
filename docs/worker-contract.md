@@ -23,9 +23,9 @@ Output:
 ```json
 {
   "session": "opaque-id",
-  "engine": "OpticStudio 2024 R1",
-  "n_variables": 56,
-  "n_residuals": 6460,
+  "engine": "configured OpticStudio release",
+  "n_variables": null,
+  "n_residuals": null,
   "capabilities": {
     "residual_vector": true,
     "native_jacobian": false,
@@ -35,7 +35,7 @@ Output:
 }
 ```
 
-The numerical values above are illustrative. The worker must report actual values from the loaded lens.
+The worker fills the dimensions from the loaded lens; the example contains no lens-specific values.
 
 ### Describe
 
