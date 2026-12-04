@@ -8,6 +8,7 @@
 - The repository contains a functioning scaled DLS/LM reference solver on analytic problems.
 - The solver uses an augmented least-squares system, an active/free split at box bounds and scaled projected-gradient stopping.
 - A bounds-aware finite-difference evaluator can provide a Jacobian when an external engine exposes residuals but no native derivative matrix.
+- A persistent worker, subprocess/SSH client and paired comparison command are implemented. Analytic transport tests cover session isolation, state restoration and cost recording; real optical validation remains outstanding. See [worker usage](zemax-worker.md).
 - No result in this repository currently establishes better optical performance than Zemax, CODE V or another commercial system.
 
 ## External target

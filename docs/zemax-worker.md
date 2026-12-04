@@ -1,0 +1,116 @@
+# Direct Zemax worker
+
+The worker keeps one licensed OpticStudio Standalone instance alive for a lens
+session. The Linux optimizer uses a persistent JSON-lines connection, normally
+over SSH. No network listener, MCP server or GUI automation is required.
+
+## Install
+
+On Windows, install OpticStudio and verify that it opens under the worker's
+Windows account. Install this repository in a separate Python environment:
+
+```powershell
+python -m venv C:\OpticalDesign\venv
+C:\OpticalDesign\venv\Scripts\python.exe -m pip install ".[zemax]"
+C:\OpticalDesign\venv\Scripts\python.exe -m optical_design_optimizer.zemax.worker --workspace C:\OpticalDesign\runs
+```
+
+The last command reads requests from stdin. Each line is one request:
+
+```json
+{"id":1,"operation":"probe","parameters":{}}
+{"id":2,"operation":"open","parameters":{"lens_path":"C:\\Lenses\\example.zmx"}}
+```
+
+Use the returned `session` in subsequent `describe`, `evaluate`,
+`evaluate_batch`, `reset`, `run_reference_local_optimization`, `save` and `close`
+requests. `probe` actually tries to connect to the licensed engine. Missing
+installation or license is a structured error, not a synthetic optical result.
+Pass `--install-dir` and `--net-helper` when using a selected side-by-side
+installation or a nonstandard Zemax data directory.
+
+On Linux, store the exact process argument list in a private `worker-command.json`.
+For example, using an already configured SSH host alias:
+
+```json
+["ssh", "-T", "zemax-vm", "C:\\OpticalDesign\\venv\\Scripts\\python.exe -u -m optical_design_optimizer.zemax.worker --workspace C:\\OpticalDesign\\runs"]
+```
+
+Configure SSH authentication outside this repository. The command launches one
+worker for the entire client connection, not one process per evaluation.
+
+```bash
+python -m optical_design_optimizer.zemax.compare \
+  --command-file /private/worker-command.json \
+  --lens 'C:\Lenses\example.zmx' \
+  --output /private/experiments/new-run
+```
+
+The output directory must be new. Initial state, problem description, reference
+result and baseline result are written incrementally, retaining completed work
+if a later step fails. The worker keeps an immutable initial `.zos` snapshot,
+final lenses and an `evaluations.jsonl` trace inside its private session folder.
+The input lens is never saved over. External catalogs and other lens dependencies
+must also be available in the Windows environment.
+
+## Numerical meaning
+
+For active weighted operands the adapter uses
+
+$$r_i=\sqrt{\frac{|w_i|}{\sum_j|w_j|}}(v_i-t_i).$$
+
+Thus `norm(r) = engine_MF`, while the solver's `F = engine_MF**2 / 2`.
+Each evaluation checks the reconstructed norm against `CalculateMeritFunction`.
+Boundary operands already encode satisfied inequalities in their returned
+values; they are not converted into invented box bounds. Negative weights
+represent Lagrangian constraints in Zemax. They are reported explicitly; the
+unconstrained baseline comparison refuses to claim an equivalent problem until
+that constraint handling is connected. Scalar evaluation and reference runs
+remain accessible.
+
+The adapter scans the editor-provided column ranges, including multi-configuration
+variables and the varying model-glass coordinates. Surface radius is exposed
+as curvature, permitting finite coordinates at planar surfaces. The number of
+mapped variables is checked against the commercial local optimizer. An unmapped
+degree of freedom produces an actionable error instead of a silently smaller
+problem. Explicit independent box bounds have not been extracted; all original
+merit operands and solves are preserved.
+
+No native Jacobian is connected yet. The existing finite-difference evaluator
+supplies derivatives, with `--step-scale-file`, `--fd-relative-step` and
+`--fd-minimum-step` available for the actual variable coordinates. Default
+steps are not established as appropriate for high-order optical coefficients.
+
+## Comparison and concurrency
+
+The reference uses DLS and Automatic cycles, records the selected core count,
+and always starts from the saved initial snapshot. GUI equivalence still needs
+measurement under matching settings. The baseline reloads the same snapshot.
+After differentiation it reapplies the accepted final vector before saving.
+Zemax-internal evaluation counts are unavailable and represented as `null`.
+The baseline reports primitive residual calls and Jacobian requests separately.
+Wall time, Linux process CPU time, worker dispatch time and optical residual
+time are distinguished; dispatch overhead includes serialization and waiting,
+so it is not labeled pure network latency.
+
+One worker serializes access to one mutable optical system. `evaluate_batch`
+reduces round trips but is sequential inside that worker. Independent workers
+have independent processes and lens states; their admitted concurrency and
+CPU allocation should follow measured throughput and available license capacity.
+Disconnects are not automatically replayed. EOF closes the owned application.
+
+## Validation status
+
+The transport and paired-run tests use an explicitly named analytic fixture.
+They establish persistence, session isolation, initial-state restoration, work
+accounting and saving the accepted state after numerical differentiation. They
+do not establish ZOS-API runtime compatibility or optical performance. The real
+adapter must be exercised against the installed release and actual lenses.
+
+API references:
+
+- [Standalone Python example](https://developer.synopsys.com/docs/zos-api-interface-2025-r2/page_ex01_py.xhtml)
+- [Merit definition and negative weights](https://ansyshelp.ansys.com/public/Views/Secured/Zemax/v261/en/OpticStudio_User_Guide/OpticStudio_Help/topics/Modifying_the_merit_function.html)
+- [Editor cells and solve types](https://developer.synopsys.com/docs/zos-api-interface-2025-r2-sp04/interface_z_o_s_a_p_i_1_1_editors_1_1_i_editor_cell.xhtml)
+- [Model-glass coordinates](https://developer.synopsys.com/docs/zemax-opticstudio-zos-api-2026-r1/reference/interface_z_o_s_a_p_i_1_1_editors_1_1_i_solve_material_model.md)
+- [Local optimization](https://developer.synopsys.com/docs/zos-api-interface-2024-r2/interface_z_o_s_a_p_i_1_1_tools_1_1_optimization_1_1_i_local_optimization.xhtml)

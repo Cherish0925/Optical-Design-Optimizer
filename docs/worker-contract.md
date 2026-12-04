@@ -2,6 +2,10 @@
 
 This document defines semantics, not a transport. SSH, HTTP, gRPC or another local protocol may be used without changing the optimizer.
 
+The first implementation uses persistent JSON lines over a process or SSH;
+see [usage and numerical semantics](zemax-worker.md). JSON is used for residuals
+until measured serialization cost justifies binary transport.
+
 ## Purpose
 
 A Windows worker turns a licensed optical engine into a deterministic evaluator for a Linux research process. It contains no optimizer policy.

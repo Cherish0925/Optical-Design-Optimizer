@@ -1,0 +1,129 @@
+import io
+import json
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from optical_design_optimizer.zemax.client import WorkerClient, WorkerError, ZemaxResidualEvaluator
+from optical_design_optimizer.zemax.compare import compare
+from optical_design_optimizer.zemax.merit import weighted_residual
+from optical_design_optimizer.zemax.worker import Worker, serve
+from optical_design_optimizer.zemax.zosapi import Variable
+
+
+def command(workspace):
+    fixture = Path(__file__).parent / "fixtures" / "optical_worker.py"
+    return [sys.executable, str(fixture), str(workspace)]
+
+
+def lens(tmp_path):
+    path = tmp_path / "synthetic-input.txt"
+    path.write_text("unchanged test input")
+    return str(path)
+
+
+def test_merit_normalization_and_zero_weight_operands():
+    rows = [{"active": True, "weight": 3., "value": 4., "target": 2.},
+            {"active": True, "weight": 1., "value": -1., "target": 1.},
+            {"active": True, "weight": 0., "value": float("nan"), "target": 0.},
+            {"active": False, "weight": 100., "value": 2., "target": 0.}]
+    np.testing.assert_allclose(weighted_residual(rows, 2.), [np.sqrt(3.), -1.])
+    with pytest.raises(ValueError, match="does not reproduce"):
+        weighted_residual(rows, 1.)
+    rows[0]["weight"] = -3.
+    # Scalar merit uses absolute weights; constraint semantics are reported
+    # separately by describe, never silently discarded by compare.
+    np.testing.assert_allclose(weighted_residual(rows, 2.), [np.sqrt(3.), -1.])
+
+
+def test_material_model_preserves_other_glass_coordinates():
+    model = SimpleNamespace(IndexNd=1.5, AbbeVd=60., VaryIndex=True, VaryAbbe=True)
+    solve = SimpleNamespace(_S_MaterialModel=model)
+    cell = SimpleNamespace(GetSolveData=lambda: solve, SetSolveData=lambda data: None)
+    index = Variable("glass:nd", cell, "IndexNd", "model_glass", "IndexNd")
+    abbe = Variable("glass:vd", cell, "AbbeVd", "model_glass", "AbbeVd")
+    index.write(1.6)
+    abbe.write(55.)
+    assert index.read() == 1.6 and abbe.read() == 55.
+    assert model.VaryIndex and model.VaryAbbe
+
+
+def test_plane_radius_can_cross_zero_curvature():
+    cell = SimpleNamespace(DoubleValue=float("inf"))
+    variable = Variable("radius", cell, "Radius", "curvature")
+    assert variable.read() == 0.
+    variable.write(-0.02)
+    assert cell.DoubleValue == -50.
+    variable.write(0.)
+    assert np.isinf(cell.DoubleValue)
+
+
+def test_persistent_process_reset_batch_and_stale_session(tmp_path):
+    path = lens(tmp_path)
+    with WorkerClient(command(tmp_path / "worker")) as client:
+        pid = client.process.pid
+        opened = client.request("open", lens_path=path)
+        session = opened["session"]
+        evaluator = ZemaxResidualEvaluator(client, session)
+        np.testing.assert_allclose(evaluator.residual(np.array([3., 2.])), [1., 6.])
+        assert evaluator.work.residual_evaluations == 1
+        assert evaluator.work.residual_seconds == 0.001
+        with pytest.raises(WorkerError):
+            client.request("open", lens_path=path)
+        with pytest.raises(WorkerError):
+            client.request("evaluate", session=session, x=[0.])
+        values = client.request("evaluate_batch", session=session, points=[[2., -1.], [3., -1.]])
+        assert [v["merit"] for v in values] == [0., 1.]
+        assert client.request("reset", session=session)["x"] == [0., 0.]
+        assert pid == client.process.pid
+        client.request("close", session=session)
+        reopened = client.request("open", lens_path=path)["session"]
+        assert reopened != session
+        with pytest.raises(WorkerError):
+            client.request("evaluate", session=session, x=[0., 0.])
+    assert Path(path).read_text() == "unchanged test input"
+
+
+def test_parallel_clients_do_not_share_state(tmp_path):
+    path = lens(tmp_path)
+    with WorkerClient(command(tmp_path / "one")) as one, WorkerClient(command(tmp_path / "two")) as two:
+        s1 = one.request("open", lens_path=path)["session"]
+        s2 = two.request("open", lens_path=path)["session"]
+        one.request("evaluate", session=s1, x=[8., 9.])
+        second = two.request("describe", session=s2)
+        assert [v["value"] for v in second["variables"]] == [0., 0.]
+
+
+def test_complete_comparison_restores_initial_and_saves_final_not_fd_probe(tmp_path):
+    path = lens(tmp_path)
+    with WorkerClient(command(tmp_path / "worker")) as client:
+        result = compare(client, path, tmp_path / "results")
+    assert result["engine"] == "analytic transport fixture"
+    assert result["initial_merit"] == result["reference"]["initial_merit"]
+    baseline = result["baseline"]
+    np.testing.assert_allclose(baseline["x"], [2., -1.], atol=1e-8)
+    assert baseline["final_merit"] < 1e-8
+    saved = json.loads(Path(baseline["lens"]["path"]).read_text())
+    np.testing.assert_array_equal(saved, baseline["x"])
+    assert baseline["residual_evaluations"] > baseline["jacobian_requests"]
+    assert baseline["jacobian_evaluations"] == 0
+    assert json.loads((tmp_path / "results/comparison.json").read_text())["gui_api_equivalence"].startswith("not established")
+
+
+def test_malformed_request_does_not_break_next_request_or_stdout(tmp_path):
+    class DiagnosticBackend:
+        def info(self):
+            print("backend diagnostic")
+            return {"engine": "test"}
+
+        def close(self):
+            pass
+
+    output = io.StringIO()
+    serve(Worker(tmp_path, DiagnosticBackend), io.StringIO('[]\n{"id":7,"operation":"probe"}\n'), output)
+    responses = [json.loads(line) for line in output.getvalue().splitlines()]
+    assert len(responses) == 2 and "error" in responses[0]
+    assert responses[1]["id"] == 7 and responses[1]["result"] == {"engine": "test"}

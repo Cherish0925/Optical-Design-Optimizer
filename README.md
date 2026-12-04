@@ -85,7 +85,9 @@ Not yet established:
 - equivalence between GUI and API merit evaluation;
 - superiority over a commercial optical optimizer.
 
-The next decisive step is a Windows Zemax worker that exposes the same lens state to the commercial reference optimizer and to the optimizer in this repository.
+A persistent Windows worker, Linux client and paired comparison command are now
+implemented. See [direct worker usage and validation limits](docs/zemax-worker.md).
+The next decisive step is running that path with a licensed engine and a real lens.
 
 ## Start here
 
