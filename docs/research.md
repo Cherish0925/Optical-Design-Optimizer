@@ -6,15 +6,17 @@ Develop a local optimizer for optical design that reaches lower optical merit va
 
 The mathematical interface is
 
-[
-(x,r,J,L,U,h)\mapsto \Delta x,
-]
+$$
+(x,r,J,L,U,h) \mapsto \Delta x,
+$$
 
 with
 
-[
-F(x)=\tfrac12\|r(x)\|^2, \qquad L\le x\le U.
-]
+$$
+F(x)=\tfrac12\|r(x)\|^2,
+\qquad
+L\le x\le U.
+$$
 
 The evaluator owns optics. It loads the lens, traces rays, evaluates the merit function and residuals, returns derivatives, and writes variables. The optimizer owns the update. Keeping these roles separate lets the same algorithm run against analytic problems, public nonlinear least-squares problems, Zemax, or another optical engine.
 
@@ -22,11 +24,11 @@ The evaluator owns optics. It loads the lens, traces rays, evaluates the merit f
 
 Damped least squares / Levenberg–Marquardt exploits the least-squares structure directly:
 
-[
+$$
 \min_p \; \|Jp+r\|^2 + \lambda\|Dp\|^2.
-]
+$$
 
-This is a strong starting point for imaging optics because optical merit functions contain many weighted error terms and relatively fewer design variables. The formula alone is not the research contribution. Industrial performance depends on the geometry surrounding it: the metric (D), damping, step length, bounds, weak or redundant directions, Jacobian cost, model fidelity, and the path through multiple local basins.
+This is a strong starting point for imaging optics because optical merit functions contain many weighted error terms and relatively fewer design variables. The formula alone is not the research contribution. Industrial performance depends on the geometry surrounding it: the metric $D$, damping, step length, bounds, weak or redundant directions, Jacobian cost, model fidelity, and the path through multiple local basins.
 
 DLS defines the reference family, not the boundary of the search space.
 
@@ -34,11 +36,17 @@ DLS defines the reference family, not the boundary of the search space.
 
 ### What is the natural metric of optical design space?
 
-Radius, thickness, conic terms and high-order asphere coefficients can live on very different scales. A good optimizer should behave similarly under physically equivalent reparameterizations. Column norms of (J) are one local metric; they are not assumed to be the final answer.
+Radius, thickness, conic terms and high-order asphere coefficients can live on very different scales. A good optimizer should behave similarly under physically equivalent reparameterizations. Column norms of $J$ are one local metric; they are not assumed to be the final answer.
 
 ### When is the local model trustworthy?
 
-The linear model predicts (r(x+p)\approx r(x)+Jp). The discrepancy between predicted and actual reduction contains information about local curvature and the useful step scale. Additional information is useful only when it changes the reachable design.
+The linear model predicts
+
+$$
+r(x+p)\approx r(x)+Jp.
+$$
+
+The discrepancy between predicted and actual reduction contains information about local curvature and the useful step scale. Additional information is useful only when it changes the reachable design.
 
 ### Which subspace contains useful optical motion?
 
@@ -56,9 +64,9 @@ Two methods with similar local convergence can end in different lens forms. Init
 
 Zemax OpticStudio exposes local DLS through ZOS-API. With a licensed Windows worker it can be treated as an observable optimizer:
 
-[
+$$
 \mathcal Z:(x,\text{lens state})\mapsto x'.
-]
+$$
 
 Controlled runs can measure final merit, runtime, exposed trajectories, response to variable rescaling, bounds, starting points, and conditioning. The purpose is to understand effective behavior and find stronger update laws.
 
@@ -70,7 +78,9 @@ Parameter sweeps, renamed components, benchmark-specific exceptions, and larger 
 
 ## Current foundation
 
-The repository begins with a scaled DLS/LM reference implementation using an augmented least-squares solve. It avoids explicit formation of (J^\top J), uses Marquardt-style column scaling, shortens steps to remain inside box bounds, and adapts damping from actual versus predicted reduction.
+The repository begins with a scaled DLS/LM reference implementation using an augmented least-squares solve. It avoids explicit formation of $J^\top J$, uses Marquardt-style column scaling, separates active and free variables at box bounds, and adapts damping from actual versus predicted reduction.
+
+The stopping quantity is the projected gradient in the same scaled coordinates used by the step. This matters: changing variable units should not change the physical solution merely because a raw-coordinate stopping threshold was crossed earlier.
 
 This implementation is a reference point. New research is expected to replace parts of it when a better representation is found.
 
