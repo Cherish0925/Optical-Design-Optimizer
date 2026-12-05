@@ -2,6 +2,7 @@ import io
 import json
 from pathlib import Path
 import sys
+import subprocess
 from types import SimpleNamespace
 
 import numpy as np
@@ -127,3 +128,45 @@ def test_malformed_request_does_not_break_next_request_or_stdout(tmp_path):
     responses = [json.loads(line) for line in output.getvalue().splitlines()]
     assert len(responses) == 2 and "error" in responses[0]
     assert responses[1]["id"] == 7 and responses[1]["result"] == {"engine": "test"}
+
+
+def test_native_diagnostics_do_not_corrupt_protocol_or_shutdown(tmp_path):
+    script = r'''
+import os
+from pathlib import Path
+import sys
+from optical_design_optimizer.zemax.worker import Worker, serve, _protocol_stream
+
+class Backend:
+    def info(self):
+        os.write(1, b"native diagnostic\n")
+        print("Python diagnostic")
+        if os.name == "nt":
+            import ctypes
+            from ctypes import wintypes
+            kernel = ctypes.WinDLL("kernel32")
+            kernel.GetStdHandle.restype = wintypes.HANDLE
+            kernel.WriteFile.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p]
+            written = wintypes.DWORD()
+            message = ctypes.create_string_buffer(b"Windows handle diagnostic\n")
+            assert kernel.WriteFile(kernel.GetStdHandle(-11), message, len(message.value), ctypes.byref(written), None)
+        return {"engine": "native-output fixture"}
+
+    def close(self):
+        os.write(1, b"native shutdown diagnostic\n")
+
+with _protocol_stream() as output:
+    serve(Worker(Path(sys.argv[1]), Backend), sys.stdin, output)
+'''
+    requests = ''.join(json.dumps({"id": identifier, "operation": "probe"}) + '\n' for identifier in (1, 2))
+    result = subprocess.run([sys.executable, "-c", script, str(tmp_path)], input=requests,
+                            capture_output=True, text=True, timeout=15)
+    assert result.returncode == 0, result.stderr
+    responses = [json.loads(line) for line in result.stdout.splitlines()]
+    assert [response["id"] for response in responses] == [1, 2]
+    assert all(response["result"]["engine"] == "native-output fixture" for response in responses)
+    assert result.stderr.count("native diagnostic") == 2
+    assert "Python diagnostic" in result.stderr
+    assert "native shutdown diagnostic" in result.stderr
+    if sys.platform == "win32":
+        assert result.stderr.count("Windows handle diagnostic") == 2

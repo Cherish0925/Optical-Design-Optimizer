@@ -4,10 +4,37 @@ from __future__ import annotations
 import argparse
 from contextlib import redirect_stdout
 import json
+import os
 from pathlib import Path
 import sys
 from time import perf_counter
 from uuid import uuid4
+
+
+def _protocol_stream():
+    """Reserve JSON output before native libraries initialize their consoles.
+
+    Native DLLs can write to descriptor 1 or the Windows standard handle,
+    bypassing Python's redirect_stdout. Keep their diagnostics on stderr and
+    make the private protocol descriptor non-inheritable by engine children.
+    This is a process-entry operation; redirection lasts until process exit.
+    """
+    sys.stdout.flush()
+    output = os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8", buffering=1)
+    os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
+    if os.name == "nt":
+        import ctypes
+        import msvcrt
+        from ctypes import wintypes
+
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.SetStdHandle.argtypes = [wintypes.DWORD, wintypes.HANDLE]
+        kernel.SetStdHandle.restype = wintypes.BOOL
+        if not kernel.SetStdHandle(-11, msvcrt.get_osfhandle(sys.stderr.fileno())):
+            output.close()
+            raise ctypes.WinError(ctypes.get_last_error())
+    sys.stdout = sys.stderr
+    return output
 
 
 class Worker:
@@ -102,9 +129,10 @@ def main():
     parser.add_argument("--install-dir", type=Path)
     parser.add_argument("--net-helper", type=Path)
     args = parser.parse_args()
-    from .zosapi import ZOSAPIBackend
-    factory = lambda: ZOSAPIBackend(args.install_dir, args.net_helper)
-    serve(Worker(args.workspace, factory), sys.stdin, sys.stdout)
+    with _protocol_stream() as output:
+        from .zosapi import ZOSAPIBackend
+        factory = lambda: ZOSAPIBackend(args.install_dir, args.net_helper)
+        serve(Worker(args.workspace, factory), sys.stdin, output)
 
 
 if __name__ == "__main__":
