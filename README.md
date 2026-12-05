@@ -76,18 +76,24 @@ Implemented:
 - projected-gradient stopping in scaled coordinates;
 - bounds-aware finite-difference Jacobians when only residuals are available;
 - explicit accounting of primitive residual work, native Jacobian work and Jacobian requests;
-- analytic examples and numerical cases on Python 3.10, 3.12 and 3.13.
+- analytic examples and numerical cases on Python 3.10, 3.12 and 3.13;
+- a persistent Windows ZOS-API worker and Linux client;
+- actual OpticStudio 2026 R1 sample-lens evaluation, residual/MF agreement,
+  reference DLS execution and final-lens saving;
+- two simultaneous Linux clients with independent optical states, checked by
+  perturbing one lens while the other retained its initial merit value.
 
 Not yet established:
 
-- a connection to a licensed optical engine;
-- a real-lens result;
+- a customer-lens benchmark;
+- an equivalent independent-optimizer comparison on the tested course lens,
+  whose merit function includes a Lagrangian constraint;
 - equivalence between GUI and API merit evaluation;
 - superiority over a commercial optical optimizer.
 
-A persistent Windows worker, Linux client and paired comparison command are now
-implemented. See [direct worker usage and validation limits](docs/zemax-worker.md).
-The next decisive step is running that path with a licensed engine and a real lens.
+See [direct worker usage and validation limits](docs/zemax-worker.md).
+The next decisive step is an equivalent paired comparison on an accessible lens
+with its actual variables, merit settings and constraints preserved.
 
 ## Start here
 

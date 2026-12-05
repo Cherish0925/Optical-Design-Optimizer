@@ -1,8 +1,9 @@
 # Direct Zemax worker
 
 The worker keeps one licensed OpticStudio Standalone instance alive for a lens
-session. The Linux optimizer uses a persistent JSON-lines connection, normally
-over SSH. No network listener, MCP server or GUI automation is required.
+session. The Linux optimizer uses a persistent JSON-lines connection. Its process
+command can use SSH or a relay to a Windows node. The transport does not require
+an MCP server or GUI automation.
 
 ## Install
 
@@ -120,6 +121,11 @@ That experiment exercises the actual API. It does not establish GUI equivalence,
 customer-lens coverage or an independent optimizer's performance. Its course
 merit function includes a Lagrangian operand, so the unconstrained paired runner
 cannot claim an equivalent comparison on it.
+
+Two simultaneous Linux clients were also checked against independent instances:
+one changed a curvature while the other retained its initial MF. Both restored
+the initial variables and saved the same final optical state. This establishes
+two-client isolation on that sample, not a large-scale throughput result.
 
 API references:
 
