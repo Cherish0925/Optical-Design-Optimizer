@@ -9,8 +9,14 @@
 - The solver uses an augmented least-squares system, an active/free split at box bounds and scaled projected-gradient stopping.
 - A bounds-aware finite-difference evaluator can provide a Jacobian when an external engine exposes residuals but no native derivative matrix.
 - A persistent worker, subprocess/SSH client and paired comparison command are implemented. Analytic transport tests cover session isolation, state restoration and cost recording. See [worker usage](zemax-worker.md).
-- A local OpticStudio 2026 R1 run on a copied shipped course lens has verified API startup, nine curvature variables, agreement between residual norm and native MF, automatic reference DLS and final-lens saving. Blank/control rows required cell-level activity handling. This is initial API validation, not a customer benchmark or a comparison with the repository optimizer.
+- OpticStudio 2026 R1 evaluates a copied course lens through the persistent worker. Bulk merit export reduces evaluation overhead while preserving the native scalar MF; its 13-digit value precision has been measured against API values and finite differences.
+- An experimental tangent-space LM with nonlinear equality correction has been compared with automatic native DLS from the same lens state. It retains the negative-weight EFFL constraint. The nine-variable case differed in final MF by about 7e-10; this is a small numerical refinement, not a substantive optical improvement.
+- A twenty-variable curvature/thickness case exposes large inadmissible Gauss–Newton steps and repeated model rejection. A secant variant produced lower MF but did not converge within 80 iterations and exceeded the requested time ratio. Its trajectory also contains lower-MF states inside the time allowance; these are intermediate candidates, not converged benchmark results.
 - No result in this repository currently establishes better optical performance than Zemax, CODE V or another commercial system.
+
+The experimental solver and reproduction entry are in `experiments/`. They
+are known-method baselines for investigating optical geometry and derivative
+cost, not a new algorithm claim. Customer-lens evaluation remains outstanding.
 
 ## External target
 

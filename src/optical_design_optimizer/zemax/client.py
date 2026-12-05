@@ -8,7 +8,7 @@ from typing import Sequence
 
 import numpy as np
 
-from ..problem import Array, Bounds, EvaluationWork
+from ..problem import Array, Bounds, EvaluationFailure, EvaluationWork
 
 
 class WorkerError(RuntimeError):
@@ -81,8 +81,9 @@ class WorkerClient:
 class ZemaxResidualEvaluator:
     """Adapt worker residuals to the existing finite-difference/DLS contract."""
 
-    def __init__(self, client: WorkerClient, session: str):
+    def __init__(self, client: WorkerClient, session: str, *, value_source="api"):
         self.client, self.session = client, session
+        self.evaluation_options = {} if value_source == "api" else {"value_source": value_source}
         self.description = client.request("describe", session=session)
         variables = self.description["variables"]
         self.n_variables = len(variables)
@@ -95,7 +96,13 @@ class ZemaxResidualEvaluator:
         self.last_evaluation = None
 
     def residual(self, x: Array) -> Array:
-        result = self.client.request("evaluate", session=self.session, x=np.asarray(x).tolist())
+        try:
+            result = self.client.request("evaluate", session=self.session, x=np.asarray(x).tolist(),
+                                         **self.evaluation_options)
+        except WorkerError as error:
+            if error.error.get("code") == "EvaluationFailure":
+                raise EvaluationFailure(error.error["message"]) from error
+            raise
         self.last_evaluation = result
         w, t = result["work"], result["timing"]
         self.work = EvaluationWork(

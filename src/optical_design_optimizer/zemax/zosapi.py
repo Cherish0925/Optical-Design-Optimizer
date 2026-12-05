@@ -11,7 +11,8 @@ from time import perf_counter
 
 import numpy as np
 
-from .merit import weighted_residual
+from .merit import read_merit_export, weighted_residual
+from ..problem import EvaluationFailure
 
 
 def file_hash(path: Path) -> str:
@@ -138,6 +139,7 @@ class ZOSAPIBackend:
         self.system.SaveAs(str(self.working))
         self.variables = self._discover_variables()
         self.expected_merit = None
+        self._merit_rows = None
         return {"x": self._x(), "snapshot_sha256": self.initial_sha256}
 
     def _discover_variables(self):
@@ -217,11 +219,20 @@ class ZOSAPIBackend:
             rows.append(row)
         return rows
 
-    def _calculate(self):
+    def _calculate(self, value_source="api"):
+        if value_source not in {"api", "merit_file"}:
+            raise ValueError("value_source must be api or merit_file")
         configuration = self.system.MCE.CurrentConfiguration
         try:
             merit = float(self.system.MFE.CalculateMeritFunction())
-            operands = self._operands()
+            if merit == 9.0e9:
+                raise EvaluationFailure("OpticStudio could not evaluate the merit function (9e9); operand values may be stale")
+            if value_source == "merit_file" and self._merit_rows is not None:
+                path = self.directory / "evaluation.mf"
+                self.system.MFE.SaveMeritFunction(str(path))
+                operands = read_merit_export(path, self._merit_rows)
+            else:
+                operands = self._operands()
         finally:
             if self.system.MCE.CurrentConfiguration != configuration:
                 self.system.MCE.SetCurrentConfiguration(configuration)
@@ -230,6 +241,7 @@ class ZOSAPIBackend:
             raise ValueError("Merit definition changed during the experiment")
         residual = weighted_residual(operands, merit)
         self.expected_merit = signature
+        self._merit_rows = operands
         return merit, residual, operands
 
     def describe(self):
@@ -239,11 +251,13 @@ class ZOSAPIBackend:
                 "merit": merit, "n_residuals": residual.size, "operands": operands,
                 "residual_relation": "norm(r) = engine_MF; optimizer_F = engine_MF**2 / 2",
                 "lagrangian_operand_rows": negative,
+                "residual_sources": {"api": "native double values",
+                                     "merit_file": "bulk export; 13 significant decimal digits"},
                 "capabilities": {"residual_vector": True, "native_jacobian": False,
                                  "explicit_box_bounds": False, "reference_local_optimizer": True,
                                  "unconstrained_baseline_comparable": not negative}}
 
-    def evaluate(self, x, want_residual=True, want_jacobian=False):
+    def evaluate(self, x, want_residual=True, want_jacobian=False, value_source="api"):
         if want_jacobian:
             raise NotImplementedError("No native Jacobian connected; use the finite-difference evaluator")
         started = perf_counter()
@@ -251,13 +265,14 @@ class ZOSAPIBackend:
         try:
             self._apply(x)
             calculation_started = perf_counter()
-            merit, residual, _ = self._calculate()
+            merit, residual, _ = self._calculate(value_source)
             residual_seconds = perf_counter() - calculation_started
         except Exception as error:
             self._record({"operation": "evaluate", "x": x, "error": str(error)})
             self._apply(previous)
             raise
         result = {"merit": merit, "objective": float(0.5 * (residual @ residual)),
+                  "value_source": value_source,
                   "residual": residual.tolist() if want_residual else None, "jacobian": None,
                   "timing": {"total_seconds": perf_counter() - started,
                              "residual_seconds": residual_seconds, "jacobian_seconds": 0.0},

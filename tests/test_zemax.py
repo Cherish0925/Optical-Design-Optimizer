@@ -10,7 +10,7 @@ import pytest
 
 from optical_design_optimizer.zemax.client import WorkerClient, WorkerError, ZemaxResidualEvaluator
 from optical_design_optimizer.zemax.compare import compare
-from optical_design_optimizer.zemax.merit import weighted_residual
+from optical_design_optimizer.zemax.merit import read_merit_export, weighted_residual
 from optical_design_optimizer.zemax.worker import Worker, serve
 from optical_design_optimizer.zemax.zosapi import Variable, ZOSAPIBackend
 
@@ -38,6 +38,25 @@ def test_merit_normalization_and_zero_weight_operands():
     # Scalar merit uses absolute weights; constraint semantics are reported
     # separately by describe, never silently discarded by compare.
     np.testing.assert_allclose(weighted_residual(rows, 2.), [np.sqrt(3.), -1.])
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16"])
+def test_bulk_merit_values_preserve_constraints_and_skip_comment_text(tmp_path, encoding):
+    rows = [{"type": "EFFL", "active": True, "target": 10., "weight": -1., "value": 10.},
+            {"type": "BLNK", "active": False, "target": None, "weight": None, "value": None},
+            {"type": "OPDX", "active": True, "target": 0., "weight": 3., "value": 0.}]
+    path = tmp_path / "current.mf"
+    text = ("VERS 260127\n"
+            "EFFL 0 1 0 0 0 0 0 0 1.000000000000E+01 -1.000000000000E+00 1.200000000000E+01\n"
+            "BLNK this comment has enough words to look like a numeric operand row\n"
+            "OPDX 1 1 0 0 0 0 0 0 0 3.000000000000E+00 2.000000000000E+00\n")
+    path.write_text(text, encoding=encoding)
+    updated = read_merit_export(path, rows)
+    np.testing.assert_allclose(weighted_residual(updated, 2.), [1., np.sqrt(3.)])
+    assert updated[0]["weight"] == -1 and rows[0]["value"] == 10
+    path.write_text(text.replace("-1.000000000000E+00", "1.000000000000E+00"), encoding=encoding)
+    with pytest.raises(ValueError, match="targets or weights changed"):
+        read_merit_export(path, rows)
 
 
 def test_material_model_preserves_other_glass_coordinates():

@@ -4,6 +4,36 @@ from __future__ import annotations
 import numpy as np
 
 
+def read_merit_export(path, definition: list[dict]) -> list[dict]:
+    """Read SaveMeritFunction's bulk values (13 significant decimal digits).
+
+    The API definition supplies cell activity and unrounded targets/weights.
+    Exported definitions are checked at their written precision. Comment and
+    control rows are never interpreted as numeric operands.
+    """
+    raw = path.read_bytes()
+    text = raw.decode("utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig")
+    lines = text.splitlines()
+    if not lines or not lines[0].startswith("VERS ") or len(lines)-1 != len(definition):
+        raise ValueError("Merit export does not match the opened editor")
+    rows = []
+    exported_definition, api_definition = [], []
+    for line, original in zip(lines[1:], definition):
+        fields = line.split(maxsplit=12)
+        row = original.copy()
+        if not fields or fields[0] != original["type"]:
+            raise ValueError("Merit operand types changed")
+        if row["active"]:
+            target, weight, value = map(float, fields[9:12])
+            exported_definition.append((target, weight))
+            api_definition.append((row["target"], row["weight"]))
+            row["value"] = value
+        rows.append(row)
+    if not np.allclose(exported_definition, api_definition, rtol=6e-13, atol=0):
+        raise ValueError("Merit operand targets or weights changed")
+    return rows
+
+
 def weighted_residual(operands: list[dict], engine_merit: float) -> np.ndarray:
     # Boundary operands already return Target when satisfied. Do not clamp
     # them a second time. Zero-weight rows remain available as metadata.

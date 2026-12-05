@@ -9,6 +9,10 @@ from numpy.typing import NDArray
 Array = NDArray[np.float64]
 
 
+class EvaluationFailure(FloatingPointError):
+    """The forward model is not evaluable at the requested trial point."""
+
+
 @dataclass(frozen=True)
 class Bounds:
     lower: Array

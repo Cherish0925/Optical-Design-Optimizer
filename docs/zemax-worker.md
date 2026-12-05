@@ -88,6 +88,28 @@ supplies derivatives, with `--step-scale-file`, `--fd-relative-step` and
 `--fd-minimum-step` available for the actual variable coordinates. Default
 steps are not established as appropriate for high-order optical coefficients.
 
+## Bulk residual values
+
+`evaluate` and `evaluate_batch` accept `value_source="merit_file"`. This uses
+`SaveMeritFunction` to retrieve the entire value column in one engine call.
+The export contains 13 significant decimal digits; the default `"api"` returns
+native double values. Use API values for final comparisons and account for the
+export precision when choosing finite-difference increments.
+
+```python
+evaluator = ZemaxResidualEvaluator(client, session, value_source="merit_file")
+```
+
+On a 398-residual sample, full evaluation through this bulk path took about
+45 ms, compared with about 2.5 s when repeatedly reading all editor metadata.
+Switching the per-row loop from Python to C# did not materially reduce its
+cross-process cost. These timings describe one local optical node.
+
+OpticStudio's `9e9` failed-evaluation result raises `EvaluationFailure`; stale
+operand values are not returned as a residual. A finite-difference wrapper
+counts failed forward calls. An optimizer can reject that trial and contract
+its step while unrelated transport and programming errors remain visible.
+
 ## Comparison and concurrency
 
 The reference uses DLS and Automatic cycles, records the selected core count,

@@ -76,7 +76,8 @@ class Worker:
         if operation == "evaluate_batch":
             # Batching saves transport round trips; this mutable system is
             # evaluated serially. Parallel evaluation requires distinct workers.
-            return [self.backend.evaluate(x=x) for x in p["points"]]
+            points = p.pop("points")
+            return [self.backend.evaluate(x=x, **p) for x in points]
         if operation == "run_reference_local_optimization":
             return self.backend.run_reference(**p)
         if operation == "save":

@@ -170,15 +170,18 @@ class FiniteDifferenceLeastSquares:
 
     def _call_residual(self, x: Array) -> Array:
         started = perf_counter()
-        value = np.asarray(self._evaluator.residual(x), dtype=float)
-        elapsed = perf_counter() - started
-        self._work = EvaluationWork(
-            residual_evaluations=self._work.residual_evaluations + 1,
-            jacobian_evaluations=self._work.jacobian_evaluations,
-            jacobian_requests=self._work.jacobian_requests,
-            residual_seconds=self._work.residual_seconds + elapsed,
-            jacobian_seconds=self._work.jacobian_seconds,
-        )
+        try:
+            value = np.asarray(self._evaluator.residual(x), dtype=float)
+        finally:
+            # An invalid optical trial still consumes a forward evaluation.
+            elapsed = perf_counter() - started
+            self._work = EvaluationWork(
+                residual_evaluations=self._work.residual_evaluations + 1,
+                jacobian_evaluations=self._work.jacobian_evaluations,
+                jacobian_requests=self._work.jacobian_requests,
+                residual_seconds=self._work.residual_seconds + elapsed,
+                jacobian_seconds=self._work.jacobian_seconds,
+            )
         if value.ndim != 1:
             raise ValueError("residual must be one-dimensional")
         if not np.all(np.isfinite(value)):
