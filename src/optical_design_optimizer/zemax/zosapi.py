@@ -206,9 +206,15 @@ class ZOSAPIBackend:
         rows = []
         for index in range(1, int(self.system.MFE.NumberOfOperands) + 1):
             operand = self.system.MFE.GetOperandAt(index)
-            rows.append({"row": index, "type": str(operand.Type), "active": bool(operand.IsActive),
-                         "target": float(operand.Target), "weight": float(operand.Weight),
-                         "value": float(operand.Value)})
+            # IsActive on the row means that it exists. Blank and control rows
+            # can still have inactive numeric cells returning NaN or infinity.
+            row = {"row": index, "type": str(operand.Type),
+                   "active": bool(operand.IsActive and operand.WeightCell.IsActive)}
+            for name in ("Target", "Weight", "Value"):
+                cell = getattr(operand, name + "Cell")
+                value = float(getattr(operand, name)) if cell.IsActive else math.nan
+                row[name.lower()] = value if math.isfinite(value) else None
+            rows.append(row)
         return rows
 
     def _calculate(self):

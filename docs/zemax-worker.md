@@ -68,6 +68,12 @@ unconstrained baseline comparison refuses to claim an equivalent problem until
 that constraint handling is connected. Scalar evaluation and reference runs
 remain accessible.
 
+The API's row `IsActive` indicates that the row exists. Blank and control rows
+may still have inactive numeric cells returning NaN or infinity. The adapter
+uses the weight cell's activity to identify evaluable rows and represents
+unavailable numeric metadata as `null`. A nonfinite value in a weighted
+evaluation remains an error; it is never silently removed from the objective.
+
 The adapter scans the editor-provided column ranges, including multi-configuration
 variables and the varying model-glass coordinates. Surface radius is exposed
 as curvature, permitting finite coordinates at planar surfaces. The number of
@@ -103,9 +109,17 @@ Disconnects are not automatically replayed. EOF closes the owned application.
 
 The transport and paired-run tests use an explicitly named analytic fixture.
 They establish persistence, session isolation, initial-state restoration, work
-accounting and saving the accepted state after numerical differentiation. They
-do not establish ZOS-API runtime compatibility or optical performance. The real
-adapter must be exercised against the installed release and actual lenses.
+accounting and saving the accepted state after numerical differentiation.
+Native descriptor and Windows standard-handle writes are tested separately to
+ensure engine diagnostics cannot corrupt the JSON protocol, including shutdown.
+
+On 2026-12-05, a local OpticStudio 2026 R1 experiment loaded a shipped course
+lens, enabled radius variables in a copy, reconstructed its native MF from the
+operand residuals, ran DLS with Automatic cycles and saved the final lens.
+That experiment exercises the actual API. It does not establish GUI equivalence,
+customer-lens coverage or an independent optimizer's performance. Its course
+merit function includes a Lagrangian operand, so the unconstrained paired runner
+cannot claim an equivalent comparison on it.
 
 API references:
 

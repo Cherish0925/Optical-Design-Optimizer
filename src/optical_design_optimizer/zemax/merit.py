@@ -11,7 +11,9 @@ def weighted_residual(operands: list[dict], engine_merit: float) -> np.ndarray:
     if not active:
         raise ValueError("No active nonzero-weight merit operands")
     weights = np.abs(np.array([row["weight"] for row in active], dtype=float))
-    errors = np.array([row["value"] - row["target"] for row in active], dtype=float)
+    values = np.array([row["value"] for row in active], dtype=float)
+    targets = np.array([row["target"] for row in active], dtype=float)
+    errors = values - targets
     if not np.all(np.isfinite(weights)) or not np.all(np.isfinite(errors)):
         raise ValueError("Non-finite merit operand")
     # Normalize before summing to avoid overflow from large finite weights.

@@ -12,7 +12,7 @@ from optical_design_optimizer.zemax.client import WorkerClient, WorkerError, Zem
 from optical_design_optimizer.zemax.compare import compare
 from optical_design_optimizer.zemax.merit import weighted_residual
 from optical_design_optimizer.zemax.worker import Worker, serve
-from optical_design_optimizer.zemax.zosapi import Variable
+from optical_design_optimizer.zemax.zosapi import Variable, ZOSAPIBackend
 
 
 def command(workspace):
@@ -50,6 +50,30 @@ def test_material_model_preserves_other_glass_coordinates():
     abbe.write(55.)
     assert index.read() == 1.6 and abbe.read() == 55.
     assert model.VaryIndex and model.VaryAbbe
+
+
+def test_editor_control_rows_do_not_contribute_non_numeric_residuals():
+    def operand(kind, target, weight, value, cells_active):
+        return SimpleNamespace(Type=kind, IsActive=True, Target=target, Weight=weight, Value=value,
+                               **{name + "Cell": SimpleNamespace(IsActive=cells_active)
+                                  for name in ("Target", "Weight", "Value")})
+
+    operands = [operand("numeric", 1., 1., 3., True),
+                operand("blank", float("nan"), float("nan"), float("nan"), False),
+                operand("control", float("inf"), float("inf"), float("inf"), False),
+                operand("diagnostic", 0., 0., float("nan"), True)]
+    backend = ZOSAPIBackend.__new__(ZOSAPIBackend)
+    backend.system = SimpleNamespace(MFE=SimpleNamespace(
+        NumberOfOperands=len(operands), GetOperandAt=lambda index: operands[index - 1]))
+    rows = backend._operands()
+    np.testing.assert_allclose(weighted_residual(rows, 2.), [2.])
+    assert [row["active"] for row in rows] == [True, False, False, True]
+    assert rows[1]["weight"] is None and rows[2]["value"] is None
+    json.dumps(rows, allow_nan=False)
+    # A failed weighted calculation must remain an error, not be omitted.
+    operands[0].Value = float("nan")
+    with pytest.raises(ValueError, match="Non-finite merit operand"):
+        weighted_residual(backend._operands(), 2.)
 
 
 def test_plane_radius_can_cross_zero_curvature():
