@@ -38,3 +38,19 @@ def test_observed_features_are_not_additional_objective_terms():
     J = np.array([[1., 0.], [0., 1.], [.5, .5], [1., 0.], [0., 1.], [1., 1.]])
     p, _ = penalties.step(np.zeros(2), r, J, np.array([], dtype=int), np.ones(2), 0.)
     np.testing.assert_allclose(p, [1., -.5], atol=1e-8)
+
+
+def test_curvature_factor_changes_hessian_without_changing_gradient():
+    penalties = HingePenalties([{
+        "residual_index": 2, "residual_sign": -1, "coefficient": 1.,
+        "matrix": -np.eye(2), "offset": [0., 0.],
+    }])
+    r = np.array([-1., 1., 0.])
+    J = np.array([[1., 0.], [0., 1.], [.5, .5]])
+    # The minimizer of .5*((p0-1)^2+(p1+1)^2) +
+    # .5*([−p0]+ + [−p1]+)^2 + .5*3*p0^2 is (1/4, −1/2).
+    # Nonunit scales also verify that the supplied factor is physical.
+    p, _ = penalties.step(np.zeros(2), r, J, np.array([], dtype=int),
+                          np.array([2., .2]), 0.,
+                          curvature_factor=np.array([[np.sqrt(3.), 0.]]))
+    np.testing.assert_allclose(p, [.25, -.5], atol=1e-8)

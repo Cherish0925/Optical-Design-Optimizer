@@ -28,9 +28,11 @@ class CircleProjection:
 
 
 @pytest.mark.parametrize("units", [[1., 1.], [1e3, 1e-3]])
-def test_nonlinear_equality_optimum_is_independent_of_variable_units(units):
+@pytest.mark.parametrize("curvature", [False, True])
+def test_nonlinear_equality_optimum_is_independent_of_variable_units(units, curvature):
     evaluator = CircleProjection(units)
-    result = solve(evaluator, np.array([1., 0.])/units, [2], Options(gradient_tolerance=1e-8))
+    result = solve(evaluator, np.array([1., 0.])/units, [2],
+                   Options(gradient_tolerance=1e-8, residual_curvature=curvature))
     actual = np.asarray(result["x"])*units
     np.testing.assert_allclose(actual, np.array([2., 1.])/np.sqrt(5), atol=1e-7)
     assert abs(actual@actual-1) < 1e-9
@@ -50,3 +52,20 @@ def test_failed_forward_calls_remain_in_the_work_count():
         evaluator.residual(np.array([-1.]))
     evaluator.residual(np.array([1.]))
     assert evaluator.work.residual_evaluations == 2
+
+
+def test_learned_curvature_converges_with_nonzero_residual():
+    class Problem:
+        n_variables = 1
+        bounds = Bounds.unbounded(1)
+        work = EvaluationWork()
+        def residual(self, x):
+            return np.array([x[0]-2, x[0]**2+1])
+    evaluator = FiniteDifferenceLeastSquares(Problem())
+    result = solve(evaluator, np.array([0.]), [],
+                   Options(damping=0., gradient_tolerance=1e-7, residual_curvature=True))
+    x = result["x"][0]
+    # The unique global optimum solves F'(x)=2*x^3+3*x-2=0,
+    # because F''(x)=6*x^2+3 is positive everywhere.
+    assert abs(2*x**3+3*x-2) < 1e-6
+    assert result["status"] == "stationary"

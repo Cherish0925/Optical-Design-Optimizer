@@ -40,7 +40,7 @@ class HingePenalties:
             result[g["residual_index"]] = g["residual_sign"] * g["coefficient"] * np.maximum(offset + matrix @ step, 0).sum()
         return result
 
-    def step(self, x, r, J, equality_indices, scale, damping):
+    def step(self, x, r, J, equality_indices, scale, damping, curvature_factor=None):
         n = len(x)
         smooth = np.ones(len(r), dtype=bool)
         smooth[self.indices] = False
@@ -48,6 +48,12 @@ class HingePenalties:
         smooth[equality_indices] = False
         Q, R = np.linalg.qr(J[smooth] / scale, mode="reduced")
         rhs = Q.T @ r[smooth]
+        if curvature_factor is not None:
+            # This term changes the local curvature, retaining the gradient
+            # at p=0. Factors are in the physical variable coordinates.
+            factor = np.atleast_2d(curvature_factor) / scale
+            R = np.vstack((R, factor))
+            rhs = np.r_[rhs, np.zeros(len(factor))]
         m = R.shape[0]
         linearized = [self.linearized_violations(g, x, r, J) for g in self.groups]
         counts = [len(offset) for matrix, offset in linearized]

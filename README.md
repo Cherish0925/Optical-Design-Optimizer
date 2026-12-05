@@ -81,19 +81,22 @@ Implemented:
 - actual OpticStudio 2026 R1 sample-lens evaluation, residual/MF agreement,
   reference DLS execution and final-lens saving;
 - two simultaneous Linux clients with independent optical states, checked by
-  perturbing one lens while the other retained its initial merit value.
+  perturbing one lens while the other retained its initial merit value;
+- equality-constrained paired optical comparisons, including the native
+  negative-weight focal-length constraint;
+- a composite center/edge-thickness model that preserves grouped penalties,
+  with one course-sample result below default DLS within the tenfold time allowance.
 
 Not yet established:
 
 - a customer-lens benchmark;
-- an equivalent independent-optimizer comparison on the tested course lens,
-  whose merit function includes a Lagrangian constraint;
 - equivalence between GUI and API merit evaluation;
-- superiority over a commercial optical optimizer.
+- general superiority over a commercial optical optimizer.
 
 See [direct worker usage and validation limits](docs/zemax-worker.md).
-The next decisive step is an equivalent paired comparison on an accessible lens
-with its actual variables, merit settings and constraints preserved.
+The next decisive comparison is transfer to the supplied customer lenses with
+their actual variables, merit settings and constraints preserved. Mathematical
+mechanisms and current limits are recorded in [research state](docs/research-state.md).
 
 ## Start here
 

@@ -26,6 +26,8 @@ def main():
     parser.add_argument("--penalties", "--center-penalties", dest="penalties", type=Path)
     parser.add_argument("--seconds", type=float, help="Optimization time budget; an in-flight evaluation completes")
     parser.add_argument("--cores", type=int, default=1)
+    parser.add_argument("--residual-curvature", action="store_true",
+                        help="Learn a quadratic correction from already evaluated steps")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"lens": args.lens, "status": "starting"}
@@ -87,7 +89,8 @@ def main():
 
             differenced = Derivatives(evaluator, step_scale=scales)
             options = Options(iterations=args.iterations, damping=args.damping,
-                              jacobian_policy=args.jacobian_policy, seconds=args.seconds)
+                              jacobian_policy=args.jacobian_policy, seconds=args.seconds,
+                              residual_curvature=args.residual_curvature)
             report["options"] = asdict(options)
             report["status"] = "optimizing"
             save()

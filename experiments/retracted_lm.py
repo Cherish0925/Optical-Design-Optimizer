@@ -11,6 +11,54 @@ import numpy as np
 from optical_design_optimizer.problem import EvaluationFailure
 
 
+class ResidualCurvature:
+    """Minimum-change scalar curvature interpolation in the current metric.
+
+    For y=D*p and b=2*w.T*(r(x+p)-r(x)-J*p), the least Frobenius-norm
+    change satisfying y.T*S_new*y=b is a symmetric rank-one update.
+    Steps use its positive part; the interpolant retains negative curvature.
+    """
+    def __init__(self):
+        self.scale = None
+        self.matrix = None
+
+    def factor(self, scale):
+        scale = np.asarray(scale)
+        if self.matrix is None:
+            self.matrix = np.zeros((len(scale), len(scale)))
+        else:
+            ratio = self.scale / scale
+            self.matrix *= ratio[:, None] * ratio[None, :]
+        self.scale = scale.copy()
+        eigenvalues, vectors = np.linalg.eigh(self.matrix)
+        positive = eigenvalues > 0
+        return np.sqrt(eigenvalues[positive])[:, None] * vectors[:, positive].T * scale
+
+    def update(self, step, target):
+        y = self.scale * step
+        norm2 = float(y @ y)
+        if norm2 == 0:
+            return
+        error = target - float(y @ self.matrix @ y)
+        self.matrix += error * np.outer(y / norm2, y / norm2)
+
+
+def curvature_weights(x, r, objective, equality_indices, multiplier, penalties=None):
+    """Weights for the smooth Lagrangian Hessian omitted by the local model."""
+    weights = np.zeros_like(r)
+    weights[objective] = r[objective]
+    weights[equality_indices] = multiplier
+    if penalties is not None:
+        weights[penalties.indices] = 0.
+        for group in penalties.groups:
+            if "feature_indices" in group:
+                indices = np.asarray(group["feature_indices"])
+                violated = penalties.violations(group, x, r) > 0
+                # The two signs cancel when differentiating a lower residual.
+                weights[indices] += r[group["residual_index"]] * group["coefficient"] * violated
+    return weights
+
+
 @dataclass(frozen=True)
 class Options:
     iterations: int = 100
@@ -21,6 +69,7 @@ class Options:
     retraction_iterations: int = 6
     jacobian_policy: str = "exact"
     seconds: float | None = None
+    residual_curvature: bool = False
 
 
 def solve(evaluator, x0, equality_indices, options=None, callback=None, penalties=None):
@@ -50,6 +99,9 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
     history = []
     status = "iteration_limit"
     scale = None
+    curvature = None
+    if o.residual_curvature:
+        curvature = ResidualCurvature()
     jacobian_started = perf_counter()
     J = evaluator.jacobian(x)
     jacobian_seconds = perf_counter()-jacobian_started
@@ -83,16 +135,20 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             status = "stationary"
             break
         normal = -inverse @ r[eq]
+        factor = curvature.factor(scale) if curvature is not None else None
         step_info = {}
         if penalties is None:
             rhs = -(r[obj] + B @ normal)
-            reduced = np.linalg.lstsq(
-                np.vstack((tangent, np.sqrt(damping)*np.eye(Z.shape[1]))),
-                np.r_[rhs, np.zeros(Z.shape[1])], rcond=None,
-            )[0]
+            blocks = [tangent, np.sqrt(damping)*np.eye(Z.shape[1])]
+            targets = [rhs, np.zeros(Z.shape[1])]
+            if factor is not None:
+                blocks.append((factor/scale) @ Z)
+                targets.append(-(factor/scale) @ normal)
+            reduced = np.linalg.lstsq(np.vstack(blocks), np.concatenate(targets), rcond=None)[0]
             step = (normal + Z @ reduced)/scale
         else:
-            step, step_info = penalties.step(x, r, J, eq, scale, damping)
+            step, step_info = penalties.step(x, r, J, eq, scale, damping,
+                                            curvature_factor=factor)
         trial_x = x + step
         corrections = 0
         target_feasibility = max(o.constraint_tolerance, 0.1*constraint)
@@ -129,6 +185,8 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         # as progress or prevent a later tangential improvement.
         multiplier = np.linalg.lstsq(A.T, -(B.T @ r[obj]), rcond=None)[0]
         predicted = cost-0.5*float(linear @ linear) - float(multiplier @ (J[eq] @ (trial_x-x)))
+        if factor is not None:
+            predicted -= .5 * float(np.linalg.norm(factor @ (trial_x-x))**2)
         actual = cost-trial_cost + float(multiplier @ (r[eq]-trial_r[eq]))
         ratio = actual/predicted if predicted > 0 else -np.inf
         accepted = bool(feasible and actual > 0 and ratio > 1e-4)
@@ -149,6 +207,11 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                 for i in np.argsort(np.abs(model_cost_error))[-5:][::-1]
             ]
         refresh = False
+        if curvature is not None:
+            weights = curvature_weights(x, r, obj, eq, multiplier, penalties)
+            target = 2 * float(weights @ (trial_r-r-J @ (trial_x-x)))
+            curvature.update(trial_x-x, target)
+            record["curvature_target"] = target
         if accepted:
             displacement = trial_x-x
             residual_change = trial_r-r

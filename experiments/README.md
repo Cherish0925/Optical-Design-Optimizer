@@ -31,6 +31,14 @@ geometry on a copied single-configuration lens. See
 `characterize_native_cycles.py` distinguishes one Automatic run from native
 continuation. `plot_comparison.py` plots measured accepted states and references.
 
+`profile_feasible_curve.py` and `profile_reduced_hessian.py` measure the smooth
+curvature omitted by the local residual model. The optional
+`--residual-curvature` comparison reuses trial-step model errors to learn a
+quadratic correction. [The derivation](../docs/residual-curvature.md) separates
+this inexpensive candidate from a directly measured reduced Hessian.
+`profile_batch.py` compares scalar and existing batch transport on the same
+finite-difference points; batching alone did not materially reduce measured cost.
+
 The current measurements establish an evaluation path and useful limitations:
 per-row transport is expensive, the forward model can reject large steps, and
 unnecessary derivative refreshes dominate some runs. A composite-model run

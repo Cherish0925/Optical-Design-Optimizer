@@ -14,6 +14,7 @@
 - A twenty-variable curvature/thickness case exposes large inadmissible Gauss–Newton steps and repeated model rejection. A secant variant produced lower MF but did not converge within 80 iterations and exceeded the requested time ratio. Its trajectory also contains lower-MF states inside the time allowance; these are intermediate candidates, not converged benchmark results.
 - Native measurements identify lost boundary curvature when an aggregate thickness residual is centrally differenced at simultaneous active bounds. A composite step preserving the original sum of violations improves the measured trajectory. Individual edge-thickness observations address a second, dominant source of rejected steps.
 - On this one twenty-variable sample, a completed five-second-budget run returned lower native MF than one Automatic DLS run within the tenfold time allowance. It stopped on its time budget, not a stationarity claim. Repeated and continuous native runs are recorded as separate comparisons.
+- Later native evaluations identify non-negligible smooth residual curvature in weak tangent directions. A directly measured six-dimensional correction makes an uphill full step descend. A cheaper scalar-memory approximation did not improve the five-second or longer comparison; it remains an optional experiment. See [residual curvature](residual-curvature.md).
 - No customer-lens benchmark or general superiority over Zemax, CODE V or another commercial system has been established.
 
 The experimental solver and reproduction entry are in `experiments/`. The
