@@ -1,0 +1,75 @@
+# Preserve the geometry inside a boundary penalty
+
+A native boundary operand can aggregate several violations before squaring.
+For individual geometric violations `v_j(x)`, one weighted residual is
+
+\[
+r_b(x)=s_b a_b\sum_j[v_j(x)]_+,
+\qquad a_b=\sqrt{w_b/\sum_i|w_i|}.
+\]
+
+The sign `s_b` distinguishes lower and upper operands. The objective contribution
+is the square of this sum. Independent squared violations define a different
+objective. This aggregation is documented in
+[Understanding Boundary Operands](https://ansyshelp.ansys.com/public/Views/Secured/Zemax/v25202/en/OpticStudio_User_Guide/OpticStudio_Help/topics/Understanding_Boundary_Operands.html).
+
+Consider two thicknesses at the same lower limit, displaced by `(d, -d)`.
+Their aggregate residual is `-a*abs(d)`. Central differencing gives a zero
+directional derivative at zero, whereas its squared penalty is `a²*d²`.
+A local least-squares model of the aggregate residual loses that curvature.
+Native API measurements on the current optical sample confirm this behavior.
+
+The experimental step instead minimizes
+
+\[
+\frac12\|r_s+J_s p\|^2+
+\frac12\sum_b a_b^2\left(\sum_j[v_{bj}+G_{bj}p]_+\right)^2+
+\frac\lambda2\|Dp\|^2,
+\qquad c+Cp=0.
+\]
+
+Here `r_s` contains the remaining positive-weight residuals, and `c` contains
+the native negative-weight equalities. Center thickness is affine in the
+supported variable map. Edge thickness is a native forward output and is
+linearized before the positive-part operation. The observed geometry is not
+an additional objective term. The original native residuals determine acceptance.
+
+Introducing nonnegative variables `z_bj >= v_bj + G_bj p` gives a convex quadratic
+subproblem: its objective is monotone in each nonnegative violation, so the
+optimal sum equals the sum of positive parts. QR compresses the smooth residual
+block; auxiliary residual variables avoid explicitly forming normal equations.
+The implementation uses [OSQP](https://osqp.org/docs/interfaces/python.html).
+Nonlinear equality correction and secant reuse remain in `retracted_lm.py`.
+This is a composite Gauss–Newton construction, not a claim of a new general theory.
+
+## Reproduction
+
+Install the optional numerical tools with `pip install -e '.[experiments]'`.
+On Windows, export a copied lens with `export_center_penalties.py`, then use
+`observe_edge_thickness.py` when edge groups are present. The latter appends
+zero-weight ETVA observations and verifies that the original residual vector
+and native scalar MF are unchanged. Save the resulting JSON definition beside
+the private experiment. Current extraction supports one sequential configuration,
+fixed/variable center thicknesses, and default +y mechanical edge definitions.
+
+Run `paired_retracted.py` on Linux with `--command-file`, the worker's `--lens`,
+a private `--output`, `--penalties` pointing to that JSON, `--damping 0`, and
+`--jacobian-policy secant`. `--seconds` enables an elapsed-time budget. An
+in-flight forward call finishes; a new full derivative sweep is not started
+when its last measured cost exceeds the remaining time. Report actual elapsed
+time, termination status and final native MF, not only the requested budget.
+
+`characterize_native_cycles.py` separately measures repeated Automatic runs,
+fixed cycles, or a continuous run with `--cycles Infinite --seconds 5`. These
+are stronger behavioral comparisons, separate from the formal one-Automatic-run
+reference. No runs in these experiments use the independent optimizer's final
+state as the native starting state.
+
+## Current limits
+
+The single optical sample now has a completed time-budgeted run with lower MF
+than one native Automatic run and less than ten times its optimizer time.
+This does not establish transfer to customer lenses. Larger independent runs
+still encounter smooth optical-model error and have not converged. The native
+2024 R1 benchmark, multi-configuration extraction, and high-order asphere scaling
+remain to be evaluated on the actual supplied problem definitions.

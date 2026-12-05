@@ -12,11 +12,15 @@
 - OpticStudio 2026 R1 evaluates a copied course lens through the persistent worker. Bulk merit export reduces evaluation overhead while preserving the native scalar MF; its 13-digit value precision has been measured against API values and finite differences.
 - An experimental tangent-space LM with nonlinear equality correction has been compared with automatic native DLS from the same lens state. It retains the negative-weight EFFL constraint. The nine-variable case differed in final MF by about 7e-10; this is a small numerical refinement, not a substantive optical improvement.
 - A twenty-variable curvature/thickness case exposes large inadmissible Gauss–Newton steps and repeated model rejection. A secant variant produced lower MF but did not converge within 80 iterations and exceeded the requested time ratio. Its trajectory also contains lower-MF states inside the time allowance; these are intermediate candidates, not converged benchmark results.
-- No result in this repository currently establishes better optical performance than Zemax, CODE V or another commercial system.
+- Native measurements identify lost boundary curvature when an aggregate thickness residual is centrally differenced at simultaneous active bounds. A composite step preserving the original sum of violations improves the measured trajectory. Individual edge-thickness observations address a second, dominant source of rejected steps.
+- On this one twenty-variable sample, a completed five-second-budget run returned lower native MF than one Automatic DLS run within the tenfold time allowance. It stopped on its time budget, not a stationarity claim. Repeated and continuous native runs are recorded as separate comparisons.
+- No customer-lens benchmark or general superiority over Zemax, CODE V or another commercial system has been established.
 
-The experimental solver and reproduction entry are in `experiments/`. They
-are known-method baselines for investigating optical geometry and derivative
-cost, not a new algorithm claim. Customer-lens evaluation remains outstanding.
+The experimental solver and reproduction entry are in `experiments/`. The
+[composite model](composite-model.md) explains the mathematical mechanism and
+its present scope. These experiments investigate optical geometry and derivative
+cost; they do not claim a new general optimization theory. Customer-lens
+evaluation remains outstanding.
 
 ## External target
 

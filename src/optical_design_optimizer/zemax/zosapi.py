@@ -257,7 +257,7 @@ class ZOSAPIBackend:
                                  "explicit_box_bounds": False, "reference_local_optimizer": True,
                                  "unconstrained_baseline_comparable": not negative}}
 
-    def evaluate(self, x, want_residual=True, want_jacobian=False, value_source="api"):
+    def evaluate(self, x, want_residual=True, want_jacobian=False, value_source="api", observation_rows=None):
         if want_jacobian:
             raise NotImplementedError("No native Jacobian connected; use the finite-difference evaluator")
         started = perf_counter()
@@ -265,7 +265,17 @@ class ZOSAPIBackend:
         try:
             self._apply(x)
             calculation_started = perf_counter()
-            merit, residual, _ = self._calculate(value_source)
+            merit, residual, operands = self._calculate(value_source)
+            observations = None
+            if observation_rows is not None:
+                observations = []
+                for row in observation_rows:
+                    if not isinstance(row, int) or not 1 <= row <= len(operands):
+                        raise ValueError("Observation row is outside the merit editor")
+                    value = operands[row-1]["value"]
+                    if value is None or not math.isfinite(value):
+                        raise ValueError(f"Observation row {row} has no finite value")
+                    observations.append(value)
             residual_seconds = perf_counter() - calculation_started
         except Exception as error:
             self._record({"operation": "evaluate", "x": x, "error": str(error)})
@@ -277,6 +287,8 @@ class ZOSAPIBackend:
                   "timing": {"total_seconds": perf_counter() - started,
                              "residual_seconds": residual_seconds, "jacobian_seconds": 0.0},
                   "work": {"residual_evaluations": 1, "native_jacobian_evaluations": 0}}
+        if observations is not None:
+            result["observations"] = observations
         self._record({"operation": "evaluate", "x": list(x),
                       **{k: v for k, v in result.items() if k not in {"residual", "jacobian"}}})
         return result

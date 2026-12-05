@@ -18,11 +18,21 @@ forward evaluation contracts the trial step and still consumes evaluation work.
 
 `paired_retracted.py` runs the native reference and the independent method
 from the same copied initial state, saves intermediate vectors and models,
-and verifies the final MF through native API values. `expand_lens_variables.py`
+and verifies the final MF through native API values. It runs on Linux through
+`--command-file`, using a worker-host `--lens` path and a local private `--output`.
+`expand_lens_variables.py`
 creates a separate sample with positive fixed thicknesses made variable; its
 definition records these changes. Such samples do not replace customer lenses.
 
+`composite_step.py` preserves grouped center/edge violations in the local model.
+`export_center_penalties.py` and `observe_edge_thickness.py` obtain the required
+geometry on a copied single-configuration lens. See
+[the model and reproduction instructions](../docs/composite-model.md).
+`characterize_native_cycles.py` distinguishes one Automatic run from native
+continuation. `plot_comparison.py` plots measured accepted states and references.
+
 The current measurements establish an evaluation path and useful limitations:
 per-row transport is expensive, the forward model can reject large steps, and
-unnecessary derivative refreshes dominate some runs. No customer benchmark or
-general superiority result has been obtained.
+unnecessary derivative refreshes dominate some runs. A composite-model run
+improves the final MF within the time allowance on one course sample. No customer
+benchmark or general superiority result has been obtained.

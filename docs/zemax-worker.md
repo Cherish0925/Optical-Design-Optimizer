@@ -100,6 +100,12 @@ export precision when choosing finite-difference increments.
 evaluator = ZemaxResidualEvaluator(client, session, value_source="merit_file")
 ```
 
+The optional `observation_rows=[...]` argument returns raw values from selected
+one-based merit-editor rows in an `observations` array, including zero-weight
+rows. It does not change the residual vector or its normalization. Experimental
+composite models can use these geometric outputs without treating them as
+additional objective terms; see [the composite model](composite-model.md).
+
 On a 398-residual sample, full evaluation through this bulk path took about
 45 ms, compared with about 2.5 s when repeatedly reading all editor metadata.
 Switching the per-row loop from Python to C# did not materially reduce its

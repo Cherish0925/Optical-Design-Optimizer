@@ -20,12 +20,15 @@ class Options:
     constraint_tolerance: float = 1e-10
     retraction_iterations: int = 6
     jacobian_policy: str = "exact"
+    seconds: float | None = None
 
 
-def solve(evaluator, x0, equality_indices, options=None, callback=None):
+def solve(evaluator, x0, equality_indices, options=None, callback=None, penalties=None):
     o = options or Options()
     if o.jacobian_policy not in {"exact", "secant"}:
         raise ValueError("jacobian_policy must be exact or secant")
+    if o.seconds is not None and o.seconds <= 0:
+        raise ValueError("seconds must be positive")
     if np.any(np.isfinite(evaluator.bounds.lower)) or np.any(np.isfinite(evaluator.bounds.upper)):
         raise NotImplementedError("This experiment handles equalities and residual penalties; explicit box bounds need a constrained subproblem")
     started = perf_counter()
@@ -35,14 +38,27 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None):
     eq = np.asarray(equality_indices, dtype=int)
     obj = np.ones(r.size, dtype=bool)
     obj[eq] = False
+    primary = np.ones(r.size, dtype=bool)
+    if penalties is not None:
+        obj[penalties.auxiliary_indices] = False
+        primary[penalties.auxiliary_indices] = False
+        if not np.allclose(penalties.residual(x, r), r[penalties.indices], rtol=1e-9, atol=1e-11):
+            raise ValueError("Composite penalty model differs from the actual initial residual")
+    def merit(value):
+        return float(np.linalg.norm(value[primary]))
     damping = o.damping
     history = []
     status = "iteration_limit"
     scale = None
+    jacobian_started = perf_counter()
     J = evaluator.jacobian(x)
+    jacobian_seconds = perf_counter()-jacobian_started
     fresh = True
 
     for iteration in range(o.iterations):
+        if o.seconds is not None and perf_counter()-started >= o.seconds:
+            status = "time_limit"
+            break
         if evaluator.work.residual_evaluations-work0.residual_evaluations >= o.evaluations:
             status = "evaluation_limit"
             break
@@ -59,7 +75,7 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None):
         gradient = tangent.T @ r[obj]
         gradient_norm = float(np.max(np.abs(gradient))) if gradient.size else 0.0
         constraint = float(np.max(np.abs(r[eq]))) if eq.size else 0.0
-        if constraint <= o.constraint_tolerance and gradient_norm <= o.gradient_tolerance:
+        if penalties is None and constraint <= o.constraint_tolerance and gradient_norm <= o.gradient_tolerance:
             if not fresh:
                 J = evaluator.jacobian(x)
                 fresh = True
@@ -67,12 +83,16 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None):
             status = "stationary"
             break
         normal = -inverse @ r[eq]
-        rhs = -(r[obj] + B @ normal)
-        reduced = np.linalg.lstsq(
-            np.vstack((tangent, np.sqrt(damping)*np.eye(Z.shape[1]))),
-            np.r_[rhs, np.zeros(Z.shape[1])], rcond=None,
-        )[0]
-        step = (normal + Z @ reduced)/scale
+        step_info = {}
+        if penalties is None:
+            rhs = -(r[obj] + B @ normal)
+            reduced = np.linalg.lstsq(
+                np.vstack((tangent, np.sqrt(damping)*np.eye(Z.shape[1]))),
+                np.r_[rhs, np.zeros(Z.shape[1])], rcond=None,
+            )[0]
+            step = (normal + Z @ reduced)/scale
+        else:
+            step, step_info = penalties.step(x, r, J, eq, scale, damping)
         trial_x = x + step
         corrections = 0
         target_feasibility = max(o.constraint_tolerance, 0.1*constraint)
@@ -81,13 +101,15 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None):
             for _ in range(o.retraction_iterations):
                 if not eq.size or np.max(np.abs(trial_r[eq])) <= target_feasibility:
                     break
+                if o.seconds is not None and perf_counter()-started >= o.seconds:
+                    break
                 correction = -(inverse @ trial_r[eq])/scale
                 trial_x += correction
                 trial_r = evaluator.residual(trial_x)
                 corrections += 1
         except EvaluationFailure as error:
-            record = {"iteration": iteration, "mf": float(np.linalg.norm(r)),
-                      "accepted_mf": float(np.linalg.norm(r)), "constraint": constraint,
+            record = {"iteration": iteration, "mf": merit(r),
+                      "accepted_mf": merit(r), "constraint": constraint,
                       "tangent_gradient": gradient_norm, "damping": damping,
                       "accepted": False, "evaluation_failure": str(error),
                       "residual_evaluations": evaluator.work.residual_evaluations-work0.residual_evaluations,
@@ -100,7 +122,8 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None):
         feasible = not eq.size or np.max(np.abs(trial_r[eq])) <= target_feasibility
         cost = 0.5 * float(r[obj] @ r[obj])
         trial_cost = 0.5 * float(trial_r[obj] @ trial_r[obj])
-        linear = r[obj] + J[obj] @ (trial_x-x)
+        linear = (r + J @ (trial_x-x) if penalties is None
+                  else penalties.model(x, r, J, trial_x-x))[obj]
         # Retraction has finite accuracy. Compare the first-order corrected
         # constrained objective so a tiny feasibility defect cannot masquerade
         # as progress or prevent a later tangential improvement.
@@ -109,12 +132,23 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None):
         actual = cost-trial_cost + float(multiplier @ (r[eq]-trial_r[eq]))
         ratio = actual/predicted if predicted > 0 else -np.inf
         accepted = bool(feasible and actual > 0 and ratio > 1e-4)
-        record = {"iteration": iteration, "mf": float(np.linalg.norm(r)),
+        record = {"iteration": iteration, "mf": merit(r),
                   "constraint": constraint, "tangent_gradient": gradient_norm,
                   "damping": damping, "ratio": float(ratio) if np.isfinite(ratio) else None,
                   "accepted": accepted, "retraction_evaluations": corrections,
+                  "predicted_reduction": predicted, "actual_reduction": actual,
+                  **step_info,
                   "residual_evaluations": evaluator.work.residual_evaluations-work0.residual_evaluations,
                   "elapsed_seconds": perf_counter()-started}
+        if not accepted:
+            model_cost_error = 0.5*(trial_r[obj]**2-linear**2)
+            indices = np.flatnonzero(obj)
+            record["largest_model_cost_errors"] = [
+                {"residual_index": int(indices[i]), "actual": float(trial_r[obj][i]),
+                 "model": float(linear[i]), "cost_error": float(model_cost_error[i])}
+                for i in np.argsort(np.abs(model_cost_error))[-5:][::-1]
+            ]
+        refresh = False
         if accepted:
             displacement = trial_x-x
             residual_change = trial_r-r
@@ -129,24 +163,32 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None):
                                   scale*metric_step)/denominator
                 fresh = False
             else:
-                J = evaluator.jacobian(x)
-                fresh = True
+                refresh = True
         else:
             if not fresh:
-                J = evaluator.jacobian(x)
-                fresh = True
+                refresh = True
             else:
                 damping = damping*4 if damping > 0 else 1e-3*float(np.linalg.norm(tangent, 2))**2
-        record["accepted_mf"] = float(np.linalg.norm(r))
+        record["accepted_mf"] = merit(r)
         record["x"] = x.tolist()
         history.append(record)
         if callback is not None:
             callback(record)
+        if refresh:
+            # A derivative sweep is indivisible at this layer. Do not begin
+            # one when its last measured cost exceeds the remaining time.
+            if o.seconds is not None and perf_counter()-started+jacobian_seconds >= o.seconds:
+                status = "time_limit"
+                break
+            jacobian_started = perf_counter()
+            J = evaluator.jacobian(x)
+            jacobian_seconds = perf_counter()-jacobian_started
+            fresh = True
         if damping > 1e15:
             status = "damping_limit"
             break
     from dataclasses import asdict
-    return {"x": x.tolist(), "residual": r.tolist(), "mf": float(np.linalg.norm(r)),
+    return {"x": x.tolist(), "residual": r.tolist(), "mf": merit(r),
             "constraint_inf": float(np.max(np.abs(r[eq]))) if eq.size else 0.0,
             "status": status, "iterations": len(history), "history": history,
             "work": asdict(evaluator.work-work0), "elapsed_seconds": perf_counter()-started}

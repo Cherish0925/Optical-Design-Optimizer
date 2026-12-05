@@ -1,120 +1,126 @@
-"""Compare retracted LM with native DLS on one unchanged optical definition."""
+"""Compare constrained LM with native DLS through the persistent worker."""
 from __future__ import annotations
 
 import argparse
 from dataclasses import asdict
 import json
 from pathlib import Path
-from time import perf_counter
 import traceback
 
 import numpy as np
 
-from optical_design_optimizer.problem import Bounds, EvaluationFailure, EvaluationWork
 from optical_design_optimizer.evaluators.finite_difference import FiniteDifferenceLeastSquares
-from optical_design_optimizer.zemax.zosapi import ZOSAPIBackend
-from profile_merit_export import merit_file_values
+from optical_design_optimizer.zemax.client import WorkerClient, ZemaxResidualEvaluator
 from retracted_lm import Options, solve
-
-
-class ExportEvaluator:
-    def __init__(self, backend, description, directory):
-        self.backend = backend
-        self.n_variables = len(description["variables"])
-        self.bounds = Bounds.unbounded(self.n_variables)
-        active = [v for v in description["operands"] if v["active"] and v["weight"] != 0]
-        self.indices = np.array([v["row"]-1 for v in active])
-        self.targets = np.array([v["target"] for v in active])
-        self.weights = np.sqrt(np.abs([v["weight"] for v in active]))
-        self.weights /= np.linalg.norm(self.weights)
-        self.equalities = [i for i,v in enumerate(active) if v["weight"] < 0]
-        self.work = EvaluationWork()
-        self.path = directory / "current.mf"
-
-    def residual(self, x):
-        started = perf_counter()
-        self.backend._apply(x)
-        mfe = self.backend.system.MFE
-        merit = float(mfe.CalculateMeritFunction())
-        if merit == 9.0e9:
-            raise EvaluationFailure("OpticStudio could not evaluate this trial (9e9)")
-        mfe.SaveMeritFunction(str(self.path))
-        values = merit_file_values(self.path, self.indices)[self.indices]
-        r = self.weights*(values-self.targets)
-        if not np.isclose(np.linalg.norm(r), merit, rtol=1e-8, atol=1e-12):
-            raise ValueError("Exported residual does not reproduce engine merit")
-        self.work = EvaluationWork(
-            residual_evaluations=self.work.residual_evaluations+1,
-            residual_seconds=self.work.residual_seconds+perf_counter()-started,
-        )
-        return r
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lens", type=Path, required=True)
+    parser.add_argument("--lens", required=True, help="Lens path on the optical worker")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--install-dir", type=Path, required=True)
+    parser.add_argument("--command-file", type=Path, required=True)
     parser.add_argument("--iterations", type=int, default=80)
     parser.add_argument("--damping", type=float, default=1e-3)
     parser.add_argument("--jacobian-policy", choices=("exact", "secant"), default="exact")
+    parser.add_argument("--step-scale-file", type=Path)
+    parser.add_argument("--penalties", "--center-penalties", dest="penalties", type=Path)
+    parser.add_argument("--seconds", type=float, help="Optimization time budget; an in-flight evaluation completes")
+    parser.add_argument("--cores", type=int, default=1)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
-    report = {"lens": str(args.lens), "status": "starting"}
+    report = {"lens": args.lens, "status": "starting"}
+
     def save():
         p = args.output / "comparison.tmp"
         p.write_text(json.dumps(report, indent=2))
         p.replace(args.output / "comparison.json")
-    backend = ZOSAPIBackend(args.install_dir, args.install_dir / "ZOSAPI_NetHelper.dll")
-    try:
-        report["opened"] = backend.open(args.lens, args.output)
-        description = backend.describe()
-        (args.output / "problem.json").write_text(json.dumps(description, indent=2))
-        x0 = np.array([v["value"] for v in description["variables"]])
-        report["initial_mf"] = description["merit"]
-        report["reference"] = backend.run_reference(cores=1)
-        report["reference_lens"] = backend.save("native-reference.zos")
-        report["reference_constraints"] = [v for v in backend._operands() if v["active"] and v["weight"] < 0]
-        backend.reset()
-        direct = ExportEvaluator(backend, description, args.output)
-        # These initial relative scales are explicit experiment inputs. They
-        # will need physical units for zero/high-order variables in new lenses.
-        scales = np.maximum(np.abs(x0), 1e-3)
-        report["finite_difference_scales"] = scales.tolist()
-        class Derivatives(FiniteDifferenceLeastSquares):
-            count = 0
-            def jacobian(self, x):
-                J = super().jacobian(x)
-                name = "initial-model.npz" if self.count == 0 else "last-model.npz"
-                np.savez(args.output/name, x=x, residual=self._cached_residual, jacobian=J)
-                self.count += 1
-                return J
-        evaluator = Derivatives(direct, step_scale=scales)
-        options = Options(iterations=args.iterations, damping=args.damping,
-                          jacobian_policy=args.jacobian_policy)
-        report["options"] = asdict(options)
-        report["status"] = "optimizing"
-        save()
-        def progress(record):
-            with (args.output/"iterations.jsonl").open("a") as stream:
-                stream.write(json.dumps(record)+"\n")
-            report["latest"] = record
+
+    command = json.loads(args.command_file.read_text())
+    with WorkerClient(command) as client:
+        session = None
+        try:
+            report["opened"] = client.request("open", lens_path=args.lens)
+            session = report["opened"]["session"]
+            evaluator = ZemaxResidualEvaluator(client, session, value_source="merit_file")
+            description = evaluator.description
+            (args.output / "problem.json").write_text(json.dumps(description, indent=2))
+            x0 = np.array([v["value"] for v in description["variables"]])
+            active = [v for v in description["operands"] if v["active"] and v["weight"] != 0]
+            equalities = [i for i,v in enumerate(active) if v["weight"] < 0]
+            penalties = None
+            if args.penalties:
+                from composite_step import HingePenalties
+                definition = json.loads(args.penalties.read_text())
+                if definition["variable_ids"] != [v["id"] for v in description["variables"]]:
+                    raise ValueError("Penalty variable coordinates do not match this lens")
+                observation_count = len(definition.get("observation_rows", []))
+                penalties = HingePenalties(definition["groups"],
+                                          range(len(active), len(active)+observation_count))
+                report["composite_penalties"] = definition
+            report["initial_mf"] = description["merit"]
+            report["reference"] = client.request("run_reference_local_optimization", session=session, cores=args.cores)
+            report["reference_lens"] = client.request("save", session=session, name="native-reference.zos")
+            client.request("reset", session=session)
+            if penalties is not None and definition.get("observation_rows"):
+                class ObservedEvaluator(ZemaxResidualEvaluator):
+                    def residual(self, x):
+                        residual = super().residual(x)
+                        return np.r_[residual, self.last_evaluation["observations"]]
+                evaluator = ObservedEvaluator(client, session, value_source="merit_file")
+                evaluator.evaluation_options["observation_rows"] = definition["observation_rows"]
+            else:
+                evaluator = ZemaxResidualEvaluator(client, session, value_source="merit_file")
+            # Explicit initial relative scales; high-order and zero variables
+            # require appropriate physical scales supplied by the experiment.
+            scales = (np.array(json.loads(args.step_scale_file.read_text())) if args.step_scale_file
+                      else np.maximum(np.abs(x0), 1e-3))
+            report["finite_difference_scales"] = scales.tolist()
+
+            class Derivatives(FiniteDifferenceLeastSquares):
+                count = 0
+                def jacobian(self, x):
+                    J = super().jacobian(x)
+                    name = "initial-model.npz" if self.count == 0 else "last-model.npz"
+                    np.savez(args.output/name, x=x, residual=self._cached_residual, jacobian=J)
+                    self.count += 1
+                    return J
+
+            differenced = Derivatives(evaluator, step_scale=scales)
+            options = Options(iterations=args.iterations, damping=args.damping,
+                              jacobian_policy=args.jacobian_policy, seconds=args.seconds)
+            report["options"] = asdict(options)
+            report["status"] = "optimizing"
             save()
-        result = solve(evaluator, x0, direct.equalities, options, progress)
-        report["independent"] = result
-        exact = backend.evaluate(result["x"])
-        report["full_precision_final_mf"] = exact["merit"]
-        report["final_constraints"] = [v for v in backend._operands() if v["active"] and v["weight"] < 0]
-        report["independent_lens"] = backend.save("independent.zos")
-        report["status"] = "finished"
-        save()
-    except Exception:
-        report["error"] = traceback.format_exc()
-        report["status"] = "failed"
-        save()
-        raise
-    finally:
-        backend.close()
+
+            def progress(record):
+                with (args.output/"iterations.jsonl").open("a") as stream:
+                    stream.write(json.dumps(record)+"\n")
+                report["latest"] = record
+                save()
+
+            result = solve(differenced, x0, equalities, options, progress, penalties=penalties)
+            report["independent"] = result
+            exact = client.request("evaluate", session=session, x=result["x"], value_source="api")
+            report["full_precision_final_mf"] = exact["merit"]
+            weights = np.sqrt(np.abs([v["weight"] for v in active])); weights /= np.linalg.norm(weights)
+            report["final_constraints"] = [
+                {**active[i], "value": active[i]["target"]+exact["residual"][i]/weights[i]}
+                for i in equalities
+            ]
+            report["independent_lens"] = client.request("save", session=session, name="independent.zos")
+            report["status"] = "finished"
+            save()
+            print(json.dumps({"native_mf": report["reference"]["final_merit"],
+                              "independent_mf": exact["merit"], "seconds": result["elapsed_seconds"],
+                              "termination": result["status"]}))
+        except Exception:
+            report["error"] = traceback.format_exc()
+            report["status"] = "failed"
+            save()
+            raise
+        finally:
+            if session is not None:
+                client.request("close", session=session)
 
 
 if __name__ == "__main__":
