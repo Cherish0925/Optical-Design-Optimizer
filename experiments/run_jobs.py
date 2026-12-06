@@ -143,10 +143,14 @@ def coordinate(manifest, output):
     node_names = [node['name'] for node in manifest['nodes']]
     if len(set(node_names)) != len(node_names):
         raise ValueError('Node names must be distinct')
+    if any(job.get('node') is not None and job['node'] not in node_names for job in jobs):
+        raise ValueError('A job selects a node absent from this manifest')
 
     def claim(node, slot):
         with queue_lock:
             for index, job in enumerate(pending):
+                if job.get('node') is not None and job['node'] != node['name']:
+                    continue
                 assignment = output/(job['id']+'.assignment.json')
                 if assignment.exists():
                     prior = json.loads(assignment.read_text())

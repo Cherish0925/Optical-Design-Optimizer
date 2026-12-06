@@ -155,7 +155,9 @@ local manifest. For example:
 ```
 
 The task command and input define its numerical and time budgets. The runner
-does not change them. A remote node additionally supplies an SSH argument
+does not change them. A job may supply `"node": "local"` to keep a paired
+comparison on the same hardware; otherwise the next available lane takes it.
+A remote node additionally supplies an SSH argument
 array such as `"ssh": ["ssh", "compute-node"]`; its other paths refer to that
 remote filesystem. Replace the illustrative task command with an actual
 installed experiment entry point.

@@ -26,7 +26,7 @@ time.sleep(.2)
 ''')
     nodes = [{'name':f'node{i}','slots':1,'python':sys.executable,'workspace':str(REPO),
               'output_root':str(tmp_path/f'worker {i}')} for i in range(2)]
-    jobs = [{'id':f'lens-{i}','argv':['{python}',str(child),'{output}'],
+    jobs = [{'id':f'lens-{i}','node':f'node{i%2}','argv':['{python}',str(child),'{output}'],
              'result_file':'result.json'} for i in range(6)]
     manifest = tmp_path/'jobs.json'
     manifest.write_text(json.dumps({'nodes':nodes,'jobs':jobs}))
@@ -35,6 +35,7 @@ time.sleep(.2)
     assert result.returncode==0, result.stderr
     records=json.loads((output/'summary.json').read_text())['results']
     assert {r['node'] for r in records}=={'node0','node1'}
+    assert all(r['node']==f"node{int(r['id'].split('-')[1])%2}" for r in records)
     assert all(r['result']['value']==332833500 and r['result']['threads']=='1' for r in records)
     assert any(a['node']!=b['node'] and a['started_at']<b['finished_at']
                and b['started_at']<a['finished_at'] for a in records for b in records)
