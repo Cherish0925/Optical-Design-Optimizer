@@ -278,12 +278,21 @@ class ZOSAPIBackend:
 
     def _observe_operands(self, queries):
         """Read native scalar operands without adding rows to the merit editor."""
-        if queries and int(self.system.MCE.NumberOfConfigurations) != 1:
-            raise NotImplementedError("Native operand observations require one configuration")
-        values = []
+        if not queries:
+            return []
+        mce = self.system.MCE
+        count, original = int(mce.NumberOfConfigurations), int(mce.CurrentConfiguration)
+        prepared = []
         for query in queries:
-            if not isinstance(query, dict) or set(query) != {"type", "parameters"}:
-                raise ValueError("An operand observation requires type and parameters")
+            if (not isinstance(query, dict) or not {"type", "parameters"} <= set(query)
+                    or set(query) - {"type", "parameters", "configuration"}):
+                raise ValueError("An operand observation requires type, parameters and optional configuration")
+            if count != 1 and "configuration" not in query:
+                raise ValueError("Multi-configuration operand observations require an explicit configuration")
+            configuration = query.get("configuration", original)
+            if (isinstance(configuration, bool) or not isinstance(configuration, int)
+                    or not 1 <= configuration <= count):
+                raise ValueError("Operand observation configuration must be an existing positive integer")
             kind, parameters = query["type"], query["parameters"]
             if not isinstance(kind, str) or not kind.isupper() or not kind.isalnum():
                 raise ValueError("Operand observation type must be a native operand name")
@@ -296,10 +305,19 @@ class ZOSAPIBackend:
             if operand_type is None:
                 raise ValueError(f"Unknown native observation operand: {kind}")
             arguments = [int(p) for p in parameters[:2]] + [float(p) for p in parameters[2:]]
-            value = float(self.system.MFE.GetOperandValue(operand_type, *arguments))
-            if not math.isfinite(value):
-                raise EvaluationFailure(f"Native observation {kind} has no finite value")
-            values.append(value)
+            prepared.append((configuration, kind, operand_type, arguments))
+        values = []
+        try:
+            for configuration, kind, operand_type, arguments in prepared:
+                if int(mce.CurrentConfiguration) != configuration:
+                    mce.SetCurrentConfiguration(configuration)
+                value = float(self.system.MFE.GetOperandValue(operand_type, *arguments))
+                if not math.isfinite(value):
+                    raise EvaluationFailure(f"Native observation {kind} has no finite value")
+                values.append(value)
+        finally:
+            if int(mce.CurrentConfiguration) != original:
+                mce.SetCurrentConfiguration(original)
         return values
 
     def evaluate(self, x, want_residual=True, want_jacobian=False, value_source="api", observation_rows=None,

@@ -123,7 +123,7 @@ def test_native_operand_observations_keep_objective_and_perturbed_state_separate
         calls.append((kind, surface, code, mode))
         return backend.point[0] ** 2 + 10 * mode
 
-    backend.system = SimpleNamespace(MCE=SimpleNamespace(NumberOfConfigurations=1),
+    backend.system = SimpleNamespace(MCE=SimpleNamespace(NumberOfConfigurations=1, CurrentConfiguration=1),
                                      MFE=SimpleNamespace(GetOperandValue=native_value))
 
     def calculate(source):
@@ -155,9 +155,55 @@ def test_native_operand_observations_keep_objective_and_perturbed_state_separate
         backend.evaluate([7.], observation_operands=[bad])
     np.testing.assert_array_equal(backend.point, previous)
     backend.system.MCE.NumberOfConfigurations = 2
-    with pytest.raises(NotImplementedError, match="one configuration"):
+    with pytest.raises(ValueError, match="explicit configuration"):
         backend.evaluate([7.], observation_operands=[query])
     np.testing.assert_array_equal(backend.point, previous)
+
+
+@pytest.mark.parametrize("failure", [None, "native", "nonfinite"])
+def test_native_observations_use_requested_configurations_and_restore_after_failure(failure):
+    backend = ZOSAPIBackend.__new__(ZOSAPIBackend)
+    backend.api = SimpleNamespace(Editors=SimpleNamespace(MFE=SimpleNamespace(
+        MeritOperandType=SimpleNamespace(ETVA="edge"))))
+    mce = SimpleNamespace(NumberOfConfigurations=3, CurrentConfiguration=3)
+    mce.SetCurrentConfiguration = lambda c: setattr(mce, "CurrentConfiguration", c)
+    seen = []
+
+    def native_value(kind, surface, *parameters):
+        seen.append(mce.CurrentConfiguration)
+        if mce.CurrentConfiguration == 1:
+            if failure == "native":
+                raise RuntimeError("native query failed")
+            if failure == "nonfinite":
+                return np.nan
+        return 10 * mce.CurrentConfiguration + surface
+
+    backend.system = SimpleNamespace(MCE=mce, MFE=SimpleNamespace(GetOperandValue=native_value))
+    queries = [{"type": "ETVA", "parameters": [4, 0, 0, 1, 0, 0, 0, 0], "configuration": c}
+               for c in (2, 1, 2)]
+    if failure:
+        from optical_design_optimizer.problem import EvaluationFailure
+        expected = RuntimeError if failure == "native" else EvaluationFailure
+        with pytest.raises(expected):
+            backend._observe_operands(queries)
+        assert seen == [2, 1]
+    else:
+        assert backend._observe_operands(queries) == [24., 14., 24.]
+        assert seen == [2, 1, 2]
+    assert mce.CurrentConfiguration == 3
+
+
+@pytest.mark.parametrize("configuration", [None, True, 0, 4, 1.5, 2.0, "2"])
+def test_invalid_observation_configuration_does_not_query_or_change_native_state(configuration):
+    backend = ZOSAPIBackend.__new__(ZOSAPIBackend)
+    backend.system = SimpleNamespace(MCE=SimpleNamespace(NumberOfConfigurations=3, CurrentConfiguration=2))
+    query = {"type": "ETVA", "parameters": [4, 0, 0, 1, 0, 0, 0, 0]}
+    if configuration is not None:
+        query["configuration"] = configuration
+    # Neither a setter nor an MFE query exists: validation must finish first.
+    with pytest.raises(ValueError, match="configuration"):
+        backend._observe_operands([query])
+    assert backend.system.MCE.CurrentConfiguration == 2
 
 
 def test_persistent_process_reset_batch_and_stale_session(tmp_path):

@@ -111,9 +111,12 @@ the mechanical convention. These values keep the engine's lens units.
 Returned `observations` contains row values first, then direct operand values,
 in the respective request order. They are auxiliary outputs and never enter
 the native residual norm. Their execution time is included in residual time;
-`work.native_operand_evaluations` counts the direct queries separately. Direct
-queries currently require one configuration; configuration context and operand
-semantics must be explicit before extending this to multi-configuration lenses.
+`work.native_operand_evaluations` counts the direct queries separately. Each
+direct query requires an integer `configuration` in multi-configuration systems.
+The adapter selects that configuration for the native call and restores the original
+configuration after the query batch, including on failure. A single-configuration
+query may omit the field. Observing an existing MFE row remains a read of its
+saved Value cell from the full merit calculation; it does not switch context.
 
 ### Run reference local optimization
 
