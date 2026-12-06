@@ -114,3 +114,33 @@ def test_inactive_boundary_does_not_hide_a_wrong_maximum_range(tmp_path):
     path, description = snapshot(tmp_path, rows, {3: [1, 2], 4: [3]})
     with pytest.raises(ValueError, match="MAXX value differs"):
         export_operand_penalties(path, description)
+
+
+def test_export_rounding_and_near_zero_reevaluation_noise_are_not_a_changed_state(tmp_path):
+    rows = [("REAY", .012345678901234, 0., 2.), ("RAID", 42.345678901234, 0., 0.),
+            ("OPLT", 42.345678901234, 41., 1.), ("FCGT", 1.25e-6, 0., 0.),
+            ("OPLT", 1., 1., 3.)]
+    path, description = snapshot(tmp_path, rows, {3: [2], 5: [4]})
+    lines = path.read_text().splitlines()
+    # Independent API evaluation and curvature round trips can add a few
+    # femtounits before the MF export rounds to 13 significant digits.
+    for row, delta in [(1, 8e-15), (4, 3e-15)]:
+        fields = lines[row].split()
+        fields[-1] = format(float(fields[-1]) + delta, ".12E")
+        lines[row] = " ".join(fields)
+    path.write_text("\n".join(lines) + "\n")
+    result = export_operand_penalties(path, description)
+    assert len(result["groups"]) == 2
+    assert result["initial_value_consistency"]["weighted_residual_difference_norm"] > 0
+    assert result["initial_observations"] == [rows[1][1], rows[3][1]]
+
+
+def test_small_changed_zero_weight_observation_is_rejected_despite_identical_merit(tmp_path):
+    rows = [("TTHI", 2., 0., 1.), ("FCGT", 1e-7, 0., 0.), ("OPLT", 1., 1., 1.)]
+    path, description = snapshot(tmp_path, rows, {3: [2]})
+    changed = copy.deepcopy(description)
+    changed["operands"][1]["value"] += 1e-10
+    # The boundary remains satisfied, so all native objective rows and the
+    # merit agree exactly. The raw observation must still fail validation.
+    with pytest.raises(ValueError, match="Initial operand value differs at row 2"):
+        export_operand_penalties(path, changed)

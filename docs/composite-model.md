@@ -87,6 +87,11 @@ bounds on `MAXX` ranges. It checks the definition, all active initial values,
 the maximum value, and each reconstructed boundary residual. Observations read
 existing native Value cells, in their original units, and do not add objective
 terms. A primitive's original nonzero-weight residual remains in the objective.
+Value comparison allows the 13-digit export precision plus 64 machine epsilons
+of absolute reevaluation noise in native output units; the measured differences
+and tolerances are recorded. Both weighted residual vectors must reproduce the
+native MF. Zero-weight values are checked individually even when a satisfied
+bound hides their changes from the objective.
 The supported primitive types are listed in the exporter. Unsupported operand
 references remain native residuals and appear in `retained_boundary_rows`;
 other residual families are untouched. Configuration and conditional flow

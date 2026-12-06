@@ -19,6 +19,12 @@ from optical_design_optimizer.zemax.merit import read_merit_export, weighted_res
 # local to a valid optical evaluation, not a promise across ray-trace failures.
 SMOOTH_OPERANDS = frozenset({"TTHI", "TOTR", "FCGS", "FCGT", "RAID", "RAED", "WFNO", "RENC"})
 FLOW_OPERANDS = frozenset({"CONF", "ENDX", "GOTO", "SKIS", "SKIN"})
+# MF values have 13 significant digits. A separate, small absolute allowance
+# covers floating-point reevaluation noise near zero (in native output units).
+# Keep checking zero-weight rows: agreement of the merit alone cannot certify
+# that an observation still describes the same initial state.
+VALUE_RTOL = 6e-13
+VALUE_ATOL = 64 * np.finfo(float).eps
 
 
 def export_operand_penalties(definition: Path, description: dict) -> dict:
@@ -34,12 +40,19 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
     raw = definition.read_bytes()
     encoding = "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
     fields = [line.split(maxsplit=12) for line in raw.decode(encoding).splitlines()[1:]]
+    value_differences = []
     for api, bulk in zip(original, exported):
-        if api["active"] and not np.isclose(api["value"], bulk["value"], rtol=6e-13, atol=0.):
+        if not api["active"]:
+            continue
+        difference = abs(api["value"] - bulk["value"])
+        tolerance = VALUE_ATOL + VALUE_RTOL * max(abs(api["value"]), abs(bulk["value"]))
+        if not np.isfinite(difference) or difference > tolerance:
             raise ValueError(f"Initial operand value differs at row {api['row']}")
+        value_differences.append(difference)
 
     active = [o for o in original if o["active"] and o["weight"] != 0]
     residual = weighted_residual(original, description["merit"])
+    bulk_residual = weighted_residual(exported, description["merit"])
     weights = np.abs([o["weight"] for o in active])
     normalized = weights / weights.max()
     normalized /= normalized.sum()
@@ -121,6 +134,13 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
             "initial_observations": [original[p - 1]["value"] for p in observations],
             "groups": groups, "retained_boundary_rows": retained,
             "initial_consistency": checks,
+            "initial_value_consistency": {
+                "relative_tolerance": VALUE_RTOL, "absolute_tolerance_native_units": VALUE_ATOL,
+                "maximum_raw_value_difference": max(value_differences, default=0.),
+                "weighted_residual_difference_norm": float(np.linalg.norm(bulk_residual-residual)),
+                "bulk_residual_norm": float(np.linalg.norm(bulk_residual)),
+                "api_residual_norm": float(np.linalg.norm(residual)),
+            },
             "scope": "Direct supported scalar OPGT/OPLT and OPLT(MAXX); no configuration or conditional flow",
             "normalization": "sqrt(abs(weight)/sum(abs(active nonzero weights))); native units unchanged",
             "unresolved": ["Initial agreement does not validate inactive-to-active trials or maximum switches",
