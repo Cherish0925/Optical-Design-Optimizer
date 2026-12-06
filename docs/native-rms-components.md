@@ -1,0 +1,70 @@
+# Native RMS components and Gauss–Newton curvature
+
+A merit operand may already aggregate many optical errors into one RMS value.
+Suppose its native, weighted constituents form a vector `q(x)` and the operand
+is `R(x) = ||q(x)||`. For a zero target, replacing the single residual `R` with
+`q` preserves the squared optical objective. It can change the local model:
+
+\[
+J_R=u^T J_q,\qquad u=q/\|q\|,
+\]
+
+\[
+J_q^T J_q-J_R^T J_R
+=J_q^T(I-uu^T)J_q\succeq0.
+\]
+
+The compressed representation discards constituent motion orthogonal to the
+current residual vector. This is a representation effect in a known
+Gauss–Newton model; it does not establish a new optimization method or a
+performance improvement.
+
+For a native RWCE row with positive weight `w`, zero target, total original
+absolute weight `W`, and native quadrature weights `a_j`, use
+
+\[
+r_j=\sqrt{\frac{w}{W}\frac{a_j}{\sum_i a_i}}\;\mathrm{OPDX}_j.
+\]
+
+The original non-RWCE rows keep their weights and positions. The expanded
+weights still sum to the original row weight. This also preserves the
+normalization of other native residuals and hard equality rows.
+
+`experiments/native_rms_components.py` is an optional Windows experiment. It
+wraps the installed backend and leaves its native variable setters, original
+merit editor, default DLS operation, and saved lens unchanged. A second copied
+system exposes OPDX constituents. Each complete group is constructed from a
+matching native optimization-wizard quadrature template, retaining the
+original configuration, normalized field, wavelength, and ring count. No
+quadrature weight is fitted to an observed merit.
+
+The currently tested definition is monochromatic, positive-weight, zero-target
+RWCE with Gaussian quadrature and centroid reference. The prototype requires
+a common ring count, six-arm axial-symmetry templates, and a complete matching
+native template. Polychromatic groups and nonzero RWCE targets are unsupported.
+An absent template is not replaced by a different pupil grid. OPDX must be
+calculated as a complete native group because its mean/tilt reference depends
+on the group.
+
+The worker reports the original scalar MF at every evaluation. Its virtual
+operand description corresponds to the expanded residual vector; the original
+MFE remains separately available as `native_operands`. A component norm that
+disagrees with the original native residual fails evaluation. It is never
+rescaled to fit the original MF.
+
+The prototype evaluates both the primary and component systems for every
+residual request. Both computation times belong to the optimization budget.
+Report outer residual-vector requests separately from the actual primary and
+shadow MFE calculations. The frozen numerical solver counts one vector request
+per call; backend work fields alone do not change that counter. Shadow attempts,
+including failed merit evaluations or norm mismatches, are recorded separately.
+Cold application creation and component preparation are additional setup time.
+
+The comparison must use a fresh native reference on the original merit editor,
+the same starting lens and original variables, and a shared measured time
+budget. A better local curvature model alone does not establish a better final
+lens. The native scalar MF and actual work determine the result.
+
+Sources: [OpticStudio operand definitions](https://ansyshelp.ansys.com/public/Views/Secured/Zemax/v26103/en/OpticStudio_User_Guide/OpticStudio_Help/topics/Optimization_Operands_Alphabetically.html),
+[optimization reference points](https://ansyshelp.ansys.com/public/Views/Secured/Zemax/v251/en/OpticStudio_User_Guide/OpticStudio_Help/topics/Optimization_Function_Reference_Points.html),
+and [sequential optimization wizard API](https://developer.synopsys.com/docs/zos-api-interface-2025-r2/interface_z_o_s_a_p_i_1_1_wizards_1_1_i_s_e_q_optimization_wizard2.xhtml).
