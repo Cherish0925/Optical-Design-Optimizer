@@ -58,6 +58,16 @@ barrier-crossing guarantee or general advantage. The default remains monotone.
 All completed comparison campaigns now total 261 processes and 312,107
 optimization forwards, separate from learning-label acquisition and probes.
 
+The [Jacobian refresh-choice study](jacobian-refresh-choice.md) adds 56 paired
+state labels from 60 requested slots and 25,018 fully counted optical forwards.
+The predictor gives three wins, 37 ties and seven losses on whole-family-excluded
+refractive states; its frozen reflected-family transfer also fails to improve
+the optical result. The feature representation extrapolates across optical
+scales and depends on residual units. No selector is enabled by default.
+Continuation preserves the solver and evaluator state: 2,208 overlapping
+optical iterations match the uninterrupted prefixes exactly. This establishes
+a usable experimental mechanism, while the learned decision remains negative.
+
 ## Established
 
 - The target is optical local optimization, expressed as weighted nonlinear least squares with bounds.

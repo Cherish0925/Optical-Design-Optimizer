@@ -97,6 +97,13 @@ completed comparison campaigns total 261 processes and 312,107 optimization
 forwards; the separate learning and same-state probes are counted in their
 own reports.
 
+A second [learned decision experiment](docs/jacobian-refresh-choice.md) forks
+the exact solver state to compare Jacobian refresh with reuse. It acquires 56
+paired labels from 60 requested state slots, charging 25,018 optical forwards.
+The family-excluded predictor and its frozen reflected-family transfer do not
+improve on reuse. Exact continuation is verified; this one-action supervised
+experiment does not establish a learned multi-step optimizer.
+
 Implemented:
 
 - a compact scaled DLS/LM reference solver;
