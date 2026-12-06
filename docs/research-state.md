@@ -1,5 +1,25 @@
 # Research state
 
+## Latest public results
+
+Two fixed Optiland campaigns complete 126 processes across 42 starts and 14
+prescriptions on five CPU hosts. The 24-start, 1,500-forward-call comparison
+gives the structured method 18 lower merits and six practical ties against
+SciPy TRF. The 18-start, 60-second comparison gives 11 wins, three ties, one
+loss and three quadratic-subproblem exceptions. A separate correction allows
+OSQP's approximate solved state to pass through the existing optical acceptance
+rule; all three affected starts then complete their time allowances. The
+[public report](optiland-results-20261206.md) retains the original failures,
+strict-time accepted endpoints, work counts, source versions and cost regressions.
+
+Focal coordinates improve three classical starts, worsen six and tie on fifteen.
+Hybrid derivatives also have mixed transfer. The first learned initial-coordinate
+choice uses three physical features and whole-family exclusion. After paying
+for its features, its geometric mean merit is 0.0813% worse than fixed physical
+coordinates. This [negative learning result](coordinate-policy.md) is retained;
+the selector is not installed into the optimizer. These are open-engine results,
+while original-objective native optical comparisons continue separately.
+
 ## Established
 
 - The target is optical local optimization, expressed as weighted nonlinear least squares with bounds.
@@ -42,8 +62,9 @@ the ongoing Zemax-based research.
 
 Current comparisons are extending from favorable individual candidates to one
 frozen solver across optical structures. The research loop uses independent
-code changes, native evaluations and mechanism-specific comparisons; it does
-not currently train a policy or value network. Shared successful mechanisms
+code changes, native evaluations, mechanism-specific comparisons and the
+completed one-decision learning experiment above. A useful multistep learned
+optimizer has not been established. Shared successful mechanisms
 must retain their effect on different lenses and at matched computation cost.
 
 Derivative availability and accuracy are separate questions. Optional interval

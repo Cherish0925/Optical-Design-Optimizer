@@ -66,6 +66,14 @@ A public nonlinear least-squares result is useful when it isolates a mathematica
 
 ## Current state
 
+The [public optical report](docs/optiland-results-20261206.md) records 126
+comparisons across 42 fixed starts in 14 Optiland prescriptions. At 1,500
+forward calls, the structured method obtains 18 lower merits and six practical
+ties against SciPy TRF on the first 24 starts. The additional time-limited
+comparisons expose regressions and numerical failures. Focal coordinates,
+hybrid derivatives and a learned initial choice have mixed or negative transfer;
+the report retains those outcomes and their costs.
+
 Implemented:
 
 - a compact scaled DLS/LM reference solver;
@@ -78,6 +86,9 @@ Implemented:
 - explicit accounting of primitive residual work, native Jacobian work and Jacobian requests;
 - analytic examples and numerical cases on Python 3.10, 3.12 and 3.13;
 - a persistent Windows ZOS-API worker and Linux client;
+- native campaigns that retain one application across independent lens tasks;
+- open optical tasks, finite-difference/automatic derivatives and a shared
+  local/SSH experiment queue;
 - actual OpticStudio 2026 R1 sample-lens evaluation, residual/MF agreement,
   reference DLS execution and final-lens saving;
 - two simultaneous Linux clients with independent optical states, checked by
@@ -101,6 +112,9 @@ See [direct worker usage and validation limits](docs/zemax-worker.md).
 Current work compares constraint models and coordinates on the supplied lenses
 with their actual variables, merit settings and constraints preserved. Mathematical
 mechanisms and current limits are recorded in [research state](docs/research-state.md).
+The first completed [coordinate-policy experiment](docs/coordinate-policy.md)
+charges feature acquisition and excludes whole families from their own fit.
+It does not improve on a fixed coordinate choice and is not a default optimizer.
 
 ## Start here
 
