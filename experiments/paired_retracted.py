@@ -37,6 +37,8 @@ def main():
     parser.add_argument("--penalties", "--center-penalties", dest="penalties", type=Path)
     parser.add_argument("--seconds", type=float, help="Optimization time budget; an in-flight evaluation completes")
     parser.add_argument("--cores", type=int, default=1)
+    parser.add_argument("--final-value-source", choices=("api", "merit_file"), default="api",
+                        help="Final residual value source; the native scalar MF is full precision in either mode")
     parser.add_argument("--reference-result", type=Path,
                         help="Reuse a completed native_reference.py result for the identical source and engine")
     parser.add_argument("--residual-curvature", action="store_true",
@@ -65,8 +67,9 @@ def main():
         try:
             report["opened"] = client.request("open", lens_path=args.lens)
             session = report["opened"]["session"]
+            initial_description = report["opened"].pop("description", None)
             evaluator = ZemaxResidualEvaluator(client, session, value_source="merit_file",
-                                               description=report["opened"].get("description"))
+                                               description=initial_description)
             description = evaluator.description
             (args.output / "problem.json").write_text(json.dumps(description, indent=2))
             x0 = np.array([v["value"] for v in description["variables"]])
@@ -246,7 +249,9 @@ def main():
                 result = native_record(result)
                 result["history"] = [native_record(row) for row in result["history"]]
             report["independent"] = result
-            exact = client.request("evaluate", session=session, x=result["x"], value_source="api")
+            report["final_residual_value_source"] = args.final_value_source
+            exact = client.request("evaluate", session=session, x=result["x"],
+                                   value_source=args.final_value_source)
             report["full_precision_final_mf"] = exact["merit"]
             weights = np.sqrt(np.abs([v["weight"] for v in active])); weights /= np.linalg.norm(weights)
             report["final_constraints"] = [

@@ -22,8 +22,9 @@ def compare(client, lens_path, output: Path, *, cores=None, options=None,
     opened = client.request("open", lens_path=lens_path)
     session = opened["session"]
     try:
+        initial_description = opened.pop("description", None)
         _write(output / "session.json", opened)
-        evaluator = ZemaxResidualEvaluator(client, session, description=opened.get("description"))
+        evaluator = ZemaxResidualEvaluator(client, session, description=initial_description)
         description = evaluator.description
         _write(output / "problem.json", description)
         if not description["capabilities"]["unconstrained_baseline_comparable"]:

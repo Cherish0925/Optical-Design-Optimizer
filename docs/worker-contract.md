@@ -46,6 +46,8 @@ while loading that snapshot. Clients can pass it to `ZemaxResidualEvaluator`
 without recalculating the merit or reading all operand values again. For older
 workers that omit it, request `describe` once. The returned description remains
 an initial-state record; later evaluations do not refresh it.
+The experiment commands save it once in `problem.json`; iteration progress
+does not copy the full operand table into every status update.
 
 ### Describe
 
@@ -90,6 +92,9 @@ while `merit_file` reads the bulk export's 13 significant decimal digits.
 Both return the same full-precision native `CalculateMeritFunction` scalar in
 `merit`; selecting bulk residuals does not round that scalar. Record the
 residual source when comparing residual vectors or objective decompositions.
+`paired_retracted.py --final-value-source merit_file` also uses bulk values for
+the final residual read. Its default is `api`. Both reapply the accepted native
+vector before evaluation and saving, and report the full-precision native MF.
 
 A Jacobian may be omitted. The Linux side can use the repository's bounds-aware finite-difference evaluator if residual vectors are available.
 

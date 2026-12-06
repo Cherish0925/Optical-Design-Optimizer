@@ -29,10 +29,10 @@ def main():
         try:
             opened = client.request("open", lens_path=args.lens)
             session = opened["session"]
+            description = opened.pop("description", None)
             report["opened"] = opened
             report["stage"] = "describing"
             save("result.json", report)
-            description = opened.get("description")
             if description is None:
                 description = client.request("describe", session=session)
             save("problem.json", description)

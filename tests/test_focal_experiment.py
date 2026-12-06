@@ -29,7 +29,7 @@ def test_focal_command_preserves_native_objective_and_final_lens(tmp_path, linea
         path=tmp_path/'coordinates.npz'
         np.savez(path,offset=np.zeros(2),scale=[.3,7.],factor=[[1.,.4],[0.,1.]],
                  variable_ids=['0','1'])
-        extra=['--coordinates',str(path)]
+        extra=['--coordinates',str(path),'--final-value-source','merit_file']
     output=tmp_path/'result'
     subprocess.run([sys.executable,str(root/'experiments/paired_retracted.py'),
         '--command-file',str(command),'--lens',str(lens),'--output',str(output),
@@ -39,6 +39,7 @@ def test_focal_command_preserves_native_objective_and_final_lens(tmp_path, linea
         capture_output=True,text=True,timeout=30)
     report=json.loads((output/'comparison.json').read_text())
     assert report['status']=='finished'
+    assert report['final_residual_value_source']==('merit_file' if linear_coordinates else 'api')
     np.testing.assert_allclose(report['independent']['x'],[2.,-1.],atol=2e-7)
     saved=json.loads(Path(report['independent_lens']['path']).read_text())
     np.testing.assert_array_equal(saved,report['independent']['x'])

@@ -125,6 +125,7 @@ def test_comparison_reuses_initial_metadata_after_verified_reset(tmp_path, legac
     assert client.backend.reference_calls == 1
     assert client.calls.count("open") == client.calls.count("close") == 1
     problem = json.loads((tmp_path / "result/problem.json").read_text())
+    assert 'description' not in json.loads((tmp_path / 'result/session.json').read_text())
     assert [v["value"] for v in problem["variables"]] == [.12345678901234567, -.25]
     np.testing.assert_allclose(result["reference"]["final_residual"], [.125, .25])
     np.testing.assert_allclose(result["baseline"]["x"], [2., -1.], atol=1e-8)
@@ -148,6 +149,7 @@ def test_native_reference_saves_full_vectors_without_replaying_effects(tmp_path,
     result = json.loads((output / "result.json").read_text())
     problem = json.loads((output / "problem.json").read_text())
     assert result["stage"] == "finished"
+    assert 'description' not in result['opened']
     assert client.backend.description_calls == 1 + int(legacy)
     assert client.calls.count("describe") == int(legacy)
     assert client.backend.reference_calls == 1
