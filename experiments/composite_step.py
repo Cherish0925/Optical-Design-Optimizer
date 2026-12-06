@@ -73,7 +73,14 @@ class HingePenalties:
             R = np.vstack((R, factor))
             rhs = np.r_[rhs, np.zeros(len(factor))]
         m = R.shape[0]
-        linearized = [self.linearized_violations(g, x, r, J) for g in self.groups]
+        # Express auxiliary violations in weighted-residual units. This exact
+        # variable change keeps angle/length units and small merit weights out
+        # of the QP's constraint scaling.
+        linearized = []
+        for group in self.groups:
+            matrix, offset = self.linearized_violations(group, x, r, J)
+            linearized.append((group["coefficient"] * matrix,
+                               group["coefficient"] * offset))
         counts = [len(offset) for matrix, offset in linearized]
         k, g = sum(counts), len(self.groups)
         sy, su, sz = slice(0, n), slice(n, n+m), slice(n+m, n+m+k)
@@ -89,14 +96,14 @@ class HingePenalties:
             if group["aggregation"] == "sum":
                 block = np.zeros((1, size))
                 block[0, n+m+k+i] = 1.
-                block[0, cursor:cursor+count] = -group["coefficient"]
+                block[0, cursor:cursor+count] = -1.
                 rows.append(block); lower.append(0.); upper.append(0.)
             else:
-                # z_j >= max(v_j, 0), v_g >= a_g*z_j. Minimizing v_g^2
+                # z_j >= a_g*max(v_j, 0), v_g >= z_j. Minimizing v_g^2
                 # therefore gives v_g = a_g*max(0, v_1, ..., v_k).
                 block = np.zeros((count, size))
                 block[:, n+m+k+i] = 1.
-                block[:, cursor:cursor+count] = -group["coefficient"] * np.eye(count)
+                block[:, cursor:cursor+count] = -np.eye(count)
                 rows.append(block); lower.extend(np.zeros(count)); upper.extend(np.full(count, np.inf))
             cursor += counts[i]
         matrix = np.vstack([matrix for matrix, offset in linearized]) if linearized else np.empty((0, n))

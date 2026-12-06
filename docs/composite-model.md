@@ -42,6 +42,12 @@ The implementation uses [OSQP](https://osqp.org/docs/interfaces/python.html).
 Nonlinear equality correction and secant reuse remain in `retracted_lm.py`.
 This is a composite Gauss–Newton construction, not a claim of a new general theory.
 
+The implementation stores auxiliary violations in weighted-residual units,
+`z_bj >= a_b*[v_bj+G_bj*p]_+`. This is an exact change of QP variables:
+the group residual is their sum or maximum. Rescaling a measured length or
+angle and compensating its coefficient leaves both the objective and the
+numerical subproblem unchanged.
+
 Each group may set `aggregation="max"` to model
 `r_b = s_b*a_b*max(0, v_b1, ..., v_bk)` instead. The default remains `"sum"`.
 For a maximum, the QP bounds a group variable below by every nonnegative

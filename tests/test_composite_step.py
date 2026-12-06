@@ -107,6 +107,22 @@ def test_observed_lower_max_hinge_preserves_threshold_sign_and_weight():
     np.testing.assert_allclose(penalties.model(x, r, J, p)[2], -1., atol=1e-8)
 
 
+@pytest.mark.parametrize("units", [1e-8, 1., 1e8])
+@pytest.mark.parametrize("aggregation,expected", [("sum", 1/3), ("max", 0.)])
+def test_observation_units_preserve_the_same_physical_minimizer(units, aggregation, expected):
+    penalties = HingePenalties([{
+        "residual_index": 2, "residual_sign": -1., "coefficient": 2./units,
+        "aggregation": aggregation, "feature_indices": [3, 4], "threshold": .5*units,
+    }])
+    x = np.array([.2, .2])
+    r = np.r_[x+1., -1.2 if aggregation == "sum" else -.6, units*x]
+    J = np.vstack([np.eye(2), np.zeros((1, 2)), units*np.eye(2)])
+    step, _ = penalties.step(x, r, J, [], np.ones(2), 0.)
+    # Symmetry reduces either objective to a one-dimensional quadratic:
+    # (q+1)^2 + c*(.5-q)^2, with c=8 (sum) or c=2 (maximum).
+    np.testing.assert_allclose(x+step, [expected, expected], atol=1e-8)
+
+
 def test_sum_and_max_groups_retain_their_distinct_joint_objective():
     penalties = HingePenalties([
         {"residual_index": 2, "residual_sign": -1., "coefficient": 1.,
