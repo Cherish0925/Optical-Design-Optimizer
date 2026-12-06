@@ -1,0 +1,20 @@
+[
+  {
+    "mode": "none",
+    "exactly_equal_iterations": 63,
+    "final_mf": 0.33693479969360607,
+    "residual_calls": 98
+  },
+  {
+    "mode": "derivative",
+    "exactly_equal_iterations": 76,
+    "final_mf": 0.3369347996936061,
+    "residual_calls": 94
+  },
+  {
+    "mode": "retract",
+    "exactly_equal_iterations": 33,
+    "final_mf": 0.33693479969360607,
+    "residual_calls": 24
+  }
+]

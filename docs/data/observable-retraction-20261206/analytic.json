@@ -1,0 +1,149 @@
+{
+  "problem": "[x0+x1**2, x1+x2**2, x0-0.3, x2-0.8]",
+  "initial_x": [
+    0.2,
+    0.4,
+    0.3
+  ],
+  "initial_residual": [
+    0.36000000000000004,
+    0.49,
+    -0.09999999999999998,
+    -0.5
+  ],
+  "observables": [
+    0,
+    1
+  ],
+  "options": {
+    "iterations": 1000,
+    "evaluations": 150,
+    "damping": 0.001,
+    "gradient_tolerance": 1e-09,
+    "constraint_tolerance": 1e-10,
+    "retraction_iterations": 6,
+    "jacobian_policy": "secant",
+    "seconds": null,
+    "residual_curvature": false,
+    "primitive_curvature": false,
+    "half_step_trial": true
+  },
+  "results": [
+    {
+      "x": [
+        0.10457858948179537,
+        -0.30140142840737477,
+        0.6474581148994262
+      ],
+      "residual": [
+        0.1954214105278012,
+        0.11780058214174377,
+        -0.1954214105182046,
+        -0.15254188510057387
+      ],
+      "mf": 0.33693479969360607,
+      "constraint_inf": 0.0,
+      "status": "damping_limit",
+      "iterations": 63,
+      "initial_scale": [
+        1.4142135623730951,
+        1.2806248474865698,
+        1.16619037896906
+      ],
+      "work": {
+        "residual_evaluations": 98,
+        "jacobian_evaluations": 10,
+        "jacobian_requests": 10,
+        "residual_seconds": 0.000261449720710516,
+        "jacobian_seconds": 4.474027082324028e-05
+      },
+      "elapsed_seconds": 0.010275586973875761,
+      "observable_motion": "none",
+      "accepted": 19,
+      "observable_work": null
+    },
+    {
+      "x": [
+        0.10457858949607711,
+        -0.30140142870283254,
+        0.6474581149853383
+      ],
+      "residual": [
+        0.19542141072018576,
+        0.11780058195753507,
+        -0.19542141050392287,
+        -0.1525418850146617
+      ],
+      "mf": 0.3369347996936061,
+      "constraint_inf": 0.0,
+      "status": "damping_limit",
+      "iterations": 76,
+      "initial_scale": [
+        1.4142135623730951,
+        1.2806248474865698,
+        1.16619037896906
+      ],
+      "work": {
+        "residual_evaluations": 94,
+        "jacobian_evaluations": 2,
+        "jacobian_requests": 2,
+        "residual_seconds": 0.00023997994139790535,
+        "jacobian_seconds": 8.925795555114746e-06
+      },
+      "elapsed_seconds": 0.013590748887509108,
+      "observable_motion": "derivative",
+      "accepted": 47,
+      "observable_work": {
+        "paraxial_calls": 48,
+        "paraxial_seconds": 0.0005765147507190704,
+        "trial_requests": 0,
+        "residual_requests": 0,
+        "inner_oracle_requests": 0,
+        "trial_outcomes": {}
+      }
+    },
+    {
+      "x": [
+        0.10457859042220069,
+        -0.30140142526685615,
+        0.6474581132552186
+      ],
+      "residual": [
+        0.19542140957509296,
+        0.11780058315315134,
+        -0.1954214095777993,
+        -0.15254188674478142
+      ],
+      "mf": 0.33693479969360607,
+      "constraint_inf": 0.0,
+      "status": "stationary",
+      "iterations": 33,
+      "initial_scale": [
+        1.4142135623730951,
+        1.2806248474865698,
+        1.16619037896906
+      ],
+      "work": {
+        "residual_evaluations": 24,
+        "jacobian_evaluations": 6,
+        "jacobian_requests": 6,
+        "residual_seconds": 4.918267950415611e-05,
+        "jacobian_seconds": 2.1441839635372162e-05
+      },
+      "elapsed_seconds": 0.011200794950127602,
+      "observable_motion": "retract",
+      "accepted": 20,
+      "observable_work": {
+        "paraxial_calls": 171,
+        "paraxial_seconds": 0.0016101058572530746,
+        "trial_requests": 35,
+        "residual_requests": 23,
+        "inner_oracle_requests": 155,
+        "trial_outcomes": {
+          "correction_limit": 12,
+          "converged": 23
+        }
+      }
+    }
+  ]
+}

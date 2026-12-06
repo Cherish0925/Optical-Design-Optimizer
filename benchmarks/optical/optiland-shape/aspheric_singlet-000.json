@@ -1,0 +1,32 @@
+{
+  "family": "aspheric_singlet",
+  "sample": "AsphericSinglet",
+  "variables": "curvature_and_spacing",
+  "pupil_rings": 12,
+  "verification_pupil_rings": 24,
+  "focal_definition": "vertex_curvature",
+  "focal_weight": 1.0,
+  "spacing_weight": 1.0,
+  "spacing_lower_fraction": 0.2,
+  "spacing_upper_fraction": 3.0,
+  "surface_parameters": [
+    {
+      "surface": 1,
+      "conic": true,
+      "asphere_powers": [
+        4,
+        6,
+        8,
+        10,
+        12
+      ],
+      "reference_radius": 9.78945010372561,
+      "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+    }
+  ],
+  "perturbation": {
+    "seed": 0,
+    "bending": 0.0,
+    "spacing": 0.0
+  }
+}

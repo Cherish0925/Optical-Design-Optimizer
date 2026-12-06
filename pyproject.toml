@@ -12,6 +12,9 @@ dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
 test = ["pytest>=7.4"]
+zemax = ["pythonnet>=3.0,<4; sys_platform == 'win32'"]
+experiments = ["scipy>=1.10", "osqp>=1.0", "matplotlib>=3.7"]
+optiland = ["optiland==0.6.3", "scipy>=1.16", "osqp>=1.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

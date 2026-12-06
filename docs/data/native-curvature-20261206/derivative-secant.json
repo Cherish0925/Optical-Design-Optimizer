@@ -1,0 +1,413 @@
+{
+  "source_revision": "78f8aa1",
+  "scope": "Original installed Mirror zoom, sc_zoom2 and Grid GRIN; customer problems excluded.",
+  "native_pairs": [
+    {
+      "problem": "Mirror zoom",
+      "jacobian_policy": "secant",
+      "derivative_curvature": false,
+      "composite_groups": 0,
+      "cores": 16,
+      "native_mf": 0.3655558005305804,
+      "native_seconds": 2.024968309997348,
+      "returned_mf": 0.583637985869329,
+      "optimization_seconds": 20.281620498746634,
+      "residual_evaluations": 736,
+      "jacobian_requests": 39,
+      "status": "time_limit",
+      "prefixes": [
+        {
+          "reference_time_multiplier": 1.0,
+          "seconds": 2.024968309997348,
+          "native_mf": 0.8726086780378869,
+          "recorded_at_seconds": 1.8270050110295415,
+          "residual_evaluations": 64
+        },
+        {
+          "reference_time_multiplier": 2.0,
+          "seconds": 4.049936619994696,
+          "native_mf": 0.8379755150287901,
+          "recorded_at_seconds": 4.003971543163061,
+          "residual_evaluations": 146
+        },
+        {
+          "reference_time_multiplier": 5.0,
+          "seconds": 10.12484154998674,
+          "native_mf": 0.720018959285783,
+          "recorded_at_seconds": 9.887329697608948,
+          "residual_evaluations": 368
+        },
+        {
+          "reference_time_multiplier": 10.0,
+          "seconds": 20.24968309997348,
+          "native_mf": 0.5838645422561949,
+          "recorded_at_seconds": 20.248719470575452,
+          "residual_evaluations": 735
+        }
+      ]
+    },
+    {
+      "problem": "Mirror zoom",
+      "jacobian_policy": "secant",
+      "derivative_curvature": true,
+      "composite_groups": 0,
+      "cores": 16,
+      "native_mf": 0.3655558005305804,
+      "native_seconds": 2.024968309997348,
+      "returned_mf": 0.5416518990953805,
+      "optimization_seconds": 20.266242222860456,
+      "residual_evaluations": 585,
+      "jacobian_requests": 27,
+      "status": "time_limit",
+      "prefixes": [
+        {
+          "reference_time_multiplier": 1.0,
+          "seconds": 2.024968309997348,
+          "native_mf": 0.8936705895666623,
+          "recorded_at_seconds": 1.649860699661076,
+          "residual_evaluations": 47
+        },
+        {
+          "reference_time_multiplier": 2.0,
+          "seconds": 4.049936619994696,
+          "native_mf": 0.8549897057840594,
+          "recorded_at_seconds": 3.836390749551356,
+          "residual_evaluations": 108
+        },
+        {
+          "reference_time_multiplier": 5.0,
+          "seconds": 10.12484154998674,
+          "native_mf": 0.7323930920032456,
+          "recorded_at_seconds": 10.110765176825225,
+          "residual_evaluations": 286
+        },
+        {
+          "reference_time_multiplier": 10.0,
+          "seconds": 20.24968309997348,
+          "native_mf": 0.5425488223564752,
+          "recorded_at_seconds": 20.22905344516039,
+          "residual_evaluations": 584
+        }
+      ]
+    },
+    {
+      "problem": "Mirror zoom",
+      "jacobian_policy": "exact",
+      "derivative_curvature": false,
+      "composite_groups": 0,
+      "cores": 16,
+      "native_mf": 0.3655558005305804,
+      "native_seconds": 2.024968309997348,
+      "returned_mf": 0.8755865115332251,
+      "optimization_seconds": 20.015271082520485,
+      "residual_evaluations": 601,
+      "jacobian_requests": 54,
+      "status": "time_limit",
+      "prefixes": [
+        {
+          "reference_time_multiplier": 1.0,
+          "seconds": 2.024968309997348,
+          "native_mf": 0.9770447641752724,
+          "recorded_at_seconds": 1.8729316415265203,
+          "residual_evaluations": 56
+        },
+        {
+          "reference_time_multiplier": 2.0,
+          "seconds": 4.049936619994696,
+          "native_mf": 0.9409958114719711,
+          "recorded_at_seconds": 3.8556010983884335,
+          "residual_evaluations": 112
+        },
+        {
+          "reference_time_multiplier": 5.0,
+          "seconds": 10.12484154998674,
+          "native_mf": 0.9325293507258292,
+          "recorded_at_seconds": 9.778187029063702,
+          "residual_evaluations": 290
+        },
+        {
+          "reference_time_multiplier": 10.0,
+          "seconds": 20.24968309997348,
+          "native_mf": 0.8755865115332251,
+          "recorded_at_seconds": 20.01469160243869,
+          "residual_evaluations": 601
+        }
+      ]
+    },
+    {
+      "problem": "Mirror zoom",
+      "jacobian_policy": "exact",
+      "derivative_curvature": true,
+      "composite_groups": 0,
+      "cores": 16,
+      "native_mf": 0.3655558005305804,
+      "native_seconds": 2.024968309997348,
+      "returned_mf": 0.7548254952229126,
+      "optimization_seconds": 20.243597587570548,
+      "residual_evaluations": 568,
+      "jacobian_requests": 50,
+      "status": "time_limit",
+      "prefixes": [
+        {
+          "reference_time_multiplier": 1.0,
+          "seconds": 2.024968309997348,
+          "native_mf": 1.0003818311923838,
+          "recorded_at_seconds": 1.781540005467832,
+          "residual_evaluations": 57
+        },
+        {
+          "reference_time_multiplier": 2.0,
+          "seconds": 4.049936619994696,
+          "native_mf": 0.9906287319725804,
+          "recorded_at_seconds": 3.707314459607005,
+          "residual_evaluations": 112
+        },
+        {
+          "reference_time_multiplier": 5.0,
+          "seconds": 10.12484154998674,
+          "native_mf": 0.9160802502624629,
+          "recorded_at_seconds": 9.735452133230865,
+          "residual_evaluations": 279
+        },
+        {
+          "reference_time_multiplier": 10.0,
+          "seconds": 20.24968309997348,
+          "native_mf": 0.7548254952229126,
+          "recorded_at_seconds": 20.24294718541205,
+          "residual_evaluations": 568
+        }
+      ]
+    },
+    {
+      "problem": "sc_zoom2",
+      "jacobian_policy": "secant",
+      "derivative_curvature": false,
+      "composite_groups": 0,
+      "cores": 16,
+      "native_mf": 0.03214779516612255,
+      "native_seconds": 19.80776099999639,
+      "returned_mf": 0.04140856123945516,
+      "optimization_seconds": 198.12122036796063,
+      "residual_evaluations": 2796,
+      "jacobian_requests": 80,
+      "status": "time_limit",
+      "prefixes": [
+        {
+          "reference_time_multiplier": 1.0,
+          "seconds": 19.80776099999639,
+          "native_mf": 0.1766981948698389,
+          "recorded_at_seconds": 19.609511363320053,
+          "residual_evaluations": 265
+        },
+        {
+          "reference_time_multiplier": 2.0,
+          "seconds": 39.61552199999278,
+          "native_mf": 0.09845585616267578,
+          "recorded_at_seconds": 38.651318213902414,
+          "residual_evaluations": 534
+        },
+        {
+          "reference_time_multiplier": 5.0,
+          "seconds": 99.03880499998195,
+          "native_mf": 0.043340823488257726,
+          "recorded_at_seconds": 98.60252530686557,
+          "residual_evaluations": 1383
+        },
+        {
+          "reference_time_multiplier": 10.0,
+          "seconds": 198.0776099999639,
+          "native_mf": 0.041419017755295336,
+          "recorded_at_seconds": 197.98244729824364,
+          "residual_evaluations": 2794
+        }
+      ]
+    },
+    {
+      "problem": "sc_zoom2",
+      "jacobian_policy": "secant",
+      "derivative_curvature": true,
+      "composite_groups": 0,
+      "cores": 16,
+      "native_mf": 0.03214779516612255,
+      "native_seconds": 19.80776099999639,
+      "returned_mf": 0.03966026700477587,
+      "optimization_seconds": 198.0923867067322,
+      "residual_evaluations": 2867,
+      "jacobian_requests": 81,
+      "status": "time_limit",
+      "prefixes": [
+        {
+          "reference_time_multiplier": 1.0,
+          "seconds": 19.80776099999639,
+          "native_mf": 0.20521370914846504,
+          "recorded_at_seconds": 18.986449596472085,
+          "residual_evaluations": 269
+        },
+        {
+          "reference_time_multiplier": 2.0,
+          "seconds": 39.61552199999278,
+          "native_mf": 0.11754504478669187,
+          "recorded_at_seconds": 39.0133229829371,
+          "residual_evaluations": 555
+        },
+        {
+          "reference_time_multiplier": 5.0,
+          "seconds": 99.03880499998195,
+          "native_mf": 0.053679646440794516,
+          "recorded_at_seconds": 98.89275365881622,
+          "residual_evaluations": 1429
+        },
+        {
+          "reference_time_multiplier": 10.0,
+          "seconds": 198.0776099999639,
+          "native_mf": 0.0396719148476743,
+          "recorded_at_seconds": 198.02146689314395,
+          "residual_evaluations": 2866
+        }
+      ]
+    },
+    {
+      "problem": "sc_zoom2",
+      "jacobian_policy": "secant",
+      "derivative_curvature": false,
+      "composite_groups": 12,
+      "cores": 16,
+      "native_mf": 0.03214779516612255,
+      "native_seconds": 19.80776099999639,
+      "returned_mf": 0.030951361507046582,
+      "optimization_seconds": 198.1339788250625,
+      "residual_evaluations": 2926,
+      "jacobian_requests": 82,
+      "status": "time_limit",
+      "prefixes": [
+        {
+          "reference_time_multiplier": 1.0,
+          "seconds": 19.80776099999639,
+          "native_mf": 0.10118931464576596,
+          "recorded_at_seconds": 19.32353697437793,
+          "residual_evaluations": 292
+        },
+        {
+          "reference_time_multiplier": 2.0,
+          "seconds": 39.61552199999278,
+          "native_mf": 0.05270811811071654,
+          "recorded_at_seconds": 37.78522364143282,
+          "residual_evaluations": 563
+        },
+        {
+          "reference_time_multiplier": 5.0,
+          "seconds": 99.03880499998195,
+          "native_mf": 0.03126433267154082,
+          "recorded_at_seconds": 99.0223014485091,
+          "residual_evaluations": 1429
+        },
+        {
+          "reference_time_multiplier": 10.0,
+          "seconds": 198.0776099999639,
+          "native_mf": 0.030951444496879484,
+          "recorded_at_seconds": 198.06059459596872,
+          "residual_evaluations": 2925
+        }
+      ]
+    },
+    {
+      "problem": "sc_zoom2",
+      "jacobian_policy": "secant",
+      "derivative_curvature": true,
+      "composite_groups": 12,
+      "cores": 16,
+      "native_mf": 0.03214779516612255,
+      "native_seconds": 19.80776099999639,
+      "returned_mf": 0.034699573377141975,
+      "optimization_seconds": 198.10210860706866,
+      "residual_evaluations": 2897,
+      "jacobian_requests": 64,
+      "status": "time_limit",
+      "prefixes": [
+        {
+          "reference_time_multiplier": 1.0,
+          "seconds": 19.80776099999639,
+          "native_mf": 0.11581611488123146,
+          "recorded_at_seconds": 18.40273281186819,
+          "residual_evaluations": 291
+        },
+        {
+          "reference_time_multiplier": 2.0,
+          "seconds": 39.61552199999278,
+          "native_mf": 0.06076014414719846,
+          "recorded_at_seconds": 39.40610782336444,
+          "residual_evaluations": 605
+        },
+        {
+          "reference_time_multiplier": 5.0,
+          "seconds": 99.03880499998195,
+          "native_mf": 0.04519626963162894,
+          "recorded_at_seconds": 97.1269934149459,
+          "residual_evaluations": 1452
+        },
+        {
+          "reference_time_multiplier": 10.0,
+          "seconds": 198.0776099999639,
+          "native_mf": 0.034708394725145045,
+          "recorded_at_seconds": 198.02652761898935,
+          "residual_evaluations": 2896
+        }
+      ]
+    }
+  ],
+  "grid_grin": {
+    "native_mf": 0.9806990293699962,
+    "native_seconds": 42.96265170999686,
+    "cores": 4,
+    "runs": [
+      {
+        "method": "forward-first",
+        "source": "051e119",
+        "mf": 0.9964556539776683,
+        "optimization_seconds": 10.26651722798124,
+        "calls": 108,
+        "jacobian_requests": 11,
+        "status": "damping_limit",
+        "budget_seconds": 429.6265170999686
+      },
+      {
+        "method": "central",
+        "source": "051e119",
+        "mf": 0.9979243334562952,
+        "optimization_seconds": 10.994733254890889,
+        "calls": 116,
+        "jacobian_requests": 10,
+        "status": "damping_limit",
+        "budget_seconds": 429.6265170999686
+      },
+      {
+        "method": "derivative-curvature",
+        "source": "78f8aa1",
+        "mf": 0.9964556539313497,
+        "optimization_seconds": 9.525218377821147,
+        "calls": 100,
+        "jacobian_requests": 9,
+        "status": "damping_limit",
+        "budget_seconds": 429.6265170999686
+      }
+    ],
+    "diagnostic_work": {
+      "local_sweep_calls": 60,
+      "local_sweep_native_seconds": 5.346001530007925,
+      "local_sweep_total_wall_seconds": 28.883164626080543,
+      "terminal_confirmation_calls": 8,
+      "terminal_confirmation_native_seconds": 0.7226607900374802,
+      "terminal_confirmation_total_wall_seconds": 24.78131042793393,
+      "failed_calls": 0
+    },
+    "terminal_correctable_mf_drop": 1.3328727010986086e-10,
+    "conclusion": "One-sided truncation reverses the terminal derivative but correctable local MF is only1.33e-10; original-start central control reaches a worse narrow well; fixed derivative-curvature candidate changes work but no material quality. Native basin gap remains."
+  },
+  "conditions": [
+    "Each native reference and its controls share the same VM, original lens and merit definition.",
+    "The first zoom pair omitted the prepared composite groups. It remains a separate ungrouped comparison; the later pair retains all twelve existing groups.",
+    "Three mirror attempts stopped before optimization because their reference wrapper omitted the finished stage; their completed native reference was preserved and the outstanding optimizer calls were then completed.",
+    "The Grid original forward-first baseline is reused from the fourteen-sample cohort; it is not a new optimization.",
+    "End-of-call returns can cross the allowance; prefixes retain only the last completed in-budget incumbent."
+  ]
+}

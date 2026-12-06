@@ -1,91 +1,102 @@
-# Instructions for research and coding agents
+# Research instructions
 
-## Objective
+## Goal
 
-Build a local optimizer that improves real optical designs. The repository is successful only when a mathematical change produces better lens outcomes or a new understanding that changes the viable research routes.
+Build one optical local optimizer that uses the same implementation and default behavior across many lens structures and reaches lower native merit than OpticStudio 2026 R1 at practical computation cost.
 
-Do not optimize the appearance of research activity. New files, renamed modules, parameter sweeps and benchmark-specific branches are not progress unless they change the attainable result or explain why a route can or cannot work.
+A useful change must improve the attainable lens, reduce computation, or reveal a mathematical relation that changes the research route. More files, more parameters, renamed components and per-lens code paths do not count by themselves.
 
-## Read before acting
+## Read before changing code
 
 Read, in order:
 
 1. `README.md`
 2. `docs/research-state.md`
 3. `docs/research.md`
-4. `docs/worker-contract.md`
-5. `docs/experiment-design.md`
+4. `docs/experiment-design.md`
+5. `docs/optical-problems.md`
+6. `docs/distributed-research.md`
+7. the document for the mathematical structure being changed
 
-The current state document is the boundary between established facts, open questions and hypotheses. Update it only when a result changes one of those categories.
+Use `prompts/optimizer-research-agent.md` when starting a new Codex, Claude Code or Origo research process.
 
-## Mathematical scope
+## Mathematical boundary
 
 The optical evaluator supplies
 
 $$
-(x,L,U)\mapsto (r(x),F(x),J(x)),
+(x,L,U)\mapsto(r(x),F(x),J(x)),
 $$
 
 and the optimizer supplies
 
 $$
-(x,r,J,L,U,h)\mapsto \Delta x.
+(x,r,J,L,U,h)\mapsto\Delta x.
 $$
 
-Keep these roles separate. Do not place optimizer policy inside a Zemax or vendor adapter. Do not make the core optimizer depend on GUI automation, file formats or one proprietary engine.
+Keep optics and optimization separate. The optimizer must not depend on a GUI, one lens file, one private evaluator or one proprietary engine. DLS/LM is the reference family; scalar damping and Gauss–Newton geometry are not assumed to be the final method.
 
-DLS/LM is a reference point. Preserve it as a clean comparison, but do not assume that scalar damping, Gauss–Newton geometry or any existing module must survive in the final method.
+## Research
 
-## Research work
+Start from a precise question about representation, metric, local model, feasible motion, search subspace, step length, derivative use or basin selection. Express the proposed change mathematically, implement it, and run the same candidate on more than one optical family.
 
-Prefer one decisive computation to many low-information runs. A useful result should do at least one of the following:
+Keep a change when the same relation survives different structures and parameterizations. When a route gives only lens-specific gains, change the representation or model instead of adding another exception.
 
-- lower final merit or cost on real optical problems;
-- reveal a variable or representation that predicts optimizer behavior;
-- explain several failures through one mathematical relation;
-- rule out a broad route;
-- expose a stronger route;
-- show that a limitation came from implementation rather than mathematics.
+Private lenses measure engineering transfer. They must not be the only source of algorithm changes. Build public and generated optical problems across classical imaging, wide-angle, telephoto, microscopy, projection, reflective systems, aspheres, freeforms, zoom and other multi-configuration systems.
 
-When a route produces only local gains, change the representation, metric, subspace, model or experiment. Do not preserve a route because code has already been written for it.
+The primary comparison runs native OpticStudio DLS and the independent optimizer
+on the same OpticStudio problem, preserving its initial state, variables, merit,
+weights and constraints. Include native comparisons in each candidate round and
+use those outcomes to select further changes. Open optical engines and SciPy
+TRF support mechanism research; their results cannot stand in for Zemax wins.
 
-Keep facts, deductions and hypotheses distinct. Never write performance numbers that were not produced by code in the current repository or by an explicitly identified external run.
+Facts, deductions and hypotheses must remain distinct. Performance numbers must come from executable runs whose task, evaluator and computation are identified.
 
-## Numerical invariants
+## Five-server work
 
-- Compare methods from the same initial state and the same merit definition.
-- Treat variable units as coordinates, not physics; pure reparameterization should not change the physical answer without a mathematical reason.
-- Record primitive residual evaluations separately from native Jacobian evaluations and Jacobian requests.
-- Keep optimizer CPU time, external evaluator time and wall time distinguishable.
-- A finite-difference Jacobian must count every underlying residual evaluation.
-- An active bound must not freeze unrelated free variables.
-- Do not form $J^\top J$ when a stable least-squares solve is available.
+The five servers share one job queue and one result format. Each run fixes:
 
-## Immediate engineering target
+$$
+(\text{optimizer code},\text{optical problem},\text{initial state},\text{evaluator},\text{budget}).
+$$
 
-Create a persistent Windows worker around Zemax OpticStudio and ZOS-API. The first useful sequence is:
+The worker returns the complete trajectory and final result. Parallelize different candidates, optical problems, starts and coordinate representations. Steps inside one optimization trajectory remain sequential unless the evaluator supports a mathematically valid batch.
 
-1. open a copied lens state;
-2. read variables, bounds and merit operands;
-3. evaluate the current merit and residual vector;
-4. obtain a native Jacobian if exposed, otherwise form a bounds-aware numerical Jacobian;
-5. run the default commercial local optimizer from the identical initial state;
-6. run the repository baseline through the same evaluator;
-7. return final variables, merit, timings and work counts.
+Use separate worktrees or branches for independent hypotheses. Do not let several agents edit the same core file simultaneously. General code and public optical problems belong in the repository. Private lenses and complete private trajectories remain in the controlled experiment storage.
 
-Do not claim optical progress until the GUI/API merit values and the reference local-optimization result agree closely enough for the intended comparison.
+## Program improvement and learning
 
-## Communication
+The current outer loop improves executable optimizer code: propose a mathematical change, run it, compare it across optical structures, and incorporate only relations that transfer.
 
-Report completed work in four compact parts:
+Develop learning experiments alongside broader optical problems and numerical
+algorithms. Compare decisions from the same optical state and scale training
+with the available experience. Structured choices such as representation,
+metric, local model, subspace, step scale and derivative refresh are natural
+starting points; learned directions are also possible with a representation
+that handles varying optical structures. Retain a learned component when it
+improves unseen families at matched computation cost, including adaptation.
 
-- what changed;
-- the measured numbers;
-- what the result implies;
-- the next action most likely to change the outcome.
+## Numerical requirements
 
-Do not narrate plans repeatedly. If a command fails for an ordinary path, import or shell reason, fix it and continue in the same work period.
+- Compare methods from the same initial lens state and the same native merit definition.
+- Treat units as coordinates rather than physics.
+- Record residual evaluations, derivative work, evaluator time, optimizer time and wall time separately.
+- Count every forward call used by numerical differentiation.
+- Preserve native constraints and variable relationships.
+- Use stable least-squares and constrained solves instead of explicitly forming $J^\top J$ when avoidable.
+- Report results across optical families, including the worst regressions and computation cost.
 
-## Confidential material
+## Reporting
 
-Never commit private lens files, vendor SDKs, licenses, credentials, private merit settings or private benchmark results to this public repository. Store them outside the repository and pass paths or service endpoints through local configuration.
+For each completed line of work, state:
+
+1. the mathematical change;
+2. the optical problems and evaluators used;
+3. final native merit and computation results;
+4. the relation learned and the next change it implies.
+
+Do not repeatedly narrate plans. Resolve ordinary path, import and command failures and continue the research in the same work period.
+
+## Private material
+
+Do not commit private lens files, vendor software, licenses, credentials, private merit settings, private trajectories or private numerical results to this public repository. Pass them through local paths or evaluator endpoints.

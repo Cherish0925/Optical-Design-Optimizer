@@ -1,0 +1,76 @@
+{
+  "source_revision": "1b257d64bb8e070b6e245a0c6f23e8dccc6317bd",
+  "same_original_snapshot_as_prior_pair": true,
+  "native_version": "26.1.0",
+  "initial_x": 0.87204864785,
+  "initial_mf": 0.9981376546563895,
+  "runs": [
+    {
+      "cycles": "Fixed_1_Cycle",
+      "cores": 16,
+      "x": 0.880444224069773,
+      "mf": 0.9959196344717564,
+      "native_seconds": 1.5435935700006667,
+      "delta_x_from_initial": 0.008395576219772938,
+      "mf_recomputed_exact": true
+    },
+    {
+      "cycles": "Fixed_5_Cycles",
+      "cores": 16,
+      "x": 0.880029503655121,
+      "mf": 0.9956264386084432,
+      "native_seconds": 4.065396009995311,
+      "delta_x_from_initial": 0.007980855805120979,
+      "mf_recomputed_exact": true
+    },
+    {
+      "cycles": "Fixed_10_Cycles",
+      "cores": 16,
+      "x": 0.04498914032823428,
+      "mf": 0.9928785405437885,
+      "native_seconds": 8.144257849999121,
+      "delta_x_from_initial": -0.8270595075217657,
+      "mf_recomputed_exact": true
+    },
+    {
+      "cycles": "Automatic",
+      "cores": 16,
+      "x": -0.07765046549581961,
+      "mf": 0.9806990293699962,
+      "native_seconds": 45.251738200000545,
+      "delta_x_from_initial": -0.9496991133458197,
+      "mf_recomputed_exact": true
+    }
+  ],
+  "total_native_solver_seconds": 59.004985629995645,
+  "native_internal_forward_calls": null,
+  "native_runs": 4,
+  "independent_full_runs_from_same_original": true,
+  "continuous_trajectory_observed": false,
+  "extra_repeated_fixed_cycle_runs": 0,
+  "native_automatic_endpoint_matches_prior_4core": {
+    "x_exact": true,
+    "mf_exact": true,
+    "prior_seconds": 42.96265170999686,
+    "new_seconds": 45.251738200000545
+  },
+  "conclusion": "Early path and basin selection differ; the known tiny terminal finite-difference correction cannot explain the final quality gap. Native internal derivative, damping, and intermediate acceptance logic remain unobserved.",
+  "sample": "Grid GRIN, original installed OpticStudio sample",
+  "independent_051e119": {
+    "initial_jacobian": 0.23337835873100357,
+    "initial_lm_step": 4.2726348731056545,
+    "first_accepted_iteration": 6,
+    "first_accepted_x": 1.2916824300300198,
+    "first_accepted_mf": 0.9979472667120827,
+    "first_accepted_calls": 16,
+    "first_accepted_seconds": 1.285747298039496,
+    "first_accepted_damping": 4.096,
+    "first_accepted_model_ratio": 0.0020441511625490225,
+    "first_step_kind": "half-step accepted after full trial rejection",
+    "final_x": 1.3435928726504134,
+    "final_mf": 0.9964556539776683,
+    "forward_calls": 108,
+    "jacobian_requests": 11,
+    "seconds": 10.266517
+  }
+}

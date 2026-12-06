@@ -1,0 +1,405 @@
+{
+  "status": "three_family_control_complete",
+  "default_unchanged": true,
+  "candidate_is_classical_acceptance_control": true,
+  "source": "d312d702b0d918cc3c93b7fa4791faa0a724d7fb",
+  "cases": [
+    {
+      "sample": "Grid GRIN",
+      "original_variables": 1,
+      "original_residuals": 1,
+      "configurations": 1,
+      "source": "d312d702b0d918cc3c93b7fa4791faa0a724d7fb",
+      "initial_arrays_exact": true,
+      "native_reference": {
+        "final_merit": 0.9806990293699962,
+        "elapsed_seconds": 45.251738200000545,
+        "settings": {
+          "algorithm": "DampedLeastSquares",
+          "cycles": "Automatic",
+          "cores": 16,
+          "variables": 1,
+          "targets": 1
+        }
+      },
+      "arms": [
+        {
+          "arm": "default",
+          "eta": 0.0001,
+          "native_mf": 0.9964556539784446,
+          "optimizer_seconds": 10.742303548380733,
+          "forward_calls": 115,
+          "jacobian_requests": 12,
+          "termination": "damping_limit",
+          "prefixes": [
+            {
+              "reference_time_multiplier": 1.0,
+              "seconds": 45.251738200000545,
+              "native_mf": 0.9964556539784446,
+              "recorded_at_seconds": 10.741789254359901,
+              "residual_evaluations": 115
+            },
+            {
+              "reference_time_multiplier": 2.0,
+              "seconds": 90.50347640000109,
+              "native_mf": 0.9964556539784446,
+              "recorded_at_seconds": 10.741789254359901,
+              "residual_evaluations": 115
+            },
+            {
+              "reference_time_multiplier": 5.0,
+              "seconds": 226.25869100000273,
+              "native_mf": 0.9964556539784446,
+              "recorded_at_seconds": 10.741789254359901,
+              "residual_evaluations": 115
+            },
+            {
+              "reference_time_multiplier": 10.0,
+              "seconds": 452.51738200000545,
+              "native_mf": 0.9964556539784446,
+              "recorded_at_seconds": 10.741789254359901,
+              "residual_evaluations": 115
+            }
+          ],
+          "first_accepted_iteration": 6,
+          "first_accepted_ratio": 0.002044151087448344
+        },
+        {
+          "arm": "consistent",
+          "eta": 0.1,
+          "native_mf": 0.9944950914875759,
+          "optimizer_seconds": 8.171475263312459,
+          "forward_calls": 90,
+          "jacobian_requests": 7,
+          "termination": "damping_limit",
+          "prefixes": [
+            {
+              "reference_time_multiplier": 1.0,
+              "seconds": 45.251738200000545,
+              "native_mf": 0.9944950914875759,
+              "recorded_at_seconds": 8.17098946031183,
+              "residual_evaluations": 90
+            },
+            {
+              "reference_time_multiplier": 2.0,
+              "seconds": 90.50347640000109,
+              "native_mf": 0.9944950914875759,
+              "recorded_at_seconds": 8.17098946031183,
+              "residual_evaluations": 90
+            },
+            {
+              "reference_time_multiplier": 5.0,
+              "seconds": 226.25869100000273,
+              "native_mf": 0.9944950914875759,
+              "recorded_at_seconds": 8.17098946031183,
+              "residual_evaluations": 90
+            },
+            {
+              "reference_time_multiplier": 10.0,
+              "seconds": 452.51738200000545,
+              "native_mf": 0.9944950914875759,
+              "recorded_at_seconds": 8.17098946031183,
+              "residual_evaluations": 90
+            }
+          ],
+          "first_accepted_iteration": 8,
+          "first_accepted_ratio": 0.18526835905175895
+        }
+      ],
+      "relative_mf_improvement": 0.001967536119686808,
+      "equal_call_candidate_prefix": {
+        "residual_evaluations": 90,
+        "elapsed_seconds": 8.17098946031183,
+        "native_accepted_mf": 0.9944950914875759
+      },
+      "relative_mf_improvement_at_equal_calls": 0.001967536119686808
+    },
+    {
+      "sample": "Mirror zoom",
+      "original_variables": 10,
+      "original_residuals": 15,
+      "configurations": 5,
+      "source": "d312d702b0d918cc3c93b7fa4791faa0a724d7fb",
+      "initial_arrays_exact": true,
+      "native_reference": {
+        "final_merit": 0.3655558005305804,
+        "elapsed_seconds": 2.0315254799999707,
+        "settings": {
+          "algorithm": "DampedLeastSquares",
+          "cycles": "Automatic",
+          "cores": 16,
+          "variables": 10,
+          "targets": 15
+        }
+      },
+      "arms": [
+        {
+          "arm": "default",
+          "eta": 0.0001,
+          "native_mf": 0.6914295628357241,
+          "optimizer_seconds": 20.1915468480438,
+          "forward_calls": 612,
+          "jacobian_requests": 31,
+          "termination": "time_limit",
+          "prefixes": [
+            {
+              "reference_time_multiplier": 1.0,
+              "seconds": 2.0315254799999707,
+              "native_mf": 0.8726974772334368,
+              "recorded_at_seconds": 1.7746845372021198,
+              "residual_evaluations": 64
+            },
+            {
+              "reference_time_multiplier": 2.0,
+              "seconds": 4.063050959999941,
+              "native_mf": 0.8400729396848792,
+              "recorded_at_seconds": 4.0342363975942135,
+              "residual_evaluations": 129
+            },
+            {
+              "reference_time_multiplier": 5.0,
+              "seconds": 10.157627399999853,
+              "native_mf": 0.7483226772735979,
+              "recorded_at_seconds": 10.110614577308297,
+              "residual_evaluations": 308
+            },
+            {
+              "reference_time_multiplier": 10.0,
+              "seconds": 20.315254799999707,
+              "native_mf": 0.6914295628357241,
+              "recorded_at_seconds": 20.19101401604712,
+              "residual_evaluations": 612
+            }
+          ],
+          "first_accepted_iteration": 0,
+          "first_accepted_ratio": 0.9710043052327806
+        },
+        {
+          "arm": "consistent",
+          "eta": 0.1,
+          "native_mf": 0.6630052588867011,
+          "optimizer_seconds": 20.004706881009042,
+          "forward_calls": 744,
+          "jacobian_requests": 40,
+          "termination": "time_limit",
+          "prefixes": [
+            {
+              "reference_time_multiplier": 1.0,
+              "seconds": 2.0315254799999707,
+              "native_mf": 0.862165084291788,
+              "recorded_at_seconds": 1.8482344346120954,
+              "residual_evaluations": 75
+            },
+            {
+              "reference_time_multiplier": 2.0,
+              "seconds": 4.063050959999941,
+              "native_mf": 0.8214663784739501,
+              "recorded_at_seconds": 3.9273621225729585,
+              "residual_evaluations": 159
+            },
+            {
+              "reference_time_multiplier": 5.0,
+              "seconds": 10.157627399999853,
+              "native_mf": 0.7254845740876849,
+              "recorded_at_seconds": 9.9376016035676,
+              "residual_evaluations": 398
+            },
+            {
+              "reference_time_multiplier": 10.0,
+              "seconds": 20.315254799999707,
+              "native_mf": 0.6630052588867011,
+              "recorded_at_seconds": 20.00411511491984,
+              "residual_evaluations": 744
+            }
+          ],
+          "first_accepted_iteration": 0,
+          "first_accepted_ratio": 0.9710043052327806
+        }
+      ],
+      "relative_mf_improvement": 0.04110947155983302,
+      "equal_call_candidate_prefix": {
+        "residual_evaluations": 612,
+        "elapsed_seconds": 15.72465225122869,
+        "native_accepted_mf": 0.6808464050127911
+      },
+      "relative_mf_improvement_at_equal_calls": 0.015306198045002328
+    },
+    {
+      "sample": "sc_zoom2",
+      "original_variables": 27,
+      "original_residuals": 210,
+      "configurations": 3,
+      "composite_groups": 12,
+      "source": "d312d702b0d918cc3c93b7fa4791faa0a724d7fb",
+      "initial_arrays_exact": true,
+      "native_reference": {
+        "final_merit": 0.03214779516612255,
+        "elapsed_seconds": 20.13559587000009,
+        "settings": {
+          "algorithm": "DampedLeastSquares",
+          "cycles": "Automatic",
+          "cores": 16,
+          "variables": 27,
+          "targets": 210
+        }
+      },
+      "arms": [
+        {
+          "arm": "default",
+          "eta": 0.0001,
+          "native_mf": 0.03119041323001929,
+          "optimizer_seconds": 200.33397116232663,
+          "forward_calls": 2980,
+          "jacobian_requests": 84,
+          "termination": "time_limit",
+          "prefixes": [
+            {
+              "reference_time_multiplier": 1.0,
+              "seconds": 20.13559587000009,
+              "native_mf": 0.10883903080738223,
+              "recorded_at_seconds": 18.295772448182106,
+              "residual_evaluations": 279
+            },
+            {
+              "reference_time_multiplier": 2.0,
+              "seconds": 40.27119174000018,
+              "native_mf": 0.04941904612494156,
+              "recorded_at_seconds": 40.26001690886915,
+              "residual_evaluations": 609
+            },
+            {
+              "reference_time_multiplier": 5.0,
+              "seconds": 100.67797935000044,
+              "native_mf": 0.04390447028309478,
+              "recorded_at_seconds": 98.84684490319341,
+              "residual_evaluations": 1482
+            },
+            {
+              "reference_time_multiplier": 10.0,
+              "seconds": 201.35595870000088,
+              "native_mf": 0.03119041323001929,
+              "recorded_at_seconds": 200.3319351375103,
+              "residual_evaluations": 2980
+            }
+          ],
+          "composite_groups": 12,
+          "first_lower_than_native": {
+            "iteration": 334,
+            "native_accepted_mf": 0.03195924184966315,
+            "elapsed_seconds": 145.06150497682393,
+            "residual_evaluations": 2174
+          }
+        },
+        {
+          "arm": "consistent",
+          "eta": 0.1,
+          "native_mf": 0.030883895333952888,
+          "optimizer_seconds": 200.40669429767877,
+          "forward_calls": 2965,
+          "jacobian_requests": 84,
+          "termination": "time_limit",
+          "prefixes": [
+            {
+              "reference_time_multiplier": 1.0,
+              "seconds": 20.13559587000009,
+              "native_mf": 0.11178613728739462,
+              "recorded_at_seconds": 18.72086758725345,
+              "residual_evaluations": 282
+            },
+            {
+              "reference_time_multiplier": 2.0,
+              "seconds": 40.27119174000018,
+              "native_mf": 0.048408193206957696,
+              "recorded_at_seconds": 38.745767519809306,
+              "residual_evaluations": 573
+            },
+            {
+              "reference_time_multiplier": 5.0,
+              "seconds": 100.67797935000044,
+              "native_mf": 0.031272548887511624,
+              "recorded_at_seconds": 98.9196541402489,
+              "residual_evaluations": 1470
+            },
+            {
+              "reference_time_multiplier": 10.0,
+              "seconds": 201.35595870000088,
+              "native_mf": 0.030883895333952888,
+              "recorded_at_seconds": 200.40474893990904,
+              "residual_evaluations": 2965
+            }
+          ],
+          "composite_groups": 12,
+          "first_lower_than_native": {
+            "iteration": 203,
+            "native_accepted_mf": 0.03212255116829165,
+            "elapsed_seconds": 78.69386363681406,
+            "residual_evaluations": 1168
+          }
+        }
+      ],
+      "relative_mf_improvement": 0.009827311161475505,
+      "common_call_allowance": 2965,
+      "equal_call_prefixes": [
+        {
+          "residual_evaluations": 2943,
+          "elapsed_seconds": 197.86702166404575,
+          "native_accepted_mf": 0.031229382681641046
+        },
+        {
+          "residual_evaluations": 2965,
+          "elapsed_seconds": 200.40474893990904,
+          "native_accepted_mf": 0.030883895333952888
+        }
+      ],
+      "relative_mf_improvement_at_equal_calls": 0.011062893916608307,
+      "both_retain_native_win": true,
+      "first_divergence": {
+        "iteration": 39,
+        "default": {
+          "ratio": 0.08399181929227525,
+          "accepted": true,
+          "jacobian_fresh": false,
+          "half_step_trial": {
+            "fraction": 0.5,
+            "accepted": true,
+            "full_ratio": -0.1448796257399925,
+            "mf": 0.11505073331588868,
+            "actual_reduction": 6.81170421705686e-06,
+            "predicted_reduction": 8.109961511076989e-05,
+            "ratio": 0.08399181929227525
+          },
+          "native_accepted_mf": 0.11505073331572156
+        },
+        "consistent": {
+          "ratio": -0.1448796257399925,
+          "accepted": false,
+          "jacobian_fresh": false,
+          "half_step_trial": {
+            "fraction": 0.5,
+            "accepted": false,
+            "full_ratio": -0.1448796257399925,
+            "mf": 0.11505073331588868,
+            "actual_reduction": 6.81170421705686e-06,
+            "predicted_reduction": 8.109961511076989e-05,
+            "ratio": 0.08399181929227525
+          },
+          "native_accepted_mf": 0.11510992418101297
+        }
+      }
+    }
+  ],
+  "scope": "Three original native sample problems. Fixed eta=.1 improves these controls and retains sc_zoom2 native win; Grid and Mirror still lose to native DLS. This is standard acceptance behavior coupled to existing half-trial and refresh behavior, not a new method or general superiority result.",
+  "work_including_retained_unmatched_mirror": {
+    "optimization_forward_calls": 8756,
+    "final_native_checks": 8,
+    "explicit_native_evaluations": 8764,
+    "new_native_reference_optimizations": 2,
+    "native_internal_calls": null,
+    "first_campaign_wall_seconds": 158.50347161013633,
+    "matched_mirror_campaign_wall_seconds": 101.92890205886215,
+    "zoom2_campaign_wall_seconds": 492.48979528062046
+  },
+  "unmatched_mirror": "Preserved separately: fresh-reference reset yielded an API-precision center while reference reuse yielded bulk precision. Excluded from the causal eta pair.",
+  "engine": "Zemax OpticStudio 26.1.0",
+  "native_reference_cores": 16
+}

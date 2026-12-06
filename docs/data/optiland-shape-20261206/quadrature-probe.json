@@ -1,0 +1,77 @@
+{
+  "scope": "Exploratory underresolved optical problem; not a paired solver comparison",
+  "focal_definition": "engine",
+  "task": {
+    "family": "aspheric_singlet",
+    "sample": "AsphericSinglet",
+    "variables": "curvature_and_spacing",
+    "pupil_rings": 3,
+    "focal_weight": 1.0,
+    "spacing_weight": 1.0,
+    "spacing_lower_fraction": 0.2,
+    "spacing_upper_fraction": 3.0,
+    "surface_parameters": [
+      {
+        "surface": 1,
+        "conic": true,
+        "asphere_powers": [
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "reference_radius": 9.12870929175277,
+        "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+      }
+    ],
+    "perturbation": {
+      "seed": 0,
+      "bending": 0.0,
+      "spacing": 0.0
+    }
+  },
+  "candidate_x": [
+    0.049999999999999996,
+    6.996231798545846,
+    21.559839651516633,
+    -0.0012666053543684587,
+    4.889936462569629e-06,
+    -5.179010981743426e-07,
+    8.435497976816055e-09,
+    -7.316884516318694e-11,
+    2.507043473261456e-13
+  ],
+  "quadrature": [
+    {
+      "rings": 3,
+      "rays": 55,
+      "initial_mf": 0.0006441012077804372,
+      "final_mf": 5.702842703360047e-17
+    },
+    {
+      "rings": 8,
+      "rays": 385,
+      "initial_mf": 0.0008478474505307967,
+      "final_mf": 0.000657042053233225
+    },
+    {
+      "rings": 12,
+      "rays": 865,
+      "initial_mf": 0.0008644484646924808,
+      "final_mf": 0.0007691304264493632
+    },
+    {
+      "rings": 20,
+      "rays": 2401,
+      "initial_mf": 0.0008728452700780057,
+      "final_mf": 0.0008302325445219119
+    },
+    {
+      "rings": 24,
+      "rays": 3457,
+      "initial_mf": 0.0008742815746644494,
+      "final_mf": 0.0008409888125307326
+    }
+  ]
+}

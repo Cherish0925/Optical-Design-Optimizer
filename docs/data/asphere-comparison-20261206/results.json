@@ -1,0 +1,4717 @@
+{
+  "source_revision": "0a8bfd6529bfa358d8c5b82ae51aa0bb40743343",
+  "optimization_pupil_rings": 12,
+  "verification_pupil_rings": 24,
+  "optimization_forward_calls": 36711,
+  "verification_forward_calls": 81,
+  "scope": "Nine starts of three public prescriptions with declared aspheric variables; 1500 actual forward-call cap.",
+  "public_reproduction_revision": "9ce3169ccbcb66cfebffdc7d739ade63be1a03fa",
+  "engine": {
+    "name": "Optiland",
+    "version": "0.6.3"
+  },
+  "tasks": {
+    "aspheric_double_gauss-000": {
+      "family": "aspheric_double_gauss",
+      "sample": "DoubleGauss",
+      "variables": "curvature_and_spacing",
+      "pupil_rings": 12,
+      "verification_pupil_rings": 24,
+      "focal_definition": "vertex_curvature",
+      "focal_weight": 1.0,
+      "spacing_weight": 1.0,
+      "spacing_lower_fraction": 0.2,
+      "spacing_upper_fraction": 3.0,
+      "surface_parameters": [
+        {
+          "surface": 1,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 23.001601998615687,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        },
+        {
+          "surface": 11,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 17.982216053584523,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        }
+      ],
+      "perturbation": {
+        "seed": 0,
+        "bending": 0.0,
+        "spacing": 0.0
+      }
+    },
+    "aspheric_double_gauss-001": {
+      "family": "aspheric_double_gauss",
+      "sample": "DoubleGauss",
+      "variables": "curvature_and_spacing",
+      "pupil_rings": 12,
+      "verification_pupil_rings": 24,
+      "focal_definition": "vertex_curvature",
+      "focal_weight": 1.0,
+      "spacing_weight": 1.0,
+      "spacing_lower_fraction": 0.2,
+      "spacing_upper_fraction": 3.0,
+      "surface_parameters": [
+        {
+          "surface": 1,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 23.001601998615687,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        },
+        {
+          "surface": 11,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 17.982216053584523,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        }
+      ],
+      "perturbation": {
+        "seed": 1,
+        "bending": 0.02,
+        "spacing": 0.02
+      }
+    },
+    "aspheric_double_gauss-002": {
+      "family": "aspheric_double_gauss",
+      "sample": "DoubleGauss",
+      "variables": "curvature_and_spacing",
+      "pupil_rings": 12,
+      "verification_pupil_rings": 24,
+      "focal_definition": "vertex_curvature",
+      "focal_weight": 1.0,
+      "spacing_weight": 1.0,
+      "spacing_lower_fraction": 0.2,
+      "spacing_upper_fraction": 3.0,
+      "surface_parameters": [
+        {
+          "surface": 1,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 23.001601998615687,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        },
+        {
+          "surface": 11,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 17.982216053584523,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        }
+      ],
+      "perturbation": {
+        "seed": 2,
+        "bending": 0.02,
+        "spacing": 0.02
+      }
+    },
+    "aspheric_singlet-000": {
+      "family": "aspheric_singlet",
+      "sample": "AsphericSinglet",
+      "variables": "curvature_and_spacing",
+      "pupil_rings": 12,
+      "verification_pupil_rings": 24,
+      "focal_definition": "vertex_curvature",
+      "focal_weight": 1.0,
+      "spacing_weight": 1.0,
+      "spacing_lower_fraction": 0.2,
+      "spacing_upper_fraction": 3.0,
+      "surface_parameters": [
+        {
+          "surface": 1,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 9.78945010372561,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        }
+      ],
+      "perturbation": {
+        "seed": 0,
+        "bending": 0.0,
+        "spacing": 0.0
+      }
+    },
+    "aspheric_singlet-001": {
+      "family": "aspheric_singlet",
+      "sample": "AsphericSinglet",
+      "variables": "curvature_and_spacing",
+      "pupil_rings": 12,
+      "verification_pupil_rings": 24,
+      "focal_definition": "vertex_curvature",
+      "focal_weight": 1.0,
+      "spacing_weight": 1.0,
+      "spacing_lower_fraction": 0.2,
+      "spacing_upper_fraction": 3.0,
+      "surface_parameters": [
+        {
+          "surface": 1,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 9.78945010372561,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        }
+      ],
+      "perturbation": {
+        "seed": 1,
+        "bending": 0.02,
+        "spacing": 0.02
+      }
+    },
+    "aspheric_singlet-002": {
+      "family": "aspheric_singlet",
+      "sample": "AsphericSinglet",
+      "variables": "curvature_and_spacing",
+      "pupil_rings": 12,
+      "verification_pupil_rings": 24,
+      "focal_definition": "vertex_curvature",
+      "focal_weight": 1.0,
+      "spacing_weight": 1.0,
+      "spacing_lower_fraction": 0.2,
+      "spacing_upper_fraction": 3.0,
+      "surface_parameters": [
+        {
+          "surface": 1,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 9.78945010372561,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        }
+      ],
+      "perturbation": {
+        "seed": 2,
+        "bending": 0.02,
+        "spacing": 0.02
+      }
+    },
+    "aspheric_tessar-000": {
+      "family": "aspheric_tessar",
+      "sample": "TessarLens",
+      "variables": "curvature_and_spacing",
+      "pupil_rings": 12,
+      "verification_pupil_rings": 24,
+      "focal_definition": "vertex_curvature",
+      "focal_weight": 1.0,
+      "spacing_weight": 1.0,
+      "spacing_lower_fraction": 0.2,
+      "spacing_upper_fraction": 3.0,
+      "surface_parameters": [
+        {
+          "surface": 1,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 0.6232982830766061,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        },
+        {
+          "surface": 8,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 0.5377926018746823,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        }
+      ],
+      "perturbation": {
+        "seed": 0,
+        "bending": 0.0,
+        "spacing": 0.0
+      }
+    },
+    "aspheric_tessar-001": {
+      "family": "aspheric_tessar",
+      "sample": "TessarLens",
+      "variables": "curvature_and_spacing",
+      "pupil_rings": 12,
+      "verification_pupil_rings": 24,
+      "focal_definition": "vertex_curvature",
+      "focal_weight": 1.0,
+      "spacing_weight": 1.0,
+      "spacing_lower_fraction": 0.2,
+      "spacing_upper_fraction": 3.0,
+      "surface_parameters": [
+        {
+          "surface": 1,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 0.6232982830766061,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        },
+        {
+          "surface": 8,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 0.5377926018746823,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        }
+      ],
+      "perturbation": {
+        "seed": 1,
+        "bending": 0.02,
+        "spacing": 0.02
+      }
+    },
+    "aspheric_tessar-002": {
+      "family": "aspheric_tessar",
+      "sample": "TessarLens",
+      "variables": "curvature_and_spacing",
+      "pupil_rings": 12,
+      "verification_pupil_rings": 24,
+      "focal_definition": "vertex_curvature",
+      "focal_weight": 1.0,
+      "spacing_weight": 1.0,
+      "spacing_lower_fraction": 0.2,
+      "spacing_upper_fraction": 3.0,
+      "surface_parameters": [
+        {
+          "surface": 1,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 0.6232982830766061,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        },
+        {
+          "surface": 8,
+          "conic": true,
+          "asphere_powers": [
+            4,
+            6,
+            8,
+            10,
+            12
+          ],
+          "reference_radius": 0.5377926018746823,
+          "reference_radius_definition": "Largest nominal sampled ray height across fields and wavelengths"
+        }
+      ],
+      "perturbation": {
+        "seed": 2,
+        "bending": 0.02,
+        "spacing": 0.02
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "candidate": "structured-physical",
+      "reference": "trf-physical",
+      "sampling": "12-ring optimization",
+      "relative_tolerance": 1e-06,
+      "wins": 6,
+      "ties": 0,
+      "losses": 3,
+      "unavailable": 0,
+      "geometric_mean_mf_ratio": 21.011921506255813,
+      "maximum_mf_ratio": 61033.8665919619
+    },
+    {
+      "candidate": "structured-sag-slope",
+      "reference": "structured-physical",
+      "sampling": "12-ring optimization",
+      "relative_tolerance": 1e-06,
+      "wins": 4,
+      "ties": 0,
+      "losses": 5,
+      "unavailable": 0,
+      "geometric_mean_mf_ratio": 1.13667874482246,
+      "maximum_mf_ratio": 1.5324675963088925
+    },
+    {
+      "candidate": "structured-sag-slope",
+      "reference": "trf-physical",
+      "sampling": "12-ring optimization",
+      "relative_tolerance": 1e-06,
+      "wins": 6,
+      "ties": 0,
+      "losses": 3,
+      "unavailable": 0,
+      "geometric_mean_mf_ratio": 23.88380456403892,
+      "maximum_mf_ratio": 93502.35472515375
+    },
+    {
+      "candidate": "structured-physical",
+      "reference": "trf-physical",
+      "sampling": "24-ring final verification",
+      "relative_tolerance": 1e-06,
+      "wins": 6,
+      "ties": 0,
+      "losses": 3,
+      "unavailable": 0,
+      "geometric_mean_mf_ratio": 16.969744707554675,
+      "maximum_mf_ratio": 28062.352326001543
+    },
+    {
+      "candidate": "structured-sag-slope",
+      "reference": "structured-physical",
+      "sampling": "24-ring final verification",
+      "relative_tolerance": 1e-06,
+      "wins": 4,
+      "ties": 0,
+      "losses": 5,
+      "unavailable": 0,
+      "geometric_mean_mf_ratio": 1.137561842193505,
+      "maximum_mf_ratio": 1.5360804238819652
+    },
+    {
+      "candidate": "structured-sag-slope",
+      "reference": "trf-physical",
+      "sampling": "24-ring final verification",
+      "relative_tolerance": 1e-06,
+      "wins": 6,
+      "ties": 0,
+      "losses": 3,
+      "unavailable": 0,
+      "geometric_mean_mf_ratio": 19.304134051079377,
+      "maximum_mf_ratio": 43106.03005604951
+    }
+  ],
+  "runs": [
+    {
+      "id": "aspheric_double_gauss-000-structured-physical",
+      "task": "aspheric_double_gauss-000",
+      "method": "structured",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 31,
+      "residuals": 15593,
+      "initial_mf": 0.0002463653829794709,
+      "final_mf": 2.5657403029962023e-05,
+      "elapsed_seconds": 129.36686845729128,
+      "cpu_seconds": 129.359194742,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 38,
+        "residual_seconds": 115.31696230871603,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 4,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.07514618430286646,
+        "mf": 2.5657403029962023e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0002465211788289658,
+        "final_mf": 2.5683407564977364e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.02465304181243348,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.077269161122292e-08,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.0025683666776046402,
+          "relative_focal_error": 1.9006767642626776e-07,
+          "maximum_lower_spacing_violation_mm": 9.815099069609978e-08,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.59601296127239e-10,
+            "focal": 3.6125721622080425e-14,
+            "spacing": 2.2998753866238276e-18
+          }
+        },
+        "calls": 2,
+        "seconds": 0.28538284869864583
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.0025657660553509007,
+        "relative_focal_error": 1.9006767642626776e-07,
+        "maximum_lower_spacing_violation_mm": 9.815099069609978e-08,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.58266202220407e-10,
+          "focal": 3.6125721622080425e-14,
+          "spacing": 2.2998753866238276e-18
+        }
+      },
+      "initial_x": [
+        0.017792840801403784,
+        8.75,
+        0.006566600431556981,
+        0.5,
+        0.026537432906735253,
+        12.5,
+        3.8000000000000007,
+        0.041268937283596006,
+        16.369444999999995,
+        13.747957,
+        -0.03523942191842708,
+        3.799999999999997,
+        11.0,
+        -0.026367511428997827,
+        0.5,
+        0.005636604924047876,
+        7.0,
+        -0.012592645668262114,
+        61.487536000000006,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.019058661513816716,
+        1.7499999480695745,
+        0.006028988324476956,
+        0.09999991569066917,
+        0.025729616590953144,
+        16.126917282054233,
+        0.759999992958887,
+        0.0433009407269694,
+        15.078203570227604,
+        3.591277999657449,
+        -0.03622219736398486,
+        5.080246032636191,
+        11.123209783629601,
+        -0.02652993108330981,
+        0.09999990184900931,
+        0.003366535501354178,
+        1.3999999407340638,
+        -0.012829356759600714,
+        75.72562053694072,
+        -0.023297647494277433,
+        -3.041698329978068e-08,
+        2.9986261695619e-10,
+        -7.219074665364245e-13,
+        1.3077390222554277e-15,
+        -8.211672707830875e-19,
+        0.4159039743461486,
+        -1.7250576049430897e-07,
+        2.0465595806773888e-09,
+        -3.0712277279182555e-11,
+        1.7338653769277312e-13,
+        -3.4800151840722727e-16
+      ],
+      "initial_scale": [
+        18.793906500232815,
+        0.004641855297528678,
+        19.710652135076103,
+        0.005868703386175156,
+        19.34658204393953,
+        0.004359207607689389,
+        0.00436964591779107,
+        15.631412148036272,
+        0.005445809340263412,
+        0.005445826897691651,
+        24.617951562288805,
+        0.01255821030543283,
+        0.012426530537602705,
+        38.11526269582037,
+        0.0033214960804300335,
+        38.25149520466098,
+        0.0025075728766655674,
+        38.18624508082333,
+        0.0007118068922120954,
+        0.004423504931001075,
+        5083.838702911562,
+        3297003.5062359245,
+        1996941043.8186955,
+        1170524907320.7202,
+        673549620297019.8,
+        0.00040581386310717057,
+        1522.2782780446619,
+        645005.5503279876,
+        246600869.51037136,
+        89807318459.87679,
+        31810202592418.55
+      ],
+      "surface_basis": null,
+      "trajectory_summary": {
+        "iterations": 255,
+        "accepted": 198,
+        "half_trials": 60,
+        "half_accepted": 7,
+        "derivative_forward_calls_including_partial_sweep": 1184,
+        "full_trial_failures": 4,
+        "finite_rejections": 53,
+        "finite_rejections_with_largest_error_in_focal_row": 48,
+        "qp_seconds": 5.436633705
+      }
+    },
+    {
+      "id": "aspheric_double_gauss-000-structured-sag-slope",
+      "task": "aspheric_double_gauss-000",
+      "method": "structured",
+      "coordinates": "sag-slope",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 31,
+      "residuals": 15593,
+      "initial_mf": 0.0002463653829794709,
+      "final_mf": 2.5614795710137014e-05,
+      "elapsed_seconds": 129.2322685532272,
+      "cpu_seconds": 129.21563911599998,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 38,
+        "residual_seconds": 113.67856996506453,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 2,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.07607277622446418,
+        "mf": 2.5614795710137014e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0002465211788289658,
+        "final_mf": 2.5641038001430074e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.02465304181243348,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.077269161122292e-08,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.002564197667172525,
+          "relative_focal_error": 3.380052812737615e-08,
+          "maximum_lower_spacing_violation_mm": 9.709116835510123e-08,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.574616850802733e-10,
+            "focal": 1.1424757016895462e-15,
+            "spacing": 2.234806011532976e-18
+          }
+        },
+        "calls": 2,
+        "seconds": 0.29674205696210265
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.0025615733374035445,
+        "relative_focal_error": 3.380052812737615e-08,
+        "maximum_lower_spacing_violation_mm": 9.709116835510123e-08,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.561166145615456e-10,
+          "focal": 1.1424757016895462e-15,
+          "spacing": 2.234806011532976e-18
+        }
+      },
+      "initial_x": [
+        0.017792840801403784,
+        8.75,
+        0.006566600431556981,
+        0.5,
+        0.026537432906735253,
+        12.5,
+        3.8000000000000007,
+        0.041268937283596006,
+        16.369444999999995,
+        13.747957,
+        -0.03523942191842708,
+        3.799999999999997,
+        11.0,
+        -0.026367511428997827,
+        0.5,
+        0.005636604924047876,
+        7.0,
+        -0.012592645668262114,
+        61.487536000000006,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.019116197534046246,
+        1.749999948776578,
+        0.006028139269188558,
+        0.09999991717851026,
+        0.02575356379149518,
+        16.04596409019748,
+        0.802732441810825,
+        0.043375873745444424,
+        15.148320773500389,
+        3.711971983166224,
+        -0.03624046731654604,
+        5.111349574573543,
+        11.118128636058247,
+        -0.026580755534366354,
+        0.09999990290883165,
+        0.003318314949817651,
+        1.3999999413501731,
+        -0.012827972344606062,
+        75.59065685385265,
+        0.021063734283754697,
+        -6.976364940127026e-08,
+        2.8811103415224736e-10,
+        -7.425734435897786e-13,
+        1.332137949088489e-15,
+        -8.427585968793059e-19,
+        1.8516307314017886,
+        2.096662397748347e-07,
+        2.1561864939242433e-09,
+        -2.989496396001959e-11,
+        1.6784240336641256e-13,
+        -3.348061152162816e-16
+      ],
+      "initial_scale": [
+        0.33439698639112736,
+        0.04061623385365174,
+        0.1970991343298621,
+        0.005868923337587781,
+        0.513408622966292,
+        0.054490095096121995,
+        0.01660465448754853,
+        0.6450917675927154,
+        0.08914487647585541,
+        0.07486899401838636,
+        0.8675223818705035,
+        0.04772119916047938,
+        0.13669183591320402,
+        1.0050046247611772,
+        0.00332162056580727,
+        0.38250061641770444,
+        0.01755301013670461,
+        0.4808658537085008,
+        0.043767251910235956,
+        0.004423504931001075,
+        0.20384237300876157,
+        0.31548701908969595,
+        0.4508613282421393,
+        0.5559594270299703,
+        0.5932484827624532,
+        0.00040581386310717057,
+        0.12774356280646276,
+        0.19727316874462267,
+        0.2641016118863459,
+        0.33219149195378783,
+        0.3684970478933496
+      ],
+      "surface_basis": {
+        "type": "full-dimensional linear sag/slope map",
+        "blocks": [
+          {
+            "surface": 1,
+            "variable_indices": [
+              20,
+              21,
+              22,
+              23,
+              24
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 23.001601998615687,
+            "factor_condition": 2913.5688958618452
+          },
+          {
+            "surface": 11,
+            "variable_indices": [
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 17.982216053584523,
+            "factor_condition": 2913.5688958618452
+          }
+        ],
+        "metric": "Circular-area integral of normalized sag squared plus slope squared; conic and other coordinates use their declared scales"
+      },
+      "trajectory_summary": {
+        "iterations": 252,
+        "accepted": 193,
+        "half_trials": 62,
+        "half_accepted": 5,
+        "derivative_forward_calls_including_partial_sweep": 1185,
+        "full_trial_failures": 2,
+        "finite_rejections": 57,
+        "finite_rejections_with_largest_error_in_focal_row": 53,
+        "qp_seconds": 6.915383696
+      }
+    },
+    {
+      "id": "aspheric_double_gauss-000-trf-physical",
+      "task": "aspheric_double_gauss-000",
+      "method": "trf",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 31,
+      "residuals": 15593,
+      "initial_mf": 0.0002463653829794709,
+      "final_mf": 5.47076101374147e-05,
+      "elapsed_seconds": 120.23105012625456,
+      "cpu_seconds": 120.220592915,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 47,
+        "residual_seconds": 118.8049275581725,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 1,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.0764981359243393,
+        "mf": 5.47076101374147e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0002465211788289658,
+        "final_mf": 5.472142431618444e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.02465304181243348,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.077269161122292e-08,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.005472169697503544,
+          "relative_focal_error": 7.470768155168614e-08,
+          "maximum_lower_spacing_violation_mm": 4.345486595742909e-05,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 2.9942396751505685e-09,
+            "focal": 5.5812376828281456e-15,
+            "spacing": 1.8902280365103115e-13
+          }
+        },
+        "calls": 2,
+        "seconds": 0.28826770605519414
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.005470788182949411,
+        "relative_focal_error": 7.470768155168614e-08,
+        "maximum_lower_spacing_violation_mm": 4.345486595742909e-05,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 2.992728002906027e-09,
+          "focal": 5.5812376828281456e-15,
+          "spacing": 1.8902280365103115e-13
+        }
+      },
+      "initial_x": [
+        0.017792840801403784,
+        8.75,
+        0.006566600431556981,
+        0.5,
+        0.026537432906735253,
+        12.5,
+        3.8000000000000007,
+        0.041268937283596006,
+        16.369444999999995,
+        13.747957,
+        -0.03523942191842708,
+        3.799999999999997,
+        11.0,
+        -0.026367511428997827,
+        0.5,
+        0.005636604924047876,
+        7.0,
+        -0.012592645668262114,
+        61.487536000000006,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.017496396031501472,
+        7.452854204320942,
+        0.006800103603025637,
+        0.09995654513404258,
+        0.026253849737126446,
+        13.133672103318329,
+        4.25286379451536,
+        0.04207630788964988,
+        14.370910254450827,
+        11.288117550280065,
+        -0.035572406862520785,
+        3.9949631395189615,
+        11.129146684143839,
+        -0.026323468254758006,
+        0.09999857019218146,
+        0.005589118881951109,
+        1.4141964305650445,
+        -0.012531837082587635,
+        69.0992389813094,
+        -0.018848140157860675,
+        -9.475088500898097e-09,
+        -1.384717947510797e-10,
+        5.55620531507379e-13,
+        -9.736051914176025e-16,
+        6.437042579428859e-19,
+        -0.19769732503541146,
+        8.74464328854252e-08,
+        -1.8029649058503261e-09,
+        4.921194034398095e-12,
+        -6.002213002128961e-16,
+        -1.2850833598890938e-17
+      ],
+      "initial_scale": null,
+      "surface_basis": null
+    },
+    {
+      "id": "aspheric_double_gauss-001-structured-physical",
+      "task": "aspheric_double_gauss-001",
+      "method": "structured",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 31,
+      "residuals": 15593,
+      "initial_mf": 0.005590841523433568,
+      "final_mf": 2.566660549272416e-05,
+      "elapsed_seconds": 137.29747271724045,
+      "cpu_seconds": 137.29279238499998,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 38,
+        "residual_seconds": 123.94391281530261,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 6,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.08273099549114704,
+        "mf": 2.566660549272416e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0055908440857216565,
+        "final_mf": 2.5692130015302344e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.013900252187818788,
+          "relative_focal_error": 0.005589115971062303,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.9320252865112208e-08,
+            "focal": 3.123821733798371e-05,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.0025692398178976243,
+          "relative_focal_error": 1.8893009779294663e-07,
+          "maximum_lower_spacing_violation_mm": 1.0116360180112416e-07,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.60049847628419e-10,
+            "focal": 3.569458185205238e-14,
+            "spacing": 2.5129285274563723e-18
+          }
+        },
+        "calls": 2,
+        "seconds": 0.3010041918605566
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.002566687200885494,
+        "relative_focal_error": 1.8893009779294663e-07,
+        "maximum_lower_spacing_violation_mm": 1.0116360180112416e-07,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.587389404243575e-10,
+          "focal": 3.569458185205238e-14,
+          "spacing": 2.5129285274563723e-18
+        }
+      },
+      "initial_x": [
+        0.017777737680301043,
+        8.82481435805771,
+        0.006680622726526998,
+        0.5038740683931259,
+        0.026541748511963666,
+        12.559032287859873,
+        3.840371907936896,
+        0.04095430052728591,
+        16.304183169721547,
+        13.782931079720605,
+        -0.03507542604409562,
+        3.7958550253845775,
+        11.123395908872315,
+        -0.0262291899817695,
+        0.5024256254116569,
+        0.005542358428046727,
+        7.007481889282204,
+        -0.01248498148591697,
+        61.21057267935949,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.019222180337129892,
+        1.7499999455417214,
+        0.006110918576287022,
+        0.09999991008114059,
+        0.025618380437094294,
+        16.096277914246205,
+        0.7599999950992609,
+        0.043209623505603034,
+        14.690164038565317,
+        3.3327957526342185,
+        -0.03613493974845563,
+        4.907219732729677,
+        11.28705121035984,
+        -0.026209839912144737,
+        0.0999998988363982,
+        0.0033682073676158126,
+        1.3999999381779007,
+        -0.013011948197058164,
+        76.06103030372186,
+        -0.03986238146903099,
+        -1.6135049799382895e-08,
+        3.167499766442312e-10,
+        -7.293636293539705e-13,
+        1.341420253651234e-15,
+        -8.342811963347674e-19,
+        0.5778151481675518,
+        -1.3611531958350069e-07,
+        2.1819336521333878e-09,
+        -3.30675410606629e-11,
+        1.883671378092191e-13,
+        -3.8178439500740993e-16
+      ],
+      "initial_scale": [
+        19.40168008164878,
+        0.004604279916208918,
+        20.275658979920674,
+        0.005818470170328213,
+        19.900026012286695,
+        0.00417638930886856,
+        0.004186358483441436,
+        15.976588953019881,
+        0.005539687385355866,
+        0.0055397613765164255,
+        24.753665774098117,
+        0.012253986439992814,
+        0.012125496857648655,
+        38.26998959646079,
+        0.0034079437658907454,
+        38.40175055813969,
+        0.002525281942863254,
+        38.30803914333414,
+        0.0007116381560322425,
+        0.004495612771334544,
+        5172.308214733829,
+        3381631.8967089527,
+        2065057401.2058458,
+        1220456044315.6484,
+        708105168130515.4,
+        0.0003979732446953107,
+        1532.489694741276,
+        656255.9836663032,
+        253313824.23270574,
+        93093716911.77748,
+        33266456086369.996
+      ],
+      "surface_basis": null,
+      "trajectory_summary": {
+        "iterations": 260,
+        "accepted": 204,
+        "half_trials": 59,
+        "half_accepted": 9,
+        "derivative_forward_calls_including_partial_sweep": 1180,
+        "full_trial_failures": 6,
+        "finite_rejections": 50,
+        "finite_rejections_with_largest_error_in_focal_row": 48,
+        "qp_seconds": 4.827799844
+      }
+    },
+    {
+      "id": "aspheric_double_gauss-001-structured-sag-slope",
+      "task": "aspheric_double_gauss-001",
+      "method": "structured",
+      "coordinates": "sag-slope",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 31,
+      "residuals": 15593,
+      "initial_mf": 0.005590841523433568,
+      "final_mf": 2.590684672003556e-05,
+      "elapsed_seconds": 138.90565463807434,
+      "cpu_seconds": 138.895577371,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 38,
+        "residual_seconds": 123.22007245663553,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 5,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.08341829013079405,
+        "mf": 2.590684672003556e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0055908440857216565,
+        "final_mf": 2.5932876220461068e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.013900252187818788,
+          "relative_focal_error": 0.005589115971062303,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.9320252865112208e-08,
+            "focal": 3.123821733798371e-05,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.0025933821717053743,
+          "relative_focal_error": 3.699061741071208e-08,
+          "maximum_lower_spacing_violation_mm": 1.0433650268759642e-07,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.725126980927036e-10,
+            "focal": 1.3683057764256755e-15,
+            "spacing": 2.6672750976208124e-18
+          }
+        },
+        "calls": 2,
+        "seconds": 0.29685600474476814
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.0025907791214516886,
+        "relative_focal_error": 3.699061741071208e-08,
+        "maximum_lower_spacing_violation_mm": 1.0433650268759642e-07,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.711633360023655e-10,
+          "focal": 1.3683057764256755e-15,
+          "spacing": 2.6672750976208124e-18
+        }
+      },
+      "initial_x": [
+        0.017777737680301043,
+        8.82481435805771,
+        0.006680622726526998,
+        0.5038740683931259,
+        0.026541748511963666,
+        12.559032287859873,
+        3.840371907936896,
+        0.04095430052728591,
+        16.304183169721547,
+        13.782931079720605,
+        -0.03507542604409562,
+        3.7958550253845775,
+        11.123395908872315,
+        -0.0262291899817695,
+        0.5024256254116569,
+        0.005542358428046727,
+        7.007481889282204,
+        -0.01248498148591697,
+        61.21057267935949,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.018892828689508444,
+        1.749999944874765,
+        0.005894211240045982,
+        0.09999990755490112,
+        0.025610480921503493,
+        15.68582457897336,
+        1.284534963393972,
+        0.043027782175574084,
+        14.379543835349043,
+        2.998509697520978,
+        -0.03597694043481087,
+        4.799448390325448,
+        11.402180036706001,
+        -0.02622567047104128,
+        0.09999989566349732,
+        0.0035303178859471627,
+        1.399999935163616,
+        -0.012659975257189619,
+        76.16455061588007,
+        0.020908094580200053,
+        -7.019518931854676e-08,
+        3.0224874983581197e-10,
+        -7.230171425578079e-13,
+        1.320679272799948e-15,
+        -8.160151661434381e-19,
+        2.8115670107824933,
+        4.004596476631968e-07,
+        2.6292616719620983e-09,
+        -3.682765856550745e-11,
+        2.13855564877711e-13,
+        -4.407084166259031e-16
+      ],
+      "initial_scale": [
+        0.3452110049684318,
+        0.04028744917814781,
+        0.20274899102897842,
+        0.005818688239064878,
+        0.5280956054299566,
+        0.05220486634251262,
+        0.0159081622191043,
+        0.6593368475093662,
+        0.09068160797170259,
+        0.0761604010989817,
+        0.8723048722407765,
+        0.046565148471811306,
+        0.1333804666354723,
+        1.0090843880822271,
+        0.003408071491215426,
+        0.3840031136408368,
+        0.01767697360045211,
+        0.4823995631822112,
+        0.043756876738302634,
+        0.004495612771334544,
+        0.20738965829061456,
+        0.3235869824502669,
+        0.4583579120410823,
+        0.5633674601109413,
+        0.6003173065742006,
+        0.0003979732446953107,
+        0.12860045738010334,
+        0.20168458305261458,
+        0.26579656295169685,
+        0.3331931832811288,
+        0.3693923093484098
+      ],
+      "surface_basis": {
+        "type": "full-dimensional linear sag/slope map",
+        "blocks": [
+          {
+            "surface": 1,
+            "variable_indices": [
+              20,
+              21,
+              22,
+              23,
+              24
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 23.001601998615687,
+            "factor_condition": 2913.5688958618452
+          },
+          {
+            "surface": 11,
+            "variable_indices": [
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 17.982216053584523,
+            "factor_condition": 2913.5688958618452
+          }
+        ],
+        "metric": "Circular-area integral of normalized sag squared plus slope squared; conic and other coordinates use their declared scales"
+      },
+      "trajectory_summary": {
+        "iterations": 235,
+        "accepted": 180,
+        "half_trials": 58,
+        "half_accepted": 8,
+        "derivative_forward_calls_including_partial_sweep": 1206,
+        "full_trial_failures": 5,
+        "finite_rejections": 50,
+        "finite_rejections_with_largest_error_in_focal_row": 31,
+        "qp_seconds": 7.62034608
+      }
+    },
+    {
+      "id": "aspheric_double_gauss-001-trf-physical",
+      "task": "aspheric_double_gauss-001",
+      "method": "trf",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 31,
+      "residuals": 15593,
+      "initial_mf": 0.005590841523433568,
+      "final_mf": 5.989722122727526e-05,
+      "elapsed_seconds": 123.55286177806556,
+      "cpu_seconds": 123.54415956700001,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 47,
+        "residual_seconds": 122.14628732483834,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 1,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.08169938158243895,
+        "mf": 5.989722122727526e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0055908440857216565,
+        "final_mf": 5.9912533870737865e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.013900252187818788,
+          "relative_focal_error": 0.005589115971062303,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.9320252865112208e-08,
+            "focal": 3.123821733798371e-05,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.005991474834930759,
+          "relative_focal_error": 2.5449368786572387e-08,
+          "maximum_lower_spacing_violation_mm": 5.356659505476036e-06,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 3.5895080044714403e-09,
+            "focal": 6.476703716349649e-16,
+            "spacing": 3.0626704996610375e-15
+          }
+        },
+        "calls": 2,
+        "seconds": 0.2955189384520054
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.0059899435124030525,
+        "relative_focal_error": 2.5449368786572387e-08,
+        "maximum_lower_spacing_violation_mm": 5.356659505476036e-06,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 3.5876734004082832e-09,
+          "focal": 6.476703716349649e-16,
+          "spacing": 3.0626704996610375e-15
+        }
+      },
+      "initial_x": [
+        0.017777737680301043,
+        8.82481435805771,
+        0.006680622726526998,
+        0.5038740683931259,
+        0.026541748511963666,
+        12.559032287859873,
+        3.840371907936896,
+        0.04095430052728591,
+        16.304183169721547,
+        13.782931079720605,
+        -0.03507542604409562,
+        3.7958550253845775,
+        11.123395908872315,
+        -0.0262291899817695,
+        0.5024256254116569,
+        0.005542358428046727,
+        7.007481889282204,
+        -0.01248498148591697,
+        61.21057267935949,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.017543439486189288,
+        7.562138563424301,
+        0.006812149654432593,
+        0.09999860888545378,
+        0.026276065456424448,
+        13.052704927260345,
+        3.9637299653978206,
+        0.041708474654154726,
+        14.415294464850083,
+        11.503012339239765,
+        -0.035393895145916315,
+        3.9678135281780595,
+        11.233197631269277,
+        -0.026185667619577378,
+        0.09999464334049453,
+        0.005518429288641207,
+        1.4000120804828302,
+        -0.01243566222525508,
+        69.09397792233938,
+        -0.017609082498212955,
+        -1.0092835210284644e-08,
+        -1.1317609086248886e-10,
+        4.525771129437247e-13,
+        -7.603901038536972e-16,
+        4.808225296502628e-19,
+        -0.2636935674273442,
+        1.329048788647718e-07,
+        -2.088782049378975e-09,
+        5.680014945144048e-12,
+        -1.0246899809603718e-15,
+        -1.3678240973965077e-17
+      ],
+      "initial_scale": null,
+      "surface_basis": null
+    },
+    {
+      "id": "aspheric_double_gauss-002-structured-physical",
+      "task": "aspheric_double_gauss-002",
+      "method": "structured",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 31,
+      "residuals": 15593,
+      "initial_mf": 0.00686962860444109,
+      "final_mf": 2.5661144836632234e-05,
+      "elapsed_seconds": 139.79075615108013,
+      "cpu_seconds": 139.784702818,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 38,
+        "residual_seconds": 122.5377833051607,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 22,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.08144113980233669,
+        "mf": 2.5661144836632234e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.006869632438444208,
+        "final_mf": 2.5686365280306424e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.019147454943638655,
+          "relative_focal_error": 0.006866963672848072,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 3.665975510983144e-08,
+            "focal": 4.7155190084215077e-05,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.0025687087749970273,
+          "relative_focal_error": 1.1107501149723106e-07,
+          "maximum_lower_spacing_violation_mm": 1.0409520706522457e-07,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.597770209667951e-10,
+            "focal": 1.2337658179110012e-14,
+            "spacing": 2.6883572506222047e-18
+          }
+        },
+        "calls": 2,
+        "seconds": 0.3066969783976674
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.002566186612496763,
+        "relative_focal_error": 1.1107501149723106e-07,
+        "maximum_lower_spacing_violation_mm": 1.0409520706522457e-07,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.584820139800809e-10,
+          "focal": 1.2337658179110012e-14,
+          "spacing": 2.6883572506222047e-18
+        }
+      },
+      "initial_x": [
+        0.017740343598095235,
+        8.779275577957957,
+        0.00661038656220721,
+        0.4965203186970584,
+        0.026419604902383216,
+        12.649243934285499,
+        3.7849625832181273,
+        0.040864092449259634,
+        16.300977303569606,
+        13.61184512483015,
+        -0.03500910837398811,
+        3.820861984279932,
+        10.985162747207992,
+        -0.026158469320602167,
+        0.5033023828619658,
+        0.005553378186935727,
+        6.946674606559808,
+        -0.012479080023233391,
+        61.5761114365319,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.01930014326316902,
+        1.7499999439070408,
+        0.006082806155716098,
+        0.09999990630690876,
+        0.025397242181625437,
+        15.598472561594516,
+        1.3566677423855371,
+        0.04307914614298982,
+        14.246513507520909,
+        3.245218920049938,
+        -0.036082935412616195,
+        4.834118456780772,
+        11.298232369183907,
+        -0.025957634820493982,
+        0.09999989590479294,
+        0.003288800001043321,
+        1.3999999357741477,
+        -0.01328619307286132,
+        76.15521881301937,
+        -0.007769143611613204,
+        -5.11125819225484e-08,
+        3.1326251942665477e-10,
+        -7.403309565567581e-13,
+        1.358261795453775e-15,
+        -8.383058796680236e-19,
+        0.536170200204207,
+        -1.491737839442962e-07,
+        2.2838230761939825e-09,
+        -3.4860547984406007e-11,
+        1.9912038811035575e-13,
+        -4.0534587797660547e-16
+      ],
+      "initial_scale": [
+        19.998421252034646,
+        0.004534926535918933,
+        20.81214550320485,
+        0.005784615426613248,
+        20.418047905758264,
+        0.003952411275543094,
+        0.003961807222783518,
+        16.293874546188572,
+        0.0055047123875493825,
+        0.005504721552625311,
+        24.983488216260312,
+        0.012329031677620903,
+        0.012199755373599777,
+        38.480071717702856,
+        0.003377525736344794,
+        38.61424454444951,
+        0.002517960865394378,
+        38.53082459040869,
+        0.0007118664192588113,
+        0.004469631935445997,
+        5181.732398880254,
+        3382899.7811843543,
+        2063571522.064879,
+        1218396566162.8784,
+        706271839953884.2,
+        0.0003933709660534173,
+        1518.6344949641357,
+        640039.615147249,
+        243565030.2175119,
+        88320128124.7218,
+        31154557433365.484
+      ],
+      "surface_basis": null,
+      "trajectory_summary": {
+        "iterations": 263,
+        "accepted": 200,
+        "half_trials": 48,
+        "half_accepted": 7,
+        "derivative_forward_calls_including_partial_sweep": 1188,
+        "full_trial_failures": 22,
+        "finite_rejections": 41,
+        "finite_rejections_with_largest_error_in_focal_row": 37,
+        "qp_seconds": 8.157137394
+      }
+    },
+    {
+      "id": "aspheric_double_gauss-002-structured-sag-slope",
+      "task": "aspheric_double_gauss-002",
+      "method": "structured",
+      "coordinates": "sag-slope",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 31,
+      "residuals": 15593,
+      "initial_mf": 0.00686962860444109,
+      "final_mf": 2.500453181680882e-05,
+      "elapsed_seconds": 166.9635671908036,
+      "cpu_seconds": 166.959828932,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 12,
+        "residual_seconds": 125.97264861594886,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.08514669816941023,
+        "mf": 2.500453181680882e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.006869632438444208,
+        "final_mf": 2.5028586675836924e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.019147454943638655,
+          "relative_focal_error": 0.006866963672848072,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 3.665975510983144e-08,
+            "focal": 4.7155190084215077e-05,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.0025028384579842125,
+          "relative_focal_error": 2.388817645743509e-07,
+          "maximum_lower_spacing_violation_mm": 1.2486880721085392e-07,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.263730824884599e-10,
+            "focal": 5.70644974461556e-14,
+            "spacing": 4.0039756384249106e-18
+          }
+        },
+        "calls": 2,
+        "seconds": 0.3070465615019202
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.00250043277223862,
+        "relative_focal_error": 2.388817645743509e-07,
+        "maximum_lower_spacing_violation_mm": 1.2486880721085392e-07,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.251695428763828e-10,
+          "focal": 5.70644974461556e-14,
+          "spacing": 4.0039756384249106e-18
+        }
+      },
+      "initial_x": [
+        0.017740343598095235,
+        8.779275577957957,
+        0.00661038656220721,
+        0.4965203186970584,
+        0.026419604902383216,
+        12.649243934285499,
+        3.7849625832181273,
+        0.040864092449259634,
+        16.300977303569606,
+        13.61184512483015,
+        -0.03500910837398811,
+        3.820861984279932,
+        10.985162747207992,
+        -0.026158469320602167,
+        0.5033023828619658,
+        0.005553378186935727,
+        6.946674606559808,
+        -0.012479080023233391,
+        61.5761114365319,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.020841393944874994,
+        1.749999931265453,
+        0.00581894676094319,
+        0.09999988424361361,
+        0.02468212812672341,
+        9.823113747365685,
+        7.113284034080622,
+        0.04387287268787084,
+        13.405561908226156,
+        5.4030472865651,
+        -0.036559112031887296,
+        2.7247880771797877,
+        13.202196241939136,
+        -0.02548086866802277,
+        0.0999998751311928,
+        0.0014300772032270776,
+        1.399999920460326,
+        -0.015659312961081064,
+        72.79201322119235,
+        -0.049054126735130425,
+        -6.672172293032279e-08,
+        3.5396748995543146e-10,
+        -8.986708915748277e-13,
+        1.4922678378734468e-15,
+        -8.771177463507666e-19,
+        0.81796939422688,
+        1.730917506700343e-07,
+        1.8251184201862792e-09,
+        -2.3946889503885293e-11,
+        1.2683416438449417e-13,
+        -2.4077889763524157e-16
+      ],
+      "initial_scale": [
+        0.3558287256126244,
+        0.03968060718689906,
+        0.20811365520113823,
+        0.005784832226517903,
+        0.541842576386197,
+        0.049405140750130215,
+        0.015054867446525193,
+        0.6724308867548612,
+        0.09010908666873471,
+        0.0756786752019385,
+        0.8804036822464496,
+        0.04685032047718316,
+        0.13419730910917957,
+        1.0146237308151596,
+        0.003377652321641069,
+        0.3861279738669191,
+        0.017625726057806473,
+        0.4852050213772913,
+        0.04377091208084185,
+        0.004469631935445997,
+        0.2077675324504695,
+        0.3237902148005668,
+        0.45904832258252637,
+        0.5641283375464329,
+        0.6007576060766855,
+        0.0003933709660534173,
+        0.12743778376826018,
+        0.1954434395748172,
+        0.26372224499815294,
+        0.3323430942516113,
+        0.3689642299051667
+      ],
+      "surface_basis": {
+        "type": "full-dimensional linear sag/slope map",
+        "blocks": [
+          {
+            "surface": 1,
+            "variable_indices": [
+              20,
+              21,
+              22,
+              23,
+              24
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 23.001601998615687,
+            "factor_condition": 2913.5688958618452
+          },
+          {
+            "surface": 11,
+            "variable_indices": [
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 17.982216053584523,
+            "factor_condition": 2913.5688958618452
+          }
+        ],
+        "metric": "Circular-area integral of normalized sag squared plus slope squared; conic and other coordinates use their declared scales"
+      },
+      "trajectory_summary": {
+        "iterations": 1123,
+        "accepted": 1114,
+        "half_trials": 18,
+        "half_accepted": 9,
+        "derivative_forward_calls_including_partial_sweep": 358,
+        "full_trial_failures": 0,
+        "finite_rejections": 9,
+        "finite_rejections_with_largest_error_in_focal_row": 9,
+        "qp_seconds": 4.260085312
+      }
+    },
+    {
+      "id": "aspheric_double_gauss-002-trf-physical",
+      "task": "aspheric_double_gauss-002",
+      "method": "trf",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 31,
+      "residuals": 15593,
+      "initial_mf": 0.00686962860444109,
+      "final_mf": 5.955465220495818e-05,
+      "elapsed_seconds": 126.55805444251746,
+      "cpu_seconds": 126.55431570699999,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 47,
+        "residual_seconds": 125.10574881359935,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 1,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.08424148429185152,
+        "mf": 5.955465220495818e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.006869632438444208,
+        "final_mf": 5.956977768925711e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.019147454943638655,
+          "relative_focal_error": 0.006866963672848072,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 3.665975510983144e-08,
+            "focal": 4.7155190084215077e-05,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.0059571951537269905,
+          "relative_focal_error": 2.429978370997983e-08,
+          "maximum_lower_spacing_violation_mm": 6.973975241519881e-06,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 3.5485514147271134e-09,
+            "focal": 5.904794883518011e-16,
+            "spacing": 6.408740912231768e-15
+          }
+        },
+        "calls": 2,
+        "seconds": 0.302379054017365
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.005955682547116614,
+        "relative_focal_error": 2.429978370997983e-08,
+        "maximum_lower_spacing_violation_mm": 6.973975241519881e-06,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 3.546749600033129e-09,
+          "focal": 5.904794883518011e-16,
+          "spacing": 6.408740912231768e-15
+        }
+      },
+      "initial_x": [
+        0.017740343598095235,
+        8.779275577957957,
+        0.00661038656220721,
+        0.4965203186970584,
+        0.026419604902383216,
+        12.649243934285499,
+        3.7849625832181273,
+        0.040864092449259634,
+        16.300977303569606,
+        13.61184512483015,
+        -0.03500910837398811,
+        3.820861984279932,
+        10.985162747207992,
+        -0.026158469320602167,
+        0.5033023828619658,
+        0.005553378186935727,
+        6.946674606559808,
+        -0.012479080023233391,
+        61.5761114365319,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.01749482582295161,
+        7.405664946814985,
+        0.00677519165287685,
+        0.09999761962470083,
+        0.026160970202672475,
+        13.149791255832836,
+        3.98086444492121,
+        0.04160240070408939,
+        14.358968881407204,
+        11.25874135518286,
+        -0.03531825378961358,
+        4.0404888961539775,
+        11.145934690359018,
+        -0.026119785323710027,
+        0.09999687115104157,
+        0.005527636584717313,
+        1.3999930260247586,
+        -0.012431936470125199,
+        69.327508083874,
+        -0.018867929443205693,
+        -1.0719483743946458e-08,
+        -1.207096238535177e-10,
+        4.876833477386516e-13,
+        -8.229754103544348e-16,
+        5.207636146720072e-19,
+        -0.2338525268937476,
+        1.195449449840129e-07,
+        -1.9635812589135162e-09,
+        5.121469398570579e-12,
+        3.81397426040872e-16,
+        -1.5396386806853667e-17
+      ],
+      "initial_scale": null,
+      "surface_basis": null
+    },
+    {
+      "id": "aspheric_singlet-000-structured-physical",
+      "task": "aspheric_singlet-000",
+      "method": "structured",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 9,
+      "residuals": 1735,
+      "initial_mf": 0.0008566724015153922,
+      "final_mf": 3.5518614413035014e-09,
+      "elapsed_seconds": 13.47831117734313,
+      "cpu_seconds": 13.477950441,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 1,
+        "residual_seconds": 10.773769947700202,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.007142058573663235,
+        "mf": 3.5518614413035014e-09
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0008664170586905866,
+        "final_mf": 4.755718777643748e-09,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.022280196900230517,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 7.506785195900475e-07,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 1.2229485754604213e-07,
+          "relative_focal_error": 2.7631099938118557e-16,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 2.2616861092033263e-17,
+            "focal": 7.634776837902953e-32,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.033889192156493664
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 9.133727398462881e-08,
+        "relative_focal_error": 2.7631099938118557e-16,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 1.2615719698218507e-17,
+          "focal": 7.634776837902953e-32,
+          "spacing": 0.0
+        }
+      },
+      "initial_x": [
+        0.05,
+        7.0,
+        21.56201105,
+        0.0,
+        -4.690412e-06,
+        -6.404376e-08,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.04999999999999999,
+        7.2270154561600535,
+        21.66614290042042,
+        -0.0906512290997759,
+        -9.190158328519959e-06,
+        -1.744782254643171e-08,
+        -2.683168619048647e-11,
+        -2.6538634560023224e-14,
+        -1.2442983840809816e-16
+      ],
+      "initial_scale": [
+        21.386433887540996,
+        0.006065924171063685,
+        0.011235653306706991,
+        0.03343029888377322,
+        1518.046237096932,
+        186734.1312628629,
+        21564836.68801668,
+        2405138534.0141754,
+        262325240592.4837
+      ],
+      "surface_basis": null,
+      "trajectory_summary": {
+        "iterations": 1490,
+        "accepted": 1490,
+        "half_trials": 0,
+        "half_accepted": 0,
+        "derivative_forward_calls_including_partial_sweep": 9,
+        "full_trial_failures": 0,
+        "finite_rejections": 0,
+        "finite_rejections_with_largest_error_in_focal_row": 0,
+        "qp_seconds": 0.122846775
+      }
+    },
+    {
+      "id": "aspheric_singlet-000-structured-sag-slope",
+      "task": "aspheric_singlet-000",
+      "method": "structured",
+      "coordinates": "sag-slope",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 9,
+      "residuals": 1735,
+      "initial_mf": 0.0008566724015153922,
+      "final_mf": 5.441683252472389e-09,
+      "elapsed_seconds": 13.421550796367228,
+      "cpu_seconds": 13.421019853,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 1,
+        "residual_seconds": 10.467733199708164,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.007052476517856121,
+        "mf": 5.441683252472389e-09
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0008664170586905866,
+        "final_mf": 7.30322877913939e-09,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.022280196900230517,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 7.506785195900475e-07,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 1.878049070877788e-07,
+          "relative_focal_error": -1.5197104965965205e-15,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 5.333715060044751e-17,
+            "focal": 2.309519993465643e-30,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.033909568563103676
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 1.3993465746969392e-07,
+        "relative_focal_error": -1.5197104965965205e-15,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 2.961191662023618e-17,
+          "focal": 2.309519993465643e-30,
+          "spacing": 0.0
+        }
+      },
+      "initial_x": [
+        0.05,
+        7.0,
+        21.56201105,
+        0.0,
+        -4.690412e-06,
+        -6.404376e-08,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.05000000000000008,
+        7.217909806764799,
+        21.6712475308994,
+        -0.03342247665778712,
+        -1.0085984650428534e-05,
+        -1.952811996073786e-08,
+        -3.188154150282092e-11,
+        -3.1111617899745875e-14,
+        -1.7881035443851723e-16
+      ],
+      "initial_scale": [
+        1.0693216943875317,
+        0.04246146919755615,
+        0.24226328075471956,
+        0.03343029888377322,
+        0.7895600709767918,
+        0.8358577712628082,
+        0.8975104818212006,
+        0.9748316184342387,
+        1.0413358247771052
+      ],
+      "surface_basis": {
+        "type": "full-dimensional linear sag/slope map",
+        "blocks": [
+          {
+            "surface": 1,
+            "variable_indices": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 9.78945010372561,
+            "factor_condition": 2913.5688958618452
+          }
+        ],
+        "metric": "Circular-area integral of normalized sag squared plus slope squared; conic and other coordinates use their declared scales"
+      },
+      "trajectory_summary": {
+        "iterations": 1490,
+        "accepted": 1490,
+        "half_trials": 0,
+        "half_accepted": 0,
+        "derivative_forward_calls_including_partial_sweep": 9,
+        "full_trial_failures": 0,
+        "finite_rejections": 0,
+        "finite_rejections_with_largest_error_in_focal_row": 0,
+        "qp_seconds": 0.119318624
+      }
+    },
+    {
+      "id": "aspheric_singlet-000-trf-physical",
+      "task": "aspheric_singlet-000",
+      "method": "trf",
+      "coordinates": "physical",
+      "status": "scipy_3",
+      "failure": null,
+      "variables": 9,
+      "residuals": 1735,
+      "initial_mf": 0.0008566724015153922,
+      "final_mf": 8.617901868225523e-13,
+      "elapsed_seconds": 2.175693605095148,
+      "cpu_seconds": 2.1756459039999996,
+      "work": {
+        "residual_evaluations": 306,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 28,
+        "residual_seconds": 2.1288384795188904,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 306,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 306
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.007019463926553726,
+        "mf": 8.617901868225523e-13
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0008664170586905866,
+        "final_mf": 1.6174727789147736e-12,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.022280196900230517,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 7.506785195900475e-07,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 4.159383940275566e-11,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 2.61621819053028e-24,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.03415488637983799
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 2.216121538293706e-11,
+        "relative_focal_error": 0.0,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 7.426823261036497e-25,
+          "focal": 0.0,
+          "spacing": 0.0
+        }
+      },
+      "initial_x": [
+        0.05,
+        7.0,
+        21.56201105,
+        0.0,
+        -4.690412e-06,
+        -6.404376e-08,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.05,
+        15.823549618570645,
+        16.849628354885688,
+        -0.49269515234744427,
+        -1.703935816103317e-06,
+        -4.926607800418302e-09,
+        -7.045444825503537e-12,
+        -6.5700742156567124e-15,
+        -3.293291689693031e-18
+      ],
+      "initial_scale": null,
+      "surface_basis": null
+    },
+    {
+      "id": "aspheric_singlet-001-structured-physical",
+      "task": "aspheric_singlet-001",
+      "method": "structured",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 9,
+      "residuals": 1735,
+      "initial_mf": 0.0009985702327844604,
+      "final_mf": 3.556708121486587e-09,
+      "elapsed_seconds": 13.405184930190444,
+      "cpu_seconds": 13.404820594999999,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 1,
+        "residual_seconds": 10.692877557128668,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.007150532677769661,
+        "mf": 3.556708121486587e-09
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0010082163867613642,
+        "final_mf": 4.7621676653848435e-09,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.025926612812807278,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.0165002825341408e-06,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 1.2246069279503438e-07,
+          "relative_focal_error": 2.7631099938118557e-16,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 2.267824087323685e-17,
+            "focal": 7.634776837902953e-32,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.03332153335213661
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 9.146190794434653e-08,
+        "relative_focal_error": 2.7631099938118557e-16,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 1.2650172661448568e-17,
+          "focal": 7.634776837902953e-32,
+          "spacing": 0.0
+        }
+      },
+      "initial_x": [
+        0.05,
+        7.051912283821762,
+        21.510098766178235,
+        0.0,
+        -4.690412e-06,
+        -6.404376e-08,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.04999999999999999,
+        7.300002183483793,
+        21.62524953988425,
+        -0.09043825921605618,
+        -9.183267943897923e-06,
+        -1.7445158337812908e-08,
+        -2.6853299905874237e-11,
+        -2.6576465937016415e-14,
+        -1.2459938775931476e-16
+      ],
+      "initial_scale": [
+        21.38382047930148,
+        0.006065924173022591,
+        0.011235653307068265,
+        0.03339250980656321,
+        1516.3357009155434,
+        186522.3057595978,
+        21540288.6511604,
+        2402394948.356558,
+        262025595675.74936
+      ],
+      "surface_basis": null,
+      "trajectory_summary": {
+        "iterations": 1490,
+        "accepted": 1490,
+        "half_trials": 0,
+        "half_accepted": 0,
+        "derivative_forward_calls_including_partial_sweep": 9,
+        "full_trial_failures": 0,
+        "finite_rejections": 0,
+        "finite_rejections_with_largest_error_in_focal_row": 0,
+        "qp_seconds": 0.123371529
+      }
+    },
+    {
+      "id": "aspheric_singlet-001-structured-sag-slope",
+      "task": "aspheric_singlet-001",
+      "method": "structured",
+      "coordinates": "sag-slope",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 9,
+      "residuals": 1735,
+      "initial_mf": 0.0009985702327844604,
+      "final_mf": 5.4505399457068665e-09,
+      "elapsed_seconds": 13.634538667276502,
+      "cpu_seconds": 13.634145478999999,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 1,
+        "residual_seconds": 10.647577800787985,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.0072180163115262985,
+        "mf": 5.4505399457068665e-09
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0010082163867613642,
+        "final_mf": 7.315072526041339e-09,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.025926612812807278,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.0165002825341408e-06,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 1.8810947289747315e-07,
+          "relative_focal_error": -1.243399497215335e-15,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 5.351028606124327e-17,
+            "focal": 1.5460423096753478e-30,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.041775587014853954
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 1.401624102212947e-07,
+        "relative_focal_error": -1.243399497215335e-15,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 2.970838569974466e-17,
+          "focal": 1.5460423096753478e-30,
+          "spacing": 0.0
+        }
+      },
+      "initial_x": [
+        0.05,
+        7.051912283821762,
+        21.510098766178235,
+        0.0,
+        -4.690412e-06,
+        -6.404376e-08,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.05000000000000006,
+        7.290915955513249,
+        21.6303432949192,
+        -0.03316847595130494,
+        -1.0079733411666721e-05,
+        -1.952744462356504e-08,
+        -3.1909716608903333e-11,
+        -3.1152369600993814e-14,
+        -1.7908623751727078e-16
+      ],
+      "initial_scale": [
+        1.0691910239755549,
+        0.042461469204046906,
+        0.24226328076250964,
+        0.03339250980656321,
+        0.7886703968848365,
+        0.8349563662661862,
+        0.8965380601688815,
+        0.9737783290287131,
+        1.040200536003797
+      ],
+      "surface_basis": {
+        "type": "full-dimensional linear sag/slope map",
+        "blocks": [
+          {
+            "surface": 1,
+            "variable_indices": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 9.78945010372561,
+            "factor_condition": 2913.5688958618452
+          }
+        ],
+        "metric": "Circular-area integral of normalized sag squared plus slope squared; conic and other coordinates use their declared scales"
+      },
+      "trajectory_summary": {
+        "iterations": 1490,
+        "accepted": 1490,
+        "half_trials": 0,
+        "half_accepted": 0,
+        "derivative_forward_calls_including_partial_sweep": 9,
+        "full_trial_failures": 0,
+        "finite_rejections": 0,
+        "finite_rejections_with_largest_error_in_focal_row": 0,
+        "qp_seconds": 0.119286333
+      }
+    },
+    {
+      "id": "aspheric_singlet-001-trf-physical",
+      "task": "aspheric_singlet-001",
+      "method": "trf",
+      "coordinates": "physical",
+      "status": "scipy_3",
+      "failure": null,
+      "variables": 9,
+      "residuals": 1735,
+      "initial_mf": 0.0009985702327844604,
+      "final_mf": 5.845822647358286e-14,
+      "elapsed_seconds": 1.4092611400410533,
+      "cpu_seconds": 1.4091469460000003,
+      "work": {
+        "residual_evaluations": 197,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 18,
+        "residual_seconds": 1.3790523195639253,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 197,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 197
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.007107554003596306,
+        "mf": 5.845822647358286e-14
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0010082163867613642,
+        "final_mf": 1.6969951806115676e-13,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.025926612812807278,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.0165002825341408e-06,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 4.3638783866870285e-12,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 2.879792643018887e-26,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.032722897827625275
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 1.5032723365789906e-12,
+        "relative_focal_error": 0.0,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 3.4173642424367044e-27,
+          "focal": 0.0,
+          "spacing": 0.0
+        }
+      },
+      "initial_x": [
+        0.05,
+        7.051912283821762,
+        21.510098766178235,
+        0.0,
+        -4.690412e-06,
+        -6.404376e-08,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.05,
+        18.38016359253845,
+        15.417195913273357,
+        -0.4898215824235062,
+        -1.3908802290494172e-06,
+        -4.467805314087552e-09,
+        -6.902403064384754e-12,
+        -7.173151148794774e-15,
+        -4.688785282451912e-18
+      ],
+      "initial_scale": null,
+      "surface_basis": null
+    },
+    {
+      "id": "aspheric_singlet-002-structured-physical",
+      "task": "aspheric_singlet-002",
+      "method": "structured",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 9,
+      "residuals": 1735,
+      "initial_mf": 0.0008335373010983323,
+      "final_mf": 3.550779982206936e-09,
+      "elapsed_seconds": 12.761162280105054,
+      "cpu_seconds": 12.760951377,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 1,
+        "residual_seconds": 10.075508852489293,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.006657870020717382,
+        "mf": 3.550779982206936e-09
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0008432218095607555,
+        "final_mf": 4.754278973804942e-09,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.02168372351298723,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 7.11023020118915e-07,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 1.2225783252130982e-07,
+          "relative_focal_error": 4.1446649907177833e-16,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 2.2603168560763602e-17,
+            "focal": 1.7178247885281643e-31,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.02918836520984769
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 9.130946391167419e-08,
+        "relative_focal_error": 4.1446649907177833e-16,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 1.2608038482041318e-17,
+          "focal": 1.7178247885281643e-31,
+          "spacing": 0.0
+        }
+      },
+      "initial_x": [
+        0.05,
+        6.98840754674922,
+        21.57360350325078,
+        0.0,
+        -4.690412e-06,
+        -6.404376e-08,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.04999999999999998,
+        7.210716941967923,
+        21.675274711661753,
+        -0.0906987865297175,
+        -9.191697012744153e-06,
+        -1.7448413133217598e-08,
+        -2.6826852725621398e-11,
+        -2.6530191265553696e-14,
+        -1.243920301972659e-16
+      ],
+      "initial_scale": [
+        21.387017840374895,
+        0.00606592417109162,
+        0.011235653306675971,
+        0.0334387375145781,
+        1518.4282148066848,
+        186781.43372396246,
+        21570318.47491916,
+        2405751200.1122103,
+        262392153855.27844
+      ],
+      "surface_basis": null,
+      "trajectory_summary": {
+        "iterations": 1490,
+        "accepted": 1490,
+        "half_trials": 0,
+        "half_accepted": 0,
+        "derivative_forward_calls_including_partial_sweep": 9,
+        "full_trial_failures": 0,
+        "finite_rejections": 0,
+        "finite_rejections_with_largest_error_in_focal_row": 0,
+        "qp_seconds": 0.12495811799999999
+      }
+    },
+    {
+      "id": "aspheric_singlet-002-structured-sag-slope",
+      "task": "aspheric_singlet-002",
+      "method": "structured",
+      "coordinates": "sag-slope",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 9,
+      "residuals": 1735,
+      "initial_mf": 0.0008335373010983323,
+      "final_mf": 5.439705985971614e-09,
+      "elapsed_seconds": 13.187437678221613,
+      "cpu_seconds": 13.184016135,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 1,
+        "residual_seconds": 10.236699169036001,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.009275329299271107,
+        "mf": 5.439705985971614e-09
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0008432218095607555,
+        "final_mf": 7.300585259374861e-09,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.02168372351298723,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 7.11023020118915e-07,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 1.8773692811590676e-07,
+          "relative_focal_error": -1.243399497215335e-15,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 5.329854512939996e-17,
+            "focal": 1.5460423096753478e-30,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.03153138607740402
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 1.3988381141753223e-07,
+        "relative_focal_error": -1.243399497215335e-15,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 2.9590401213813865e-17,
+          "focal": 1.5460423096753478e-30,
+          "spacing": 0.0
+        }
+      },
+      "initial_x": [
+        0.05,
+        6.98840754674922,
+        21.57360350325078,
+        0.0,
+        -4.690412e-06,
+        -6.404376e-08,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.050000000000000065,
+        7.201607551886445,
+        21.680381436623687,
+        -0.03347922784537204,
+        -1.0087380036054042e-05,
+        -1.9528265270151533e-08,
+        -3.187524047448261e-11,
+        -3.1102520718528164e-14,
+        -1.7874878562267924e-16
+      ],
+      "initial_scale": [
+        1.0693508920292274,
+        0.0424614691977517,
+        0.2422632807542356,
+        0.0334387375145781,
+        0.7897587429934088,
+        0.8360590630224372,
+        0.8977276326017102,
+        0.9750668276802781,
+        1.0415893453456126
+      ],
+      "surface_basis": {
+        "type": "full-dimensional linear sag/slope map",
+        "blocks": [
+          {
+            "surface": 1,
+            "variable_indices": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 9.78945010372561,
+            "factor_condition": 2913.5688958618452
+          }
+        ],
+        "metric": "Circular-area integral of normalized sag squared plus slope squared; conic and other coordinates use their declared scales"
+      },
+      "trajectory_summary": {
+        "iterations": 1490,
+        "accepted": 1490,
+        "half_trials": 0,
+        "half_accepted": 0,
+        "derivative_forward_calls_including_partial_sweep": 9,
+        "full_trial_failures": 0,
+        "finite_rejections": 0,
+        "finite_rejections_with_largest_error_in_focal_row": 0,
+        "qp_seconds": 0.125612721
+      }
+    },
+    {
+      "id": "aspheric_singlet-002-trf-physical",
+      "task": "aspheric_singlet-002",
+      "method": "trf",
+      "coordinates": "physical",
+      "status": "scipy_3",
+      "failure": null,
+      "variables": 9,
+      "residuals": 1735,
+      "initial_mf": 0.0008335373010983323,
+      "final_mf": 5.817720849877419e-14,
+      "elapsed_seconds": 1.5188274420797825,
+      "cpu_seconds": 1.5187968069999997,
+      "work": {
+        "residual_evaluations": 217,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 20,
+        "residual_seconds": 1.4782986589707434,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 217,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 217
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.006640929263085127,
+        "mf": 5.817720849877419e-14
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0008432218095607555,
+        "final_mf": 1.7558234254571034e-13,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.02168372351298723,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 7.11023020118915e-07,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 4.515157134641781e-12,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 3.0829159013839164e-26,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.029413000214844942
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 1.496045867814971e-12,
+        "relative_focal_error": 0.0,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 3.384587588709844e-27,
+          "focal": 0.0,
+          "spacing": 0.0
+        }
+      },
+      "initial_x": [
+        0.05,
+        6.98840754674922,
+        21.57360350325078,
+        0.0,
+        -4.690412e-06,
+        -6.404376e-08,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.05,
+        18.3672173554207,
+        15.424449495640545,
+        -0.48980796955771677,
+        -1.3929055507433047e-06,
+        -4.470793312599011e-09,
+        -6.904089649725963e-12,
+        -7.171183321061667e-15,
+        -4.682244947405885e-18
+      ],
+      "initial_scale": null,
+      "surface_basis": null
+    },
+    {
+      "id": "aspheric_tessar-000-structured-physical",
+      "task": "aspheric_tessar-000",
+      "method": "structured",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 27,
+      "residuals": 15587,
+      "initial_mf": 0.00018145038544611938,
+      "final_mf": 8.841135109929477e-05,
+      "elapsed_seconds": 100.54572236537933,
+      "cpu_seconds": 100.541960052,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 47,
+        "residual_seconds": 95.083571578376,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.06445920933037996,
+        "mf": 8.841135109929477e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.00018220380574555193,
+        "final_mf": 8.854029117728339e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.0007284103200321398,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 3.319822682816282e-08,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.00035345775611067993,
+          "relative_focal_error": -4.735433016913712e-06,
+          "maximum_lower_spacing_violation_mm": 1.5592987326687457e-07,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 7.816957300289766e-09,
+            "focal": 2.24243258576765e-11,
+            "spacing": 1.5356106834346814e-15
+          }
+        },
+        "calls": 2,
+        "seconds": 0.23242432810366154
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.00035294154237131996,
+        "relative_focal_error": -4.735433016913712e-06,
+        "maximum_lower_spacing_violation_mm": 1.5592987326687457e-07,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 7.794141141734412e-09,
+          "focal": 2.24243258576765e-11,
+          "spacing": 1.5356106834346814e-15
+        }
+      },
+      "initial_x": [
+        0.7502438292445045,
+        0.2791,
+        -0.10024660665236482,
+        0.20540000000000003,
+        -0.478080030597122,
+        0.08999999999999997,
+        0.8248783304462592,
+        0.07089999999999996,
+        0.15339999999999998,
+        -0.13296988232165413,
+        0.08999999999999997,
+        0.7686395080707149,
+        0.3389000000000001,
+        -0.6571165724799579,
+        3.4025000000000003,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.7538126063273708,
+        0.45863955040019666,
+        -0.02369607571547089,
+        0.2006644496942718,
+        -0.41224772171841095,
+        0.01799984407012673,
+        0.84768144085186,
+        0.20750332200739063,
+        0.16385975200222547,
+        -0.013889244467423659,
+        0.09354280975208021,
+        0.5906682255915437,
+        0.06777998488864607,
+        -0.6152088581497439,
+        3.2813277589727106,
+        -0.05456678766179713,
+        -0.006948685672303228,
+        0.0042972026307953005,
+        -0.0074544919108649665,
+        0.008295953705748491,
+        0.00288236798782982,
+        0.15964002492371204,
+        -0.007642663430136805,
+        0.03795623153718025,
+        -0.4847412523904573,
+        1.7201810240266127,
+        -2.0306133869761593
+      ],
+      "initial_scale": [
+        2.1321845346708086,
+        0.17607611873587864,
+        1.9039354039241534,
+        0.43261829974556965,
+        1.5892272645288725,
+        0.02768782975242385,
+        1.5601772077432252,
+        0.21460461394721028,
+        0.21457693746650588,
+        1.4655128500250632,
+        0.2346195978756644,
+        0.3727181044239704,
+        0.10099370137026228,
+        2.1362550098804935,
+        0.019764127220499108,
+        0.009105212168710578,
+        0.13684252976807404,
+        0.05380794485612651,
+        0.022232671140789403,
+        0.009308579745621735,
+        0.003892469075558049,
+        0.0032775496826027914,
+        0.08173735891608391,
+        0.023392480075823084,
+        0.007095106841661197,
+        0.002195723082462091,
+        0.0006807701746230466
+      ],
+      "surface_basis": null,
+      "trajectory_summary": {
+        "iterations": 159,
+        "accepted": 111,
+        "half_trials": 54,
+        "half_accepted": 6,
+        "derivative_forward_calls_including_partial_sweep": 1286,
+        "full_trial_failures": 0,
+        "finite_rejections": 48,
+        "finite_rejections_with_largest_error_in_focal_row": 48,
+        "qp_seconds": 0.488489316
+      }
+    },
+    {
+      "id": "aspheric_tessar-000-structured-sag-slope",
+      "task": "aspheric_tessar-000",
+      "method": "structured",
+      "coordinates": "sag-slope",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 27,
+      "residuals": 15587,
+      "initial_mf": 0.00018145038544611938,
+      "final_mf": 7.932919767586465e-05,
+      "elapsed_seconds": 110.27485212031752,
+      "cpu_seconds": 110.263154162,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 37,
+        "residual_seconds": 96.2722259638831,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 10,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.06478464603424072,
+        "mf": 7.932919767586465e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.00018220380574555193,
+        "final_mf": 7.943961314025288e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.0007284103200321398,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 3.319822682816282e-08,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.0003175819070640072,
+          "relative_focal_error": 1.6435670072093797e-09,
+          "maximum_lower_spacing_violation_mm": 8.160711300470025e-08,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.310651715401186e-09,
+            "focal": 2.7013125071871974e-18,
+            "spacing": 4.1777054146180095e-16
+          }
+        },
+        "calls": 2,
+        "seconds": 0.23238312266767025
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.00031714049056282283,
+        "relative_focal_error": 1.6435670072093797e-09,
+        "maximum_lower_spacing_violation_mm": 8.160711300470025e-08,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.293121183424555e-09,
+          "focal": 2.7013125071871974e-18,
+          "spacing": 4.1777054146180095e-16
+        }
+      },
+      "initial_x": [
+        0.7502438292445045,
+        0.2791,
+        -0.10024660665236482,
+        0.20540000000000003,
+        -0.478080030597122,
+        0.08999999999999997,
+        0.8248783304462592,
+        0.07089999999999996,
+        0.15339999999999998,
+        -0.13296988232165413,
+        0.08999999999999997,
+        0.7686395080707149,
+        0.3389000000000001,
+        -0.6571165724799579,
+        3.4025000000000003,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.7819451097189961,
+        0.5635473796302866,
+        0.05616759760891207,
+        0.15053167724195646,
+        -0.5363842048251135,
+        0.01799991839288699,
+        0.6920765207254124,
+        0.014179996186735232,
+        0.3604140345134005,
+        0.08481841667260093,
+        0.04646692988898483,
+        0.6662848024098094,
+        0.06777999837466597,
+        -0.539484806666646,
+        3.227111025823829,
+        1.02022314800274,
+        -0.04488188730393574,
+        -0.03189322008865754,
+        -0.043667061442004114,
+        0.08037135678609769,
+        -0.148799526892428,
+        -0.5929074858714172,
+        0.0160908816453022,
+        0.0667117072496539,
+        -0.2640362736799436,
+        0.6596323747577141,
+        -0.5448676699063598
+      ],
+      "initial_scale": [
+        1.5996582899601606,
+        0.04914284473998223,
+        0.4762484371066415,
+        0.0888597987679071,
+        0.7597778192454044,
+        0.0024919046777108463,
+        1.2869563703173317,
+        0.015215467128866192,
+        0.03291610220723716,
+        0.3665818719227592,
+        0.021115763808747932,
+        0.2864858604325532,
+        0.03422676539414223,
+        1.4037685700430835,
+        0.06724744286756358,
+        0.009105212168710578,
+        0.2757462006206901,
+        0.47734683306772224,
+        0.5360350951322478,
+        0.565392712024182,
+        0.6022427370564037,
+        0.0032775496826027914,
+        0.25641930626002507,
+        0.4447345246430258,
+        0.48597600729811036,
+        0.5103371275502196,
+        0.5409616272741614
+      ],
+      "surface_basis": {
+        "type": "full-dimensional linear sag/slope map",
+        "blocks": [
+          {
+            "surface": 1,
+            "variable_indices": [
+              16,
+              17,
+              18,
+              19,
+              20
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 0.6232982830766061,
+            "factor_condition": 2913.5688958618452
+          },
+          {
+            "surface": 8,
+            "variable_indices": [
+              22,
+              23,
+              24,
+              25,
+              26
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 0.5377926018746823,
+            "factor_condition": 2913.5688958618452
+          }
+        ],
+        "metric": "Circular-area integral of normalized sag squared plus slope squared; conic and other coordinates use their declared scales"
+      },
+      "trajectory_summary": {
+        "iterations": 420,
+        "accepted": 372,
+        "half_trials": 56,
+        "half_accepted": 18,
+        "derivative_forward_calls_including_partial_sweep": 1023,
+        "full_trial_failures": 10,
+        "finite_rejections": 38,
+        "finite_rejections_with_largest_error_in_focal_row": 30,
+        "qp_seconds": 2.856106771
+      }
+    },
+    {
+      "id": "aspheric_tessar-000-trf-physical",
+      "task": "aspheric_tessar-000",
+      "method": "trf",
+      "coordinates": "physical",
+      "status": "scipy_3",
+      "failure": null,
+      "variables": 27,
+      "residuals": 15587,
+      "initial_mf": 0.00018145038544611938,
+      "final_mf": 9.536413452628794e-05,
+      "elapsed_seconds": 95.39515361655504,
+      "cpu_seconds": 95.39205023999999,
+      "work": {
+        "residual_evaluations": 1491,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 52,
+        "residual_seconds": 94.1195635991171,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1491,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1491
+      },
+      "evaluator_failures": 1,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.06392113957554102,
+        "mf": 9.536413452628794e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.00018220380574555193,
+        "final_mf": 9.552198903194496e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.0007284103200321398,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 3.319822682816282e-08,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.0003818756048354937,
+          "relative_focal_error": -1.8025502185756567e-08,
+          "maximum_lower_spacing_violation_mm": 2.3199206496474223e-07,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 9.124446696189711e-09,
+            "focal": 3.249187290487148e-16,
+            "spacing": 3.3675105787363163e-15
+          }
+        },
+        "calls": 2,
+        "seconds": 0.23264455795288086
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.0003812445374776111,
+        "relative_focal_error": -1.8025502185756567e-08,
+        "maximum_lower_spacing_violation_mm": 2.3199206496474223e-07,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 9.094314461518633e-09,
+          "focal": 3.249187290487148e-16,
+          "spacing": 3.3675105787363163e-15
+        }
+      },
+      "initial_x": [
+        0.7502438292445045,
+        0.2791,
+        -0.10024660665236482,
+        0.20540000000000003,
+        -0.478080030597122,
+        0.08999999999999997,
+        0.8248783304462592,
+        0.07089999999999996,
+        0.15339999999999998,
+        -0.13296988232165413,
+        0.08999999999999997,
+        0.7686395080707149,
+        0.3389000000000001,
+        -0.6571165724799579,
+        3.4025000000000003,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.7344678573305311,
+        0.4741360848704896,
+        -0.0837182142662428,
+        0.17578067342059825,
+        -0.44677120359678435,
+        0.01799976800793503,
+        0.8126302411508193,
+        0.12552379653360451,
+        0.16601899153615474,
+        -0.11610737114280784,
+        0.22329486931563172,
+        0.6212313741483927,
+        0.06779535851580473,
+        -0.6524260708058203,
+        3.3125304580421053,
+        -0.0609458948637013,
+        -0.0043487278990390925,
+        -0.015221468274866305,
+        0.06786715863794249,
+        -0.13055323681228445,
+        0.09596865655681579,
+        0.09829635506940448,
+        -0.005690002227182489,
+        0.10662097054774336,
+        -0.8800548589535584,
+        2.9756764113234,
+        -3.545221046662958
+      ],
+      "initial_scale": null,
+      "surface_basis": null
+    },
+    {
+      "id": "aspheric_tessar-001-structured-physical",
+      "task": "aspheric_tessar-001",
+      "method": "structured",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 27,
+      "residuals": 15587,
+      "initial_mf": 0.0003583733959059096,
+      "final_mf": 7.934461993584419e-05,
+      "elapsed_seconds": 104.25295893009752,
+      "cpu_seconds": 104.247697332,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 41,
+        "residual_seconds": 94.28618475608528,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.06452398747205734,
+        "mf": 7.934461993584419e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0003592978395323383,
+        "final_mf": 7.945228057476841e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.001325620765304334,
+          "relative_focal_error": 0.00013835967810765063,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.099515369665532e-07,
+            "focal": 1.9143400526052697e-08,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.00031763253473664194,
+          "relative_focal_error": 2.343211357274888e-08,
+          "maximum_lower_spacing_violation_mm": 8.215098559055667e-08,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.312663914889043e-09,
+            "focal": 5.490639464862023e-16,
+            "spacing": 4.245787327738744e-16
+          }
+        },
+        "calls": 2,
+        "seconds": 0.24143454805016518
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.0003172021313968836,
+        "relative_focal_error": 2.343211357274888e-08,
+        "maximum_lower_spacing_violation_mm": 8.215098559055667e-08,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.2955677391208835e-09,
+          "focal": 5.490639464862023e-16,
+          "spacing": 4.245787327738744e-16
+        }
+      },
+      "initial_x": [
+        0.7496342659815636,
+        0.2821289228357248,
+        -0.09575536704917363,
+        0.2070843944928526,
+        -0.47952256278372013,
+        0.09066041295064581,
+        0.8186628337536173,
+        0.07118955031870881,
+        0.15500013463249693,
+        -0.13331183921590217,
+        0.08952452442190073,
+        0.7709633000844784,
+        0.33948995491072503,
+        -0.6572884408493145,
+        3.3951221054369456,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.7809604003172288,
+        0.5723060828021493,
+        0.04902364980943503,
+        0.14596387765341806,
+        -0.5307275279312724,
+        0.017999917849014405,
+        0.6971214368395782,
+        0.014179994149127191,
+        0.3678897632414454,
+        0.0793907566453786,
+        0.03806245246319141,
+        0.6684127253864823,
+        0.06777999835789641,
+        -0.5371733871592919,
+        3.218781369235437,
+        1.1053051491651902,
+        -0.05069294681212044,
+        -0.035673961951937755,
+        -0.07120042000584748,
+        0.13057890150619597,
+        -0.23753817419633072,
+        -0.35820386821937644,
+        0.019926382745233142,
+        0.06629897354486122,
+        -0.26085649416876183,
+        0.6516050759469939,
+        -0.5359948595188566
+      ],
+      "initial_scale": [
+        2.1293276178523155,
+        0.17489740118086952,
+        1.8993177765742515,
+        0.4232111291621929,
+        1.5852786828293894,
+        0.029658323838579765,
+        1.5568339720404005,
+        0.21446950310048965,
+        0.2144466197675635,
+        1.4644325688684061,
+        0.23474961927196247,
+        0.37237092643366465,
+        0.10080974372895513,
+        2.134660868095949,
+        0.01976514185686114,
+        0.009111932235704681,
+        0.1370723542426537,
+        0.05431393349139003,
+        0.022618561776889878,
+        0.009540904935184495,
+        0.004018281944945746,
+        0.0032796272358468445,
+        0.08168614057208101,
+        0.02345557573000646,
+        0.007139499487802703,
+        0.0022166828262253236,
+        0.0006893457017107606
+      ],
+      "surface_basis": null,
+      "trajectory_summary": {
+        "iterations": 332,
+        "accepted": 301,
+        "half_trials": 51,
+        "half_accepted": 20,
+        "derivative_forward_calls_including_partial_sweep": 1116,
+        "full_trial_failures": 0,
+        "finite_rejections": 31,
+        "finite_rejections_with_largest_error_in_focal_row": 26,
+        "qp_seconds": 0.356325774
+      }
+    },
+    {
+      "id": "aspheric_tessar-001-structured-sag-slope",
+      "task": "aspheric_tessar-001",
+      "method": "structured",
+      "coordinates": "sag-slope",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 27,
+      "residuals": 15587,
+      "initial_mf": 0.0003583733959059096,
+      "final_mf": 7.935391034721635e-05,
+      "elapsed_seconds": 108.69102929066867,
+      "cpu_seconds": 108.687306687,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 38,
+        "residual_seconds": 96.3264897428453,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.06482818350195885,
+        "mf": 7.935391034721635e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0003592978395323383,
+        "final_mf": 7.946153111640959e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.001325620765304334,
+          "relative_focal_error": 0.00013835967810765063,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.099515369665532e-07,
+            "focal": 1.9143400526052697e-08,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.00031766953021118303,
+          "relative_focal_error": -6.08374533866994e-09,
+          "maximum_lower_spacing_violation_mm": 7.802044000443376e-08,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.314134504782136e-09,
+            "focal": 3.701195734578822e-17,
+            "spacing": 3.85570037690528e-16
+          }
+        },
+        "calls": 2,
+        "seconds": 0.23464537598192692
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.0003172392862805681,
+        "relative_focal_error": -6.08374533866994e-09,
+        "maximum_lower_spacing_violation_mm": 7.802044000443376e-08,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.297042664812053e-09,
+          "focal": 3.701195734578822e-17,
+          "spacing": 3.85570037690528e-16
+        }
+      },
+      "initial_x": [
+        0.7496342659815636,
+        0.2821289228357248,
+        -0.09575536704917363,
+        0.2070843944928526,
+        -0.47952256278372013,
+        0.09066041295064581,
+        0.8186628337536173,
+        0.07118955031870881,
+        0.15500013463249693,
+        -0.13331183921590217,
+        0.08952452442190073,
+        0.7709633000844784,
+        0.33948995491072503,
+        -0.6572884408493145,
+        3.3951221054369456,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.7804394331229989,
+        0.5739921393218341,
+        0.04886980670582301,
+        0.14544120719336417,
+        -0.5314645972855777,
+        0.01799992197955999,
+        0.6952238058833148,
+        0.014179991335199052,
+        0.3726421308399114,
+        0.07774571516086393,
+        0.028666223632491307,
+        0.6695812262923431,
+        0.06841631287811989,
+        -0.5376364680110619,
+        3.2179213050162425,
+        1.128669185736015,
+        -0.052055997982982896,
+        -0.03532818364238537,
+        -0.08340156548383534,
+        0.15527273650174134,
+        -0.27013843820236555,
+        -0.6468656452179631,
+        0.014611470660402056,
+        0.06498006596989248,
+        -0.2550006584475099,
+        0.6353520562069456,
+        -0.5185902319177895
+      ],
+      "initial_scale": [
+        1.597514905746404,
+        0.04881386479866329,
+        0.47509338856665473,
+        0.08692756631839596,
+        0.7578900916897151,
+        0.0026692491155137165,
+        1.2841986076325105,
+        0.015205887754427203,
+        0.03289611159019265,
+        0.3663116515090634,
+        0.02112746573441473,
+        0.28621900722022214,
+        0.034164422150797666,
+        1.4027210299287731,
+        0.06725089516778575,
+        0.009111932235704681,
+        0.27620931767897977,
+        0.47795581423934386,
+        0.5365061570437734,
+        0.5667919980638941,
+        0.604810859718236,
+        0.0032796272358468445,
+        0.25625862360344354,
+        0.4443204381441554,
+        0.48560349331758346,
+        0.5099937219010255,
+        0.5409970329902692
+      ],
+      "surface_basis": {
+        "type": "full-dimensional linear sag/slope map",
+        "blocks": [
+          {
+            "surface": 1,
+            "variable_indices": [
+              16,
+              17,
+              18,
+              19,
+              20
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 0.6232982830766061,
+            "factor_condition": 2913.5688958618452
+          },
+          {
+            "surface": 8,
+            "variable_indices": [
+              22,
+              23,
+              24,
+              25,
+              26
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 0.5377926018746823,
+            "factor_condition": 2913.5688958618452
+          }
+        ],
+        "metric": "Circular-area integral of normalized sag squared plus slope squared; conic and other coordinates use their declared scales"
+      },
+      "trajectory_summary": {
+        "iterations": 424,
+        "accepted": 396,
+        "half_trials": 49,
+        "half_accepted": 21,
+        "derivative_forward_calls_including_partial_sweep": 1026,
+        "full_trial_failures": 0,
+        "finite_rejections": 28,
+        "finite_rejections_with_largest_error_in_focal_row": 19,
+        "qp_seconds": 0.400800832
+      }
+    },
+    {
+      "id": "aspheric_tessar-001-trf-physical",
+      "task": "aspheric_tessar-001",
+      "method": "trf",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 27,
+      "residuals": 15587,
+      "initial_mf": 0.0003583733959059096,
+      "final_mf": 9.633320195154388e-05,
+      "elapsed_seconds": 96.87730527762324,
+      "cpu_seconds": 96.870342517,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 53,
+        "residual_seconds": 95.50008836947381,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 1,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.06351213715970516,
+        "mf": 9.633320195154388e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0003592978395323383,
+        "final_mf": 9.649361482284068e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.001325620765304334,
+          "relative_focal_error": 0.00013835967810765063,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.099515369665532e-07,
+            "focal": 1.9143400526052697e-08,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.0003828718065306281,
+          "relative_focal_error": 1.178335729524911e-05,
+          "maximum_lower_spacing_violation_mm": 9.407861268767581e-07,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 9.17211481350681e-09,
+            "focal": 1.388475091475004e-10,
+            "spacing": 5.5378924429890676e-14
+          }
+        },
+        "calls": 2,
+        "seconds": 0.23341066110879183
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.00038222566572369035,
+        "relative_focal_error": 1.178335729524911e-05,
+        "maximum_lower_spacing_violation_mm": 9.407861268767581e-07,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 9.141182910165008e-09,
+          "focal": 1.388475091475004e-10,
+          "spacing": 5.5378924429890676e-14
+        }
+      },
+      "initial_x": [
+        0.7496342659815636,
+        0.2821289228357248,
+        -0.09575536704917363,
+        0.2070843944928526,
+        -0.47952256278372013,
+        0.09066041295064581,
+        0.8186628337536173,
+        0.07118955031870881,
+        0.15500013463249693,
+        -0.13331183921590217,
+        0.08952452442190073,
+        0.7709633000844784,
+        0.33948995491072503,
+        -0.6572884408493145,
+        3.3951221054369456,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.734803297047543,
+        0.46838798206487336,
+        -0.08184985488939141,
+        0.17801596638508194,
+        -0.4500015305010761,
+        0.01799905921387312,
+        0.8083791582069499,
+        0.124868047207073,
+        0.16698570722465633,
+        -0.11608123137168629,
+        0.21768902060773765,
+        0.6249745533212925,
+        0.0748987789398232,
+        -0.6524405617034279,
+        3.315437420431198,
+        -0.05523706878078293,
+        -0.0038846857756723845,
+        -0.015524156055752044,
+        0.07055376503018543,
+        -0.13320873372043662,
+        0.09776326959412993,
+        0.08458845910499958,
+        -0.005047168947105507,
+        0.10602778909821496,
+        -0.8709717865001233,
+        2.9547745632225766,
+        -3.523012474875071
+      ],
+      "initial_scale": null,
+      "surface_basis": null
+    },
+    {
+      "id": "aspheric_tessar-002-structured-physical",
+      "task": "aspheric_tessar-002",
+      "method": "structured",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 27,
+      "residuals": 15587,
+      "initial_mf": 0.003407014868660253,
+      "final_mf": 7.936178501986782e-05,
+      "elapsed_seconds": 112.9202347304672,
+      "cpu_seconds": 112.908674701,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 30,
+        "residual_seconds": 95.07677287235856,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.06341140810400248,
+        "mf": 7.936178501986782e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0034071574703239105,
+        "final_mf": 7.947119767294939e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.0015998641219007873,
+          "relative_focal_error": 0.003383573747351906,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.6015072381501006e-07,
+            "focal": 1.144857130376902e-05,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.00031770784788866897,
+          "relative_focal_error": 1.1404108917881286e-07,
+          "maximum_lower_spacing_violation_mm": 8.187945012630427e-08,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.315657833513859e-09,
+            "focal": 1.3005370021089949e-14,
+            "spacing": 4.2068911932557057e-16
+          }
+        },
+        "calls": 2,
+        "seconds": 0.23268353659659624
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.00031727043995336766,
+        "relative_focal_error": 1.1404108917881286e-07,
+        "maximum_lower_spacing_violation_mm": 8.187945012630427e-08,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.298279495480577e-09,
+          "focal": 1.3005370021089949e-14,
+          "spacing": 4.2068911932557057e-16
+        }
+      },
+      "initial_x": [
+        0.7478815162900795,
+        0.28044714510359986,
+        -0.09781104897813205,
+        0.205308126101328,
+        -0.4826706508841729,
+        0.08915510852797778,
+        0.8148456938627328,
+        0.07139689117673194,
+        0.15235946906425454,
+        -0.13264909199648137,
+        0.08937191665098744,
+        0.7738109119348303,
+        0.3348537618091226,
+        -0.6552304041172944,
+        3.4073075815659983,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.781032043170268,
+        0.5736920970229015,
+        0.047145436492066664,
+        0.1449855865412948,
+        -0.5284076090907097,
+        0.01799991812054987,
+        0.6998453284653887,
+        0.014179995908897453,
+        0.36914098542474033,
+        0.07837438480767144,
+        0.03697237063570727,
+        0.6684559101795223,
+        0.0677799983976603,
+        -0.5365024153741116,
+        3.216624936143864,
+        0.8781670690357591,
+        -0.03693969444266042,
+        -0.026451313788948553,
+        -0.01013984731794692,
+        0.0219948891139616,
+        -0.047918318155771064,
+        -0.3776393982536353,
+        0.019131694076211465,
+        0.06639849809988799,
+        -0.2656117117660304,
+        0.6660271599436688,
+        -0.5511917265451635
+      ],
+      "initial_scale": [
+        2.150760287028591,
+        0.17707041299868057,
+        1.919891686039941,
+        0.43131720994209005,
+        1.604401524331327,
+        0.029608372455339264,
+        1.5762789837383369,
+        0.21735307281784758,
+        0.21732518282056587,
+        1.479897019149861,
+        0.2370462548434208,
+        0.3762509362675037,
+        0.10156416651407123,
+        2.1529049137668235,
+        0.019766159579455243,
+        0.009088952236913268,
+        0.1379725583809136,
+        0.05447671767862036,
+        0.022602107432005383,
+        0.009504301831595296,
+        0.003992134248228339,
+        0.0032736732334557924,
+        0.08245297812244042,
+        0.023483118572866907,
+        0.007085961945247181,
+        0.0021841347622150423,
+        0.000675061759134169
+      ],
+      "surface_basis": null,
+      "trajectory_summary": {
+        "iterations": 623,
+        "accepted": 590,
+        "half_trials": 50,
+        "half_accepted": 17,
+        "derivative_forward_calls_including_partial_sweep": 826,
+        "full_trial_failures": 0,
+        "finite_rejections": 33,
+        "finite_rejections_with_largest_error_in_focal_row": 26,
+        "qp_seconds": 1.232161486
+      }
+    },
+    {
+      "id": "aspheric_tessar-002-structured-sag-slope",
+      "task": "aspheric_tessar-002",
+      "method": "structured",
+      "coordinates": "sag-slope",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 27,
+      "residuals": 15587,
+      "initial_mf": 0.003407014868660253,
+      "final_mf": 7.932096125294845e-05,
+      "elapsed_seconds": 108.46776849031448,
+      "cpu_seconds": 108.459027279,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 36,
+        "residual_seconds": 94.6412719162181,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.06343785300850868,
+        "mf": 7.932096125294845e-05
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0034071574703239105,
+        "final_mf": 7.943012536857765e-05,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.0015998641219007873,
+          "relative_focal_error": 0.003383573747351906,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.6015072381501006e-07,
+            "focal": 1.144857130376902e-05,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.00031754397672698607,
+          "relative_focal_error": -3.3324399638652826e-09,
+          "maximum_lower_spacing_violation_mm": 8.196204853011535e-08,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 6.309144382352305e-09,
+            "focal": 1.1105156112766446e-17,
+            "spacing": 4.2261050069939844e-16
+          }
+        },
+        "calls": 2,
+        "seconds": 0.23063522763550282
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.00031710756283972937,
+        "relative_focal_error": -3.3324399638652826e-09,
+        "maximum_lower_spacing_violation_mm": 8.196204853011535e-08,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.291814460376093e-09,
+          "focal": 1.1105156112766446e-17,
+          "spacing": 4.2261050069939844e-16
+        }
+      },
+      "initial_x": [
+        0.7478815162900795,
+        0.28044714510359986,
+        -0.09781104897813205,
+        0.205308126101328,
+        -0.4826706508841729,
+        0.08915510852797778,
+        0.8148456938627328,
+        0.07139689117673194,
+        0.15235946906425454,
+        -0.13264909199648137,
+        0.08937191665098744,
+        0.7738109119348303,
+        0.3348537618091226,
+        -0.6552304041172944,
+        3.4073075815659983,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.7818580926164601,
+        0.5617464344444129,
+        0.05799937838346601,
+        0.15171965084574238,
+        -0.5386219791125766,
+        0.017999918037951465,
+        0.689501260856213,
+        0.014179994202145954,
+        0.3595013009207084,
+        0.08560473878035749,
+        0.04687507776240261,
+        0.6661615060364849,
+        0.06777999830754383,
+        -0.5404019819323748,
+        3.2294601458916112,
+        1.1436944072868083,
+        -0.052389563456376805,
+        -0.03569163849453878,
+        -0.08699867991444721,
+        0.16501393365951803,
+        -0.28745892126853584,
+        -0.5760784111714571,
+        0.016778943469849556,
+        0.06637813803725258,
+        -0.2586108971207517,
+        0.6440815312417306,
+        -0.5288749077730847
+      ],
+      "initial_scale": [
+        1.6135946335402727,
+        0.04942035232567985,
+        0.48023972504845625,
+        0.08859255492227193,
+        0.7670323638392127,
+        0.0026647535209727295,
+        1.3002383764173349,
+        0.015410332892273315,
+        0.033337683044548365,
+        0.3701799131434361,
+        0.02133416293584537,
+        0.28920133792934805,
+        0.034420096031377724,
+        1.4147094978170458,
+        0.06725435796895893,
+        0.009088952236913268,
+        0.2780232818703381,
+        0.4800385634310382,
+        0.5372464730834083,
+        0.5679629110212202,
+        0.6046078580786356,
+        0.0032736732334557924,
+        0.25866430067779694,
+        0.44743132109690514,
+        0.486455417217152,
+        0.5120872321663195,
+        0.540923445997334
+      ],
+      "surface_basis": {
+        "type": "full-dimensional linear sag/slope map",
+        "blocks": [
+          {
+            "surface": 1,
+            "variable_indices": [
+              16,
+              17,
+              18,
+              19,
+              20
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 0.6232982830766061,
+            "factor_condition": 2913.5688958618452
+          },
+          {
+            "surface": 8,
+            "variable_indices": [
+              22,
+              23,
+              24,
+              25,
+              26
+            ],
+            "powers": [
+              4,
+              6,
+              8,
+              10,
+              12
+            ],
+            "reference_radius": 0.5377926018746823,
+            "factor_condition": 2913.5688958618452
+          }
+        ],
+        "metric": "Circular-area integral of normalized sag squared plus slope squared; conic and other coordinates use their declared scales"
+      },
+      "trajectory_summary": {
+        "iterations": 456,
+        "accepted": 425,
+        "half_trials": 51,
+        "half_accepted": 20,
+        "derivative_forward_calls_including_partial_sweep": 992,
+        "full_trial_failures": 0,
+        "finite_rejections": 31,
+        "finite_rejections_with_largest_error_in_focal_row": 23,
+        "qp_seconds": 0.536638072
+      }
+    },
+    {
+      "id": "aspheric_tessar-002-trf-physical",
+      "task": "aspheric_tessar-002",
+      "method": "trf",
+      "coordinates": "physical",
+      "status": "evaluation_limit",
+      "failure": null,
+      "variables": 27,
+      "residuals": 15587,
+      "initial_mf": 0.003407014868660253,
+      "final_mf": 0.0001006002219162175,
+      "elapsed_seconds": 99.222915424034,
+      "cpu_seconds": 99.216032266,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 53,
+        "residual_seconds": 97.87929837964475,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 1,
+      "verification": {
+        "calls": 1,
+        "seconds": 0.06559610553085804,
+        "mf": 0.0001006002219162175
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.0034071574703239105,
+        "final_mf": 0.00010077174722802574,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.0015998641219007873,
+          "relative_focal_error": 0.003383573747351906,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.6015072381501006e-07,
+            "focal": 1.144857130376902e-05,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.00040044016669651126,
+          "relative_focal_error": 1.1033705684653944e-05,
+          "maximum_lower_spacing_violation_mm": 7.681049411512042e-07,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.0033165463172577e-08,
+            "focal": 1.2174266113556476e-10,
+            "spacing": 3.6915080969270464e-14
+          }
+        },
+        "calls": 2,
+        "seconds": 0.24012398440390825
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.00039975029050205534,
+        "relative_focal_error": 1.1033705684653944e-05,
+        "maximum_lower_spacing_violation_mm": 7.681049411512042e-07,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 9.998625073375675e-09,
+          "focal": 1.2174266113556476e-10,
+          "spacing": 3.6915080969270464e-14
+        }
+      },
+      "initial_x": [
+        0.7478815162900795,
+        0.28044714510359986,
+        -0.09781104897813205,
+        0.205308126101328,
+        -0.4826706508841729,
+        0.08915510852797778,
+        0.8148456938627328,
+        0.07139689117673194,
+        0.15235946906425454,
+        -0.13264909199648137,
+        0.08937191665098744,
+        0.7738109119348303,
+        0.3348537618091226,
+        -0.6552304041172944,
+        3.4073075815659983,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_x": [
+        0.737079329433915,
+        0.45526018650406036,
+        -0.08683248407503207,
+        0.17892602888138986,
+        -0.4616629807094042,
+        0.017999231895058844,
+        0.8065156531324429,
+        0.10569996899384046,
+        0.1750290221671459,
+        -0.12458551629557879,
+        0.15269190333085014,
+        0.678838714370734,
+        0.17833134700973294,
+        -0.6525593503756333,
+        3.318096953485664,
+        -0.03499325809203983,
+        -0.0015038130526829289,
+        -0.02837922608856057,
+        0.13182284976161585,
+        -0.25050307775981007,
+        0.18504213179984316,
+        0.04779302605467194,
+        -0.004501306836441426,
+        0.11686955644296423,
+        -0.8821610226545277,
+        2.8645064175773123,
+        -3.266647227261989
+      ],
+      "initial_scale": null,
+      "surface_basis": null
+    }
+  ]
+}

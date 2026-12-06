@@ -1,0 +1,61 @@
+{
+  "feature_names": [
+    "log_mf",
+    "log_damping",
+    "log1p_secant_age",
+    "log1p_calls_since_jacobian",
+    "log_model_disagreement",
+    "log_scaled_gradient_alignment",
+    "log_last_relative_predicted_decrease",
+    "refresh_fraction"
+  ],
+  "model": {
+    "feature_mean": [
+      -3.922522137757364,
+      -6.234267600714343,
+      1.5044618557874978,
+      1.612708586324357,
+      -1.1364031894577358,
+      -1.7694203951075402,
+      -2.409899468887412,
+      0.1386968085106383
+    ],
+    "feature_scale": [
+      0.32378435797042937,
+      2.8835560427118194,
+      1.3160780133059873,
+      1.2842131530128027,
+      0.9638047287071031,
+      1.0026661494327043,
+      2.0911487273633496,
+      0.0411082812543499
+    ],
+    "coefficient": [
+      -0.011269924104512014,
+      -0.0013079988470789635,
+      0.0066095065746840246,
+      0.00024056600456126274,
+      0.010578672256809904,
+      -0.013578577821335574,
+      0.015149203356646806,
+      -0.0070841898975544
+    ],
+    "intercept": -0.010175476494392809,
+    "ridge_alpha": 1.0
+  },
+  "training_families": [
+    "aspheric_double_gauss",
+    "aspheric_tessar",
+    "petzval",
+    "retrofocus",
+    "telephoto",
+    "triplet"
+  ],
+  "training_states": 47,
+  "training_optical_source": [
+    "8ff825273b506bcd4dbc158058f811ccf3c37af5"
+  ],
+  "training_analysis_revision": "e78c8fc",
+  "continuation_cap": 160,
+  "scope": "Frozen before reflected-family acquisition; no fitting on that family"
+}
