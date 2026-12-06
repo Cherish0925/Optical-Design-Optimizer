@@ -1109,5 +1109,316 @@
       ],
       "limitation": "In Maksutov one component-group change over the initial requested interval is 23.15 times its center norm. Its finite-difference compressed Jacobian differs by 90.18% from the chain derivative formed from the measured component Jacobian. Differences between these measured GN matrices therefore include finite-interval effects, not solely the exact-derivative positive semidefinite information loss."
     }
+  },
+  "retained_original_row_precision": {
+    "adapter_source": "bdfe14d",
+    "numeric_source": "051e119",
+    "exact_row_selection": "All original weighted residual slots not wholly replaced by native OPDX groups",
+    "original_api_rows": 15,
+    "retained_api_rows": 5,
+    "saved_state_probe": {
+      "points": [
+        {
+          "name": "original_start",
+          "native_merit": 1.0077900005622462,
+          "api_original_row_merit": 1.0077900005622462,
+          "bulk_original_row_merit": 1.0077900005620968,
+          "residuals_bitwise_equal": true,
+          "max_residual_absolute_difference": 0.0,
+          "bulk_vs_native_merit_absolute_difference": 1.4943601911454607e-13,
+          "seconds": {
+            "api": 0.049882830000115064,
+            "retained_api": 0.03747857999996995
+          }
+        },
+        {
+          "name": "native_endpoint",
+          "native_merit": 0.3655558005856281,
+          "api_original_row_merit": 0.3655558005856281,
+          "bulk_original_row_merit": 0.3655558005856262,
+          "residuals_bitwise_equal": true,
+          "max_residual_absolute_difference": 0.0,
+          "bulk_vs_native_merit_absolute_difference": 1.887379141862766e-15,
+          "seconds": {
+            "api": 0.0491941999998744,
+            "retained_api": 0.03776748999962365
+          }
+        },
+        {
+          "name": "component_strict_endpoint",
+          "native_merit": 0.47415769972706473,
+          "api_original_row_merit": 0.4741576997270647,
+          "bulk_original_row_merit": 0.47415769972671157,
+          "residuals_bitwise_equal": true,
+          "max_residual_absolute_difference": 0.0,
+          "bulk_vs_native_merit_absolute_difference": 3.531619441332623e-13,
+          "seconds": {
+            "api": 0.04962029000034818,
+            "retained_api": 0.03563218999988749
+          }
+        },
+        {
+          "name": "component_full_endpoint",
+          "native_merit": 0.4736809946770637,
+          "api_original_row_merit": 0.4736809946770636,
+          "bulk_original_row_merit": 0.4736809946769209,
+          "residuals_bitwise_equal": true,
+          "max_residual_absolute_difference": 0.0,
+          "bulk_vs_native_merit_absolute_difference": 1.428301921180264e-13,
+          "seconds": {
+            "api": 0.057380990000183374,
+            "retained_api": 0.040664810000180296
+          }
+        },
+        {
+          "name": "aggregate_endpoint",
+          "native_merit": 0.6990620781625962,
+          "api_original_row_merit": 0.6990620781625961,
+          "bulk_original_row_merit": 0.6990620781626248,
+          "residuals_bitwise_equal": true,
+          "max_residual_absolute_difference": 0.0,
+          "bulk_vs_native_merit_absolute_difference": 2.853273173286652e-14,
+          "seconds": {
+            "api": 0.050052270000378485,
+            "retained_api": 0.03781527000001006
+          }
+        },
+        {
+          "name": "norm_failure_0",
+          "native_merit": 0.801192364870284,
+          "api_original_row_merit": 0.8011923648702839,
+          "bulk_original_row_merit": 0.8011923648703423,
+          "residuals_bitwise_equal": true,
+          "max_residual_absolute_difference": 0.0,
+          "bulk_vs_native_merit_absolute_difference": 5.828670879282072e-14,
+          "seconds": {
+            "api": 0.048123390000000654,
+            "retained_api": 0.03607467999972869
+          }
+        }
+      ],
+      "all_residuals_bitwise_equal": true,
+      "measured_mfe_calculations": 18,
+      "auxiliary_setup_mfe_calculations": 1
+    },
+    "timing_note": "Each saved state uses API-original first, then retained-row evaluation. These individual timings are descriptive; fixed-call trajectories provide the matched efficiency comparison. Other cold setup evaluations are outside the measured probe calls.",
+    "iterative_merit_source": "bulk original-row reconstruction, separately labeled from its exact retained-row residuals",
+    "final_merit_source": "untouched primary native MFE",
+    "runs": {
+      "api_fixed": {
+        "status": "evaluation_limit",
+        "full_native_final_mf": 0.6094305493662573,
+        "optimization_seconds": 11.602505040355027,
+        "work": {
+          "residual_evaluations": 200,
+          "jacobian_evaluations": 0,
+          "jacobian_requests": 5,
+          "residual_seconds": 11.50124610774219,
+          "jacobian_seconds": 0.0
+        },
+        "actual_optimization_mfe_calculations": 200,
+        "failed_optimization_evaluations": 0,
+        "mean_worker_seconds": 0.05683835300000055,
+        "lens_open_seconds": 59.3762659849599,
+        "task_wall_seconds": 71.49995716754347,
+        "final_verification_work": {
+          "residual_evaluations": 2,
+          "native_jacobian_evaluations": 0,
+          "native_merit_evaluations": 2,
+          "component_merit_evaluations": 1
+        },
+        "accepted_prefixes": [
+          {
+            "reference_time_multiplier": 1.0,
+            "seconds": 2.02616546000354,
+            "original_operand_mf": 0.8614049184092337,
+            "merit_source": "original_operand_values_in_augmented_system",
+            "recorded_at_seconds": 1.969405367039144,
+            "residual_evaluations": 34
+          },
+          {
+            "reference_time_multiplier": 2.0,
+            "seconds": 4.05233092000708,
+            "original_operand_mf": 0.8084280735390659,
+            "merit_source": "original_operand_values_in_augmented_system",
+            "recorded_at_seconds": 4.002444701269269,
+            "residual_evaluations": 69
+          },
+          {
+            "reference_time_multiplier": 5.0,
+            "seconds": 10.1308273000177,
+            "original_operand_mf": 0.7278175569703014,
+            "merit_source": "original_operand_values_in_augmented_system",
+            "recorded_at_seconds": 10.090236720629036,
+            "residual_evaluations": 172
+          },
+          {
+            "reference_time_multiplier": 10.0,
+            "seconds": 20.2616546000354,
+            "original_operand_mf": 0.6094305493662572,
+            "merit_source": "original_operand_values_in_augmented_system",
+            "recorded_at_seconds": 11.602061841636896,
+            "residual_evaluations": 200
+          }
+        ]
+      },
+      "retained_fixed": {
+        "status": "evaluation_limit",
+        "full_native_final_mf": 0.6094305493662573,
+        "optimization_seconds": 9.535604048520327,
+        "work": {
+          "residual_evaluations": 200,
+          "jacobian_evaluations": 0,
+          "jacobian_requests": 5,
+          "residual_seconds": 9.405799741856754,
+          "jacobian_seconds": 0.0
+        },
+        "actual_optimization_mfe_calculations": 200,
+        "failed_optimization_evaluations": 0,
+        "mean_worker_seconds": 0.04610086855000191,
+        "lens_open_seconds": 49.12499367725104,
+        "task_wall_seconds": 59.19773756619543,
+        "final_verification_work": {
+          "residual_evaluations": 2,
+          "native_jacobian_evaluations": 0,
+          "native_merit_evaluations": 2,
+          "component_merit_evaluations": 1
+        },
+        "accepted_prefixes": [
+          {
+            "reference_time_multiplier": 1.0,
+            "seconds": 2.02616546000354,
+            "original_operand_mf": 0.8497508313281398,
+            "merit_source": "original_operand_values_in_augmented_system_bulk_export_retained_residual_api",
+            "recorded_at_seconds": 1.9940196136012673,
+            "residual_evaluations": 43
+          },
+          {
+            "reference_time_multiplier": 2.0,
+            "seconds": 4.05233092000708,
+            "original_operand_mf": 0.8068272602681544,
+            "merit_source": "original_operand_values_in_augmented_system_bulk_export_retained_residual_api",
+            "recorded_at_seconds": 3.7862914726138115,
+            "residual_evaluations": 80
+          },
+          {
+            "reference_time_multiplier": 5.0,
+            "seconds": 10.1308273000177,
+            "original_operand_mf": 0.6094305493660797,
+            "merit_source": "original_operand_values_in_augmented_system_bulk_export_retained_residual_api",
+            "recorded_at_seconds": 9.535048550926149,
+            "residual_evaluations": 200
+          },
+          {
+            "reference_time_multiplier": 10.0,
+            "seconds": 20.2616546000354,
+            "original_operand_mf": 0.6094305493660797,
+            "merit_source": "original_operand_values_in_augmented_system_bulk_export_retained_residual_api",
+            "recorded_at_seconds": 9.535048550926149,
+            "residual_evaluations": 200
+          }
+        ]
+      },
+      "retained_timed": {
+        "status": "time_limit",
+        "full_native_final_mf": 0.46898553636839196,
+        "optimization_seconds": 20.2985075134784,
+        "work": {
+          "residual_evaluations": 441,
+          "jacobian_evaluations": 0,
+          "jacobian_requests": 12,
+          "residual_seconds": 20.00293641258031,
+          "jacobian_seconds": 0.0
+        },
+        "actual_optimization_mfe_calculations": 441,
+        "failed_optimization_evaluations": 0,
+        "mean_worker_seconds": 0.04448683024945761,
+        "lens_open_seconds": 52.61637343186885,
+        "task_wall_seconds": 73.44424224924296,
+        "final_verification_work": {
+          "residual_evaluations": 2,
+          "native_jacobian_evaluations": 0,
+          "native_merit_evaluations": 2,
+          "component_merit_evaluations": 1
+        },
+        "accepted_prefixes": [
+          {
+            "reference_time_multiplier": 1.0,
+            "seconds": 2.02616546000354,
+            "original_operand_mf": 0.8497508313281398,
+            "merit_source": "original_operand_values_in_augmented_system_bulk_export_retained_residual_api",
+            "recorded_at_seconds": 2.0126124396920204,
+            "residual_evaluations": 43
+          },
+          {
+            "reference_time_multiplier": 2.0,
+            "seconds": 4.05233092000708,
+            "original_operand_mf": 0.8068272602681544,
+            "merit_source": "original_operand_values_in_augmented_system_bulk_export_retained_residual_api",
+            "recorded_at_seconds": 3.793253131210804,
+            "residual_evaluations": 80
+          },
+          {
+            "reference_time_multiplier": 5.0,
+            "seconds": 10.1308273000177,
+            "original_operand_mf": 0.5688828179731715,
+            "merit_source": "original_operand_values_in_augmented_system_bulk_export_retained_residual_api",
+            "recorded_at_seconds": 10.094274373725057,
+            "residual_evaluations": 213
+          },
+          {
+            "reference_time_multiplier": 10.0,
+            "seconds": 20.2616546000354,
+            "original_operand_mf": 0.4692605690327807,
+            "merit_source": "original_operand_values_in_augmented_system_bulk_export_retained_residual_api",
+            "recorded_at_seconds": 20.25316216610372,
+            "residual_evaluations": 440
+          }
+        ]
+      }
+    },
+    "fixed_call_comparison": {
+      "evaluation_allowance": 200,
+      "equivalence": {
+        "x": true,
+        "residual": true,
+        "jacobian": true,
+        "finite_difference_steps": true,
+        "accepted_x_history_equal": true,
+        "call_counts_equal": true,
+        "final_native_equal": true,
+        "all_non_time_solver_history_equal": true,
+        "all_200_requested_points_equal": true
+      },
+      "retained_over_api_seconds": 0.8218573502320621
+    },
+    "timed_comparison": {
+      "fixed_seconds": 20.2616546000354,
+      "old_api_source": "e59a8f9",
+      "shared_requested_points": 373,
+      "shared_requested_points_bitwise_equal": true,
+      "retained_strict_prefix_merit": 0.4692605690327807,
+      "old_api_strict_prefix_merit": 0.47276868150822715,
+      "retained_over_old_api_strict_merit": 0.9925796428302847,
+      "retained_over_native_merit": 1.2836906659713225,
+      "full_endpoint_exceeded_budget_seconds": 0.036852913442999125
+    },
+    "conclusion": "The fixed 200-call runs have identical solver states and final native MF while retained-row evaluation takes 17.81% less optimization time in this pair. The timed run preserves every requested point of the prior API-original run through its 373 calls, then continues to 441 calls. Its strict prefix is 0.742% lower than the prior API-original prefix, but still 28.37% above native DLS. This is a readout-cost improvement with the same numerical trajectory prefix, not a new optimizer or native win.",
+    "strict_prefix_native_verification": {
+      "stage": "finished",
+      "optimization_budget_seconds": 20.2616546000354,
+      "recorded_at_seconds": 20.25316216610372,
+      "reconstructed_prefix_merit": 0.4692605690327807,
+      "additional_verification_outside_optimization": true,
+      "open_seconds": 49.58603795617819,
+      "verification_seconds": 0.11254660598933697,
+      "absolute_merit_difference": 1.3100631690576847e-14,
+      "wall_seconds": 53.140917853452265,
+      "native_merit": 0.4692605690327676,
+      "work": {
+        "residual_evaluations": 1,
+        "native_jacobian_evaluations": 0
+      }
+    }
   }
 }
