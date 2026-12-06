@@ -62,7 +62,13 @@ Use separate worktrees or branches for independent hypotheses. Do not let severa
 
 The current outer loop improves executable optimizer code: propose a mathematical change, run it, compare it across optical structures, and incorporate only relations that transfer.
 
-Deep reinforcement learning begins after the project has broad optical problems and enough trajectories. The first learned policy should choose structured decisions such as coordinate representation, metric, local model, subspace, step scale and derivative refresh. The numerical solver continues to compute the physical step. A learned component remains only if it improves unseen optical families at matched computation cost.
+Develop learning experiments alongside broader optical problems and numerical
+algorithms. Compare decisions from the same optical state and scale training
+with the available experience. Structured choices such as representation,
+metric, local model, subspace, step scale and derivative refresh are natural
+starting points; learned directions are also possible with a representation
+that handles varying optical structures. Retain a learned component when it
+improves unseen families at matched computation cost, including adaptation.
 
 ## Numerical requirements
 

@@ -38,13 +38,19 @@ Run broad early experiments in analytic cases and open optical simulation. Send 
 
 Save complete trajectories. Use them to determine which optical or numerical state predicts that a coordinate, metric, model, subspace, step or derivative decision will help. Seek relations that survive different lens families and parameterizations. Do not add lens-name branches or private parameter tables.
 
-Reinforcement learning begins after broad optical problems and sufficient trajectories exist. Train a structured policy
+Develop learning experiments while expanding optical problems and improving
+the numerical core. Compare alternative actions from the same optical state
+so that the experience distinguishes useful decisions. One natural policy is
 
 $$
 \pi_\phi(s_k)\mapsto(R_k,D_k,M_k,S_k,\Delta_k,q_k)
 $$
 
-while the numerical core computes the physical step. Train primarily in high-throughput open optical simulation, compare selectively in OpticStudio, and evaluate on optical families that did not influence the policy. Include all adaptation evaluations in the reported computation.
+while the numerical core computes the physical step. Learned update directions
+are also possible when their representation handles varying optical structures.
+Train primarily in high-throughput open optical simulation, retain direct
+OpticStudio research, and evaluate on families that did not influence the
+policy. Include all adaptation evaluations in the reported computation.
 
 For every completed line of work report only:
 

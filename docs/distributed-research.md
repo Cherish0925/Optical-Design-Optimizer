@@ -79,7 +79,11 @@ Use the same candidate settings throughout the reported family. Choosing a diffe
 
 ## Reinforcement learning
 
-Reinforcement learning begins after the project has broad optical problems, stable evaluator interfaces and enough trajectories to represent different structures.
+Develop learning experiments alongside the optical problem collection and the
+numerical algorithms. Start with executable choices whose consequences can be
+compared from the same optical state. Expand training as useful trajectories
+and optical structures become available; broad coverage is required for a
+generalization claim, not for beginning a learning experiment.
 
 The first learned component should make structured decisions
 
@@ -91,7 +95,11 @@ while the numerical core computes the physical step. Useful state can include re
 
 Train first in high-throughput open optical simulation. Use OpticStudio for selected high-fidelity learning and comparison. Evaluate the learned policy on optical families that did not influence it and on private industrial lenses. Count every evaluation used for adaptation in the reported computation.
 
-A policy over raw lens coefficients is postponed until it can represent varying numbers of surfaces, variables and configurations without depending on one file layout. The learned component remains only if it improves unseen families at matched computation cost.
+A learned update direction is also a research option if its representation
+handles different numbers of surfaces, variables and configurations. Compare
+it with structured decisions and the numerical core on the same tasks and
+computation allowance. Keep a learned component when it improves transfer,
+including all task-specific adaptation in its cost.
 
 The relevant lesson from AlphaZero and AlphaProof is generated experience followed by better decisions in a verifiable environment. The optical setting differs because ray tracing has finite precision, derivatives may be numerical and evaluation can fail. Native optical re-evaluation remains the source of the final merit.
 
@@ -114,6 +122,64 @@ $$
 $$
 
 The useful output of a round is a stronger relation between observable state and effective update. The number of runs or code changes is not itself progress.
+
+## Executing independent jobs
+
+`experiments/run_jobs.py` runs a finite shared queue through local or SSH
+workers. Each node has an explicit number of independent lanes. A lane keeps
+its transport open and runs one experiment process at a time. Optical state
+belongs to that experiment; `evaluate_batch` in a single native worker does
+not imply concurrent ray tracing.
+
+Prepare the same code and dependencies on the selected nodes, then write a
+local manifest. For example:
+
+```json
+{
+  "nodes": [{
+    "name": "local",
+    "slots": 4,
+    "python": "/opt/optical-env/bin/python",
+    "workspace": "/work/optical-optimizer",
+    "output_root": "/work/optical-results/batch-01"
+  }],
+  "jobs": [{
+    "id": "triplet-start-03",
+    "argv": ["{python}", "{workspace}/experiments/run_optiland.py",
+             "--task", "{workspace}/problems/triplet-start-03.json",
+             "--output", "{output}/experiment"],
+    "result_file": "experiment/result.json",
+    "metadata": {"candidate": "fixed-code-revision", "family": "triplet"}
+  }]
+}
+```
+
+The task command and input define its numerical and time budgets. The runner
+does not change them. A remote node additionally supplies an SSH argument
+array such as `"ssh": ["ssh", "compute-node"]`; its other paths refer to that
+remote filesystem. Replace the illustrative task command with an actual
+installed experiment entry point.
+
+```sh
+python experiments/run_jobs.py run --manifest jobs.json --output batch-results
+```
+
+The coordinator saves each result as it arrives. Each worker keeps the exact
+job, logs, result and experiment artifacts under its output directory. A
+compact `result_file` is returned to the coordinator; large trajectories stay
+at the reported location. Repeating the same manifest returns saved completed
+results, including failures, without executing those experiments again. An
+interrupted job remains attached to its original host and is reported for
+continuation; a missing transport reply never authorizes repeating a running
+optical computation.
+
+BLAS and OpenMP use one thread per experiment by default. A job can override
+that through its `env` mapping. Set lane counts from measured CPU, memory,
+GPU and native-instance throughput, while preserving other running research.
+An available GPU is useful only for code that actually uses it efficiently;
+record traced rays or completed trajectories per second before expanding a
+batch. Independent native instances may run in parallel when supported by
+the installed engine and available license capacity.
 
 ## Completion
 
