@@ -382,5 +382,128 @@
       }
     ],
     "scope": "Cost/precision measurement; no optimizer improvement is inferred from it alone."
+  },
+  "bulk_original_row_comparison": {
+    "numeric_source": "051e119",
+    "adapter_and_reporting_source": "e59a8f9",
+    "jacobian_policy": "secant",
+    "allowance_seconds": 20.2616546000354,
+    "runs": [
+      {
+        "original_row_source": "api_original",
+        "strict_budget_mf": 0.47276868150822715,
+        "strict_prefixes": [
+          {
+            "reference_multiplier": 1.0,
+            "cutoff_seconds": 2.02616546000354,
+            "mf": 0.8552496850098259,
+            "merit_source": "original_operand_values_in_augmented_system",
+            "recorded_at_seconds": 1.9964192137122154,
+            "calls_at_last_recorded_checkpoint": 37
+          },
+          {
+            "reference_multiplier": 2.0,
+            "cutoff_seconds": 4.05233092000708,
+            "mf": 0.8069784115375049,
+            "merit_source": "original_operand_values_in_augmented_system",
+            "recorded_at_seconds": 3.9967541648074985,
+            "calls_at_last_recorded_checkpoint": 73
+          },
+          {
+            "reference_multiplier": 5.0,
+            "cutoff_seconds": 10.1308273000177,
+            "mf": 0.6839032355763062,
+            "merit_source": "original_operand_values_in_augmented_system",
+            "recorded_at_seconds": 10.100151605904102,
+            "calls_at_last_recorded_checkpoint": 183
+          },
+          {
+            "reference_multiplier": 10.0,
+            "cutoff_seconds": 20.2616546000354,
+            "mf": 0.47276868150822715,
+            "merit_source": "original_operand_values_in_augmented_system",
+            "recorded_at_seconds": 20.248560438863933,
+            "calls_at_last_recorded_checkpoint": 372
+          }
+        ],
+        "full_return_native_mf": 0.4726416525222072,
+        "full_return_elapsed_seconds": 20.30343415401876,
+        "strict_equals_full_return_state": false,
+        "outer_residual_requests": 373,
+        "actual_optimization_mfe_calculations": 373,
+        "jacobian_requests": 10,
+        "iterations": 244,
+        "accepted_iterations": 230,
+        "failed_native_attempts": 0,
+        "mean_worker_evaluation_seconds": 0.05321964857907415,
+        "residual_request_wall_seconds": 20.10401759110391,
+        "setup_seconds": 57.49065125361085,
+        "final_untouched_native_verification_mfe_calculations": 2,
+        "max_component_relative_squared_cost_discrepancy": 4.3020278485406127e-10
+      },
+      {
+        "original_row_source": "bulk_original",
+        "strict_budget_mf": 0.46370118874787686,
+        "strict_prefixes": [
+          {
+            "reference_multiplier": 1.0,
+            "cutoff_seconds": 2.02616546000354,
+            "mf": 0.8496581241697084,
+            "merit_source": "original_operand_values_in_augmented_system_bulk_export",
+            "recorded_at_seconds": 1.723502748645842,
+            "calls_at_last_recorded_checkpoint": 46
+          },
+          {
+            "reference_multiplier": 2.0,
+            "cutoff_seconds": 4.05233092000708,
+            "mf": 0.7728117862440449,
+            "merit_source": "original_operand_values_in_augmented_system_bulk_export",
+            "recorded_at_seconds": 4.0428836941719055,
+            "calls_at_last_recorded_checkpoint": 109
+          },
+          {
+            "reference_multiplier": 5.0,
+            "cutoff_seconds": 10.1308273000177,
+            "mf": 0.5809551580693255,
+            "merit_source": "original_operand_values_in_augmented_system_bulk_export",
+            "recorded_at_seconds": 9.816475582309067,
+            "calls_at_last_recorded_checkpoint": 269
+          },
+          {
+            "reference_multiplier": 10.0,
+            "cutoff_seconds": 20.2616546000354,
+            "mf": 0.46370118874787686,
+            "merit_source": "original_operand_values_in_augmented_system_bulk_export",
+            "recorded_at_seconds": 20.16062364820391,
+            "calls_at_last_recorded_checkpoint": 568
+          }
+        ],
+        "full_return_native_mf": 0.46370118874777877,
+        "full_return_elapsed_seconds": 20.161246333271265,
+        "strict_equals_full_return_state": true,
+        "outer_residual_requests": 568,
+        "actual_optimization_mfe_calculations": 568,
+        "jacobian_requests": 15,
+        "iterations": 373,
+        "accepted_iterations": 350,
+        "failed_native_attempts": 0,
+        "mean_worker_evaluation_seconds": 0.03429763191901013,
+        "residual_request_wall_seconds": 19.85578822810203,
+        "setup_seconds": 48.57533397618681,
+        "final_untouched_native_verification_mfe_calculations": 2,
+        "max_component_relative_squared_cost_discrepancy": 3.9003549695548756e-10
+      }
+    ],
+    "strict_bulk_vs_api_ratio": 0.9808204453572873,
+    "strict_bulk_vs_native_ratio": 1.2684826449883844,
+    "precision_and_path": {
+      "initial_state_identical": true,
+      "initial_residual_max_absolute_difference": 6.560577710430782e-12,
+      "initial_jacobian_relative_difference": 5.984427510265908e-10,
+      "first_requested_point_difference_call": 12,
+      "first_requested_point_difference_max_absolute": 1.301973640011056e-09,
+      "first_requested_point_difference_above_1e_minus_5_call": 58,
+      "meaning": "Bulk readout changes original smooth residual precision as well as cost; this is not a bitwise identical trajectory accelerated in time."
+    }
   }
 }
