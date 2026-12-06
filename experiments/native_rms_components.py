@@ -179,6 +179,9 @@ class NativeRWCEComponents:
         self.original_scales=np.sqrt(weights)
         self.original_targets=np.array([o['target'] for o in active])
         self.original_positions=np.array([o['row']-1 for o in active],dtype=int)
+        expanded_slots={group['slot'] for group in self.components}
+        self.retained_original_slots=np.array(
+            [i for i in range(len(active)) if i not in expanded_slots],dtype=int)
         auxiliary.expected_merit=None;auxiliary._merit_rows=None
         self.metadata.update(evaluation_system='augmented_shadow',zero_component_weights=False,
             original_operand_rows=self.original_count,
@@ -194,12 +197,21 @@ class NativeRWCEComponents:
         if original_value_source == 'api':
             values=np.array([float(self.auxiliary.system.MFE.GetOperandAt(int(i)+1).Value)
                              for i in self.original_positions])
-        elif original_value_source == 'merit_file':
+        elif original_value_source in {'merit_file','retained_api'}:
             values=np.array([operands[i]['value'] for i in self.original_positions])
         else:
-            raise ValueError('Original values must use api or merit_file')
+            raise ValueError('Original values must use api, merit_file or retained_api')
         original=self.original_scales*(values-self.original_targets)
         merit=float(np.linalg.norm(original))
+        if original_value_source == 'retained_api':
+            # Expanded rows are replaced entirely by OPDX values. Only the
+            # unexpanded rows can affect the returned residual's precision.
+            # Keep its values identical to api mode while reporting the
+            # separately reconstructed bulk original-row scalar.
+            slots=self.retained_original_slots
+            values[slots]=[float(self.auxiliary.system.MFE.GetOperandAt(
+                int(self.original_positions[i])+1).Value) for i in slots]
+            original=self.original_scales*(values-self.original_targets)
         residual,raw=self.expand(original,merit,operands)
         return merit,residual,raw,augmented_merit,operands
 

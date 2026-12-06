@@ -91,6 +91,14 @@ cost a median `17.44 ms` per request. This mode records a distinct bulk-source
 label and retains the unchanged primary editor's final verification. It does
 not replace the full-precision-original-row candidate by default.
 
+The optional `native_rms_augmented_retained_worker.py` keeps API precision for
+all original rows that survive in the returned residual. Rows replaced entirely
+by components need no extra API read. Its residual therefore has the same
+precision as the full-precision-original-row candidate; its scalar remains the
+explicitly labeled bulk original-row reconstruction. The untouched primary
+editor still supplies final native verification. `inspect_native_rms_retained.py`
+compares the returned arrays at saved optical states before a trajectory test.
+
 Component equivalence uses the complete original objective's numerical scale:
 the sum of absolute group squared-cost errors divided by the original MF
 squared must satisfy the existing native residual-norm precision contract.

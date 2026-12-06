@@ -6,6 +6,8 @@ import pytest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'experiments'))
 from native_rms_components import require_objective_equivalence
 from optical_design_optimizer.problem import EvaluationFailure
+from native_rms_components import NativeRWCEComponents
+from types import SimpleNamespace
 
 
 def test_tiny_group_is_compared_in_the_complete_objective():
@@ -33,3 +35,33 @@ def test_zero_original_objective_requires_zero_components():
     assert require_objective_equivalence(0.,[(0.,np.zeros(3))])==0.
     with pytest.raises(EvaluationFailure):
         require_objective_equivalence(0.,[(0.,np.array([1e-100]))])
+
+
+def test_retained_reads_preserve_api_residuals_with_a_separate_bulk_scalar():
+    exact=np.array([2.123456789012345,5.,.3333333333333333])
+    bulk=np.array([2.123456789012,5.,.3333333333333,3.,4.])
+    reads=[]
+    calculations=[]
+    def operand(row):
+        reads.append(row)
+        return SimpleNamespace(Value=exact[row-1])
+    def calculate(source):
+        calculations.append(source)
+        return 123., None, [{'row':i+1,'value':value} for i,value in enumerate(bulk)]
+    model=NativeRWCEComponents.__new__(NativeRWCEComponents)
+    model.auxiliary=SimpleNamespace(_apply=lambda x:None,_calculate=calculate,
+        system=SimpleNamespace(MFE=SimpleNamespace(GetOperandAt=operand)))
+    model.original_positions=np.array([0,1,2])
+    model.original_scales=np.ones(3)
+    model.original_targets=np.zeros(3)
+    model.retained_original_slots=np.array([0,2])
+    model.components=[{'slot':1,'shadow_rows':[4,5],'factor':np.ones(2)}]
+    api=model.evaluate_augmented([], 'merit_file', original_value_source='api')
+    assert reads==[1,2,3]
+    reads.clear()
+    retained=model.evaluate_augmented([], 'merit_file', original_value_source='retained_api')
+    assert reads==[1,3]
+    assert len(calculations)==2
+    np.testing.assert_array_equal(api[1],retained[1])
+    assert retained[0]==np.linalg.norm(bulk[:3])
+    assert retained[0]!=api[0]

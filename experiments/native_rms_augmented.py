@@ -5,10 +5,13 @@ import numpy as np
 from native_rms_components import component_backend
 
 
-def augmented_component_backend(base, *, bulk_original=False):
+def augmented_component_backend(base, *, original_value_source='api'):
     wrapped=component_backend(base)
-    merit_source=('original_operand_values_in_augmented_system_bulk_export' if bulk_original
-                  else 'original_operand_values_in_augmented_system')
+    merit_source={
+        'api':'original_operand_values_in_augmented_system',
+        'merit_file':'original_operand_values_in_augmented_system_bulk_export',
+        'retained_api':'original_operand_values_in_augmented_system_bulk_export_retained_residual_api',
+    }[original_value_source]
     class AugmentedBackend(wrapped):
         last_owner='primary'
 
@@ -62,7 +65,7 @@ def augmented_component_backend(base, *, bulk_original=False):
             try:
                 merit,residual,_,augmented_merit,operands=self.components.evaluate_augmented(
                     x,kwargs.get('value_source','api'),
-                    original_value_source='merit_file' if bulk_original else 'api')
+                    original_value_source=original_value_source)
                 observations=None
                 if kwargs.get('observation_rows') is not None or kwargs.get('observation_operands') is not None:
                     observations=[operands[index-1]['value'] for index in kwargs.get('observation_rows') or []]
