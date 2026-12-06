@@ -1,15 +1,60 @@
-"""Add zero-weight edge observations to a copied single-configuration lens.
-
-The original residual vector must remain unchanged. Observations are extra
-forward outputs used by the composite model, never objective terms.
-"""
+"""Export native edge observations without modifying the original merit rows."""
 import argparse
 import json
 from pathlib import Path
 
 import numpy as np
 
+from optical_design_optimizer.zemax.merit import read_merit_export, weighted_residual
 from optical_design_optimizer.zemax.zosapi import ZOSAPIBackend
+
+
+def edge_observation_groups(definition, description, surfaces, observation_offset=0):
+    """Map grouped edge bounds using the loaded LDE and original MF definition."""
+    read_merit_export(definition, description["operands"])
+    content = definition.read_bytes()
+    encoding = "utf-16" if content[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
+    lines = content.decode(encoding).splitlines()[1:]
+    if {o["type"] for o in description["operands"]} & {"CONF", "ENDX", "GOTO", "SKIS", "SKIN"}:
+        raise NotImplementedError("Edge observations require an unconditional single-configuration merit")
+    active = [r for r in description["operands"] if r["active"] and r["weight"] != 0]
+    if not active:
+        return [], []
+    weights = np.abs([row["weight"] for row in active])
+    normalized = weights / weights.max()
+    coefficients = np.sqrt(normalized / normalized.sum())
+    keys, queries, groups = [], [], []
+    for index, row in enumerate(active):
+        if row["type"] not in {"MNEA", "MNEG", "MNET", "MXEA", "MXEG", "MXET"}:
+            continue
+        if row["weight"] < 0:
+            raise NotImplementedError("Negative boundary weights require a different constrained model")
+        fields = lines[row["row"]-1].split()
+        bounds = [float(v) for v in fields[1:3]]
+        if any(not np.isfinite(v) or not v.is_integer() for v in bounds):
+            raise ValueError("Edge surface bounds must be integer indices")
+        first, last = map(int, bounds)
+        if not 1 <= first <= last <= max((s["surface"] for s in surfaces), default=0):
+            raise NotImplementedError("Edge range must lie within the supplied non-object LDE surfaces")
+        parameters = [float(v) for v in fields[3:9]]
+        zone, mode = parameters[:2]
+        if zone != 0 or mode not in (0, 1) or any(parameters[2:]):
+            raise NotImplementedError("Edge observations support Zone 0 and native Mode 0 or 1")
+        selected = [s for s in surfaces if first <= s["surface"] <= last
+                    and (row["type"].endswith("T") or (not s["material"]) == row["type"].endswith("A"))]
+        features = []
+        for surface in selected:
+            key = (surface["surface"], int(mode))
+            if key not in keys:
+                keys.append(key)
+                queries.append({"type": "ETVA", "parameters": [key[0], 0, 0, key[1], 0, 0, 0, 0]})
+            features.append(len(active) + observation_offset + keys.index(key))
+        groups.append({"type": row["type"], "aggregation": "sum", "residual_index": index,
+                       "source_operand_row": row["row"], "coefficient": float(coefficients[index]),
+                       "residual_sign": -1. if row["type"].startswith("MN") else 1.,
+                       "feature_indices": features, "threshold": row["target"],
+                       "surfaces": [s["surface"] for s in selected], "mode": int(mode)})
+    return queries, groups
 
 
 def main():
@@ -22,63 +67,40 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     backend = ZOSAPIBackend(args.install_dir, args.install_dir / "ZOSAPI_NetHelper.dll")
     try:
-        backend.open(args.lens, args.output)
-        original_mf, original_r, rows = backend._calculate()
-        if int(backend.system.MCE.NumberOfConfigurations) != 1:
-            raise NotImplementedError("Observation configuration must be explicit for a multi-configuration lens")
+        opened = backend.open(args.lens, args.output)
+        d = backend.describe()
+        original_r = weighted_residual(d["operands"], d["merit"])
+        if str(backend.system.Mode) != "Sequential" or int(backend.system.MCE.NumberOfConfigurations) != 1:
+            raise NotImplementedError("Edge observations require one sequential configuration")
         definition = json.loads(args.center_penalties.read_text())
-        active = [r for r in rows if r["active"] and r["weight"] != 0]
-        observations = {}
-        for surface in definition["surfaces"]:
-            row = backend.system.MFE.AddOperand()
-            row.ChangeType(backend.api.Editors.MFE.MeritOperandType.ETVA)
-            row.GetCellAt(2).IntegerValue = surface["surface"]
-            row.GetCellAt(3).IntegerValue = 0  # +y edge
-            row.GetCellAt(5).IntegerValue = 0  # mechanical semi-diameter
-            row.Target = 0.
-            row.Weight = 0.
-            observations[surface["surface"]] = int(row.OperandNumber)
-        backend.expected_merit = None
-        backend._merit_rows = None
-        mf, r, observed_rows = backend._calculate()
-        np.testing.assert_allclose(r, original_r, rtol=0., atol=1e-13)
-        values = np.array([observed_rows[i-1]["value"] for i in observations.values()])
-        total_weight = sum(abs(row["weight"]) for row in active)
-        backend.system.MFE.SaveMeritFunction(str(args.output / "observed.mf"))
-        text = (args.output / "observed.mf").read_bytes()
-        encoding = "utf-16" if text[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
-        lines = text.decode(encoding).splitlines()[1:]
-        for index, row in enumerate(active):
-            if row["type"] not in {"MNEA", "MNEG", "MNET", "MXEA", "MXEG", "MXET"}:
-                continue
-            if row["weight"] < 0:
-                raise NotImplementedError("Negative boundary weights require a different constrained model")
-            fields = lines[row["row"]-1].split()
-            # The current ETVA observations use +y and default mechanical
-            # semi-diameter. Other zone/mode definitions need matching outputs.
-            if any(float(v) != 0 for v in fields[3:9]):
-                raise NotImplementedError("Nondefault edge zone/mode requires matching observation operands")
-            selected = [s for s in definition["surfaces"] if int(fields[1]) <= s["surface"] <= int(fields[2])
-                        and (row["type"].endswith("T") or (not s["material"]) == row["type"].endswith("A"))]
-            feature = [list(observations).index(s["surface"]) for s in selected]
-            sign = -1. if row["type"].startswith("MN") else 1.
-            coefficient = (row["weight"] / total_weight)**.5
-            reconstructed = sign * coefficient * np.maximum(sign*(values[feature]-row["target"]), 0).sum()
-            np.testing.assert_allclose(reconstructed, original_r[index], rtol=1e-9, atol=1e-11)
-            definition["groups"].append({"type": row["type"], "residual_index": index,
-                "coefficient": coefficient, "residual_sign": sign,
-                "feature_indices": [len(original_r)+i for i in feature], "threshold": row["target"]})
-        definition["observation_rows"] = list(observations.values())
-        definition["observation_surfaces"] = list(observations)
-        definition["native_residual_count"] = len(original_r)
-        definition["scope"] = "single-configuration center and default +y edge thicknesses"
-        definition["initial_observations"] = values.tolist()
-        definition["original_mf"] = original_mf
-        definition["observed_mf"] = mf
+        if definition["variable_ids"] != [v["id"] for v in d["variables"]]:
+            raise ValueError("Penalty variable coordinates do not match the loaded lens")
+        if definition.get("observation_rows") or definition.get("observation_operands"):
+            raise ValueError("Pass the center definition before adding observations")
+        surfaces = [{"surface": i, "material": str(backend.system.LDE.GetSurfaceAt(i).Material)}
+                    for i in range(1, int(backend.system.LDE.NumberOfSurfaces)-1)]
+        path = args.output / "definition.mf"
+        backend.system.MFE.SaveMeritFunction(str(path))
+        queries, groups = edge_observation_groups(path, d, surfaces)
+        result = backend.evaluate(backend._x(), observation_operands=queries)
+        np.testing.assert_allclose(result["residual"], original_r, rtol=0., atol=1e-13)
+        observed = np.r_[original_r, result["observations"]]
+        for group in groups:
+            violations = group["residual_sign"] * (observed[group["feature_indices"]] - group["threshold"])
+            modeled = group["residual_sign"] * group["coefficient"] * np.maximum(violations, 0).sum()
+            np.testing.assert_allclose(modeled, original_r[group["residual_index"]], rtol=1e-9, atol=1e-11)
+        # Recalculate after native queries: the original residual vector remains
+        # the objective and the caller continues using the original source file.
+        restored_mf, restored_r, _ = backend._calculate()
+        np.testing.assert_allclose(restored_r, original_r, rtol=0., atol=1e-13)
+        definition["groups"].extend(groups)
+        definition.update(observation_operands=queries, native_residual_count=len(original_r),
+                          initial_observations=result["observations"], original_mf=d["merit"],
+                          observed_mf=restored_mf, source_sha256=opened["source_sha256"],
+                          scope="Single-configuration center and native +y edge thicknesses; Zone 0, Mode 0/1")
         (args.output / "penalties.json").write_text(json.dumps(definition, indent=2))
-        backend.save("observed.zos")
-        print(json.dumps({"original_mf": original_mf, "observed_mf": mf,
-                          "edge_thickness": values.tolist(), "observation_rows": definition["observation_rows"]}))
+        print(json.dumps({"original_mf": d["merit"], "observed_mf": restored_mf,
+                          "observations": len(queries), "edge_groups": len(groups)}))
     finally:
         backend.close()
 

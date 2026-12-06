@@ -13,6 +13,8 @@ from optical_design_optimizer.zemax.compare import compare
 from optical_design_optimizer.zemax.merit import read_merit_export, weighted_residual
 from optical_design_optimizer.zemax.worker import Worker, serve
 from optical_design_optimizer.zemax.zosapi import Variable, ZOSAPIBackend
+from optical_design_optimizer.evaluators.finite_difference import FiniteDifferenceLeastSquares
+from optical_design_optimizer.problem import Bounds
 
 
 def command(workspace):
@@ -103,6 +105,59 @@ def test_plane_radius_can_cross_zero_curvature():
     assert cell.DoubleValue == -50.
     variable.write(0.)
     assert np.isinf(cell.DoubleValue)
+
+
+def test_native_operand_observations_keep_objective_and_perturbed_state_separate():
+    # A simple native-function stand-in makes the observed value depend on the
+    # current trial point and mode. No merit-editor mutation API is available.
+    backend = ZOSAPIBackend.__new__(ZOSAPIBackend)
+    backend.point = np.array([2.])
+    backend._x = lambda: backend.point.tolist()
+    backend._apply = lambda x, current=None: setattr(backend, "point", np.asarray(x, dtype=float))
+    backend._record = lambda record: None
+    backend.api = SimpleNamespace(Editors=SimpleNamespace(MFE=SimpleNamespace(
+        MeritOperandType=SimpleNamespace(ETVA="edge"))))
+    calls = []
+
+    def native_value(kind, surface, code, unused, mode, *other):
+        calls.append((kind, surface, code, mode))
+        return backend.point[0] ** 2 + 10 * mode
+
+    backend.system = SimpleNamespace(MCE=SimpleNamespace(NumberOfConfigurations=1),
+                                     MFE=SimpleNamespace(GetOperandValue=native_value))
+
+    def calculate(source):
+        residual = np.array([backend.point[0] - 3.])
+        return abs(residual[0]), residual, [{"value": backend.point[0] + 5.}]
+
+    backend._calculate = calculate
+    query = {"type": "ETVA", "parameters": [2, 0, 0, 1, 0, 0, 0, 0]}
+    result = backend.evaluate([4.], observation_rows=[1], observation_operands=[query])
+    assert result["residual"] == [1.] and result["merit"] == 1.
+    assert result["objective"] == .5 and result["observations"] == [9., 26.]
+    assert result["work"]["residual_evaluations"] == 1
+    assert result["work"]["native_operand_evaluations"] == 1
+    assert calls == [("edge", 2, 0, 1.)]
+
+    class Observed:
+        n_variables = 1
+        bounds = Bounds(np.array([-np.inf]), np.array([np.inf]))
+
+        def residual(self, x):
+            result = backend.evaluate(x, observation_operands=[query])
+            return np.r_[result["residual"], result["observations"]]
+
+    differenced = FiniteDifferenceLeastSquares(Observed(), step_scale=np.ones(1))
+    np.testing.assert_allclose(differenced.jacobian(np.array([4.])), [[1.], [8.]], rtol=1e-9)
+    previous = backend.point.copy()
+    bad = {**query, "parameters": [2.5, 0, 0, 1, 0, 0, 0, 0]}
+    with pytest.raises(ValueError, match="first two are integers"):
+        backend.evaluate([7.], observation_operands=[bad])
+    np.testing.assert_array_equal(backend.point, previous)
+    backend.system.MCE.NumberOfConfigurations = 2
+    with pytest.raises(NotImplementedError, match="one configuration"):
+        backend.evaluate([7.], observation_operands=[query])
+    np.testing.assert_array_equal(backend.point, previous)
 
 
 def test_persistent_process_reset_batch_and_stale_session(tmp_path):

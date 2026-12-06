@@ -67,11 +67,15 @@ a barycentric subgradient, since no classical Hessian exists there.
 
 Install the optional numerical tools with `pip install -e '.[experiments]'`.
 On Windows, export a copied lens with `export_center_penalties.py`, then use
-`observe_edge_thickness.py` when edge groups are present. The latter appends
-zero-weight ETVA observations and verifies that the original residual vector
+`observe_edge_thickness.py` when edge groups are present. The latter queries
+ETVA through native `GetOperandValue`, preserving the original merit rows,
+source file and weights. It verifies that the original residual vector
 and native scalar MF are unchanged. Save the resulting JSON definition beside
 the private experiment. Current extraction supports one sequential configuration,
-fixed/variable center thicknesses, and default +y mechanical edge definitions.
+fixed/variable center thicknesses, and +y edge definitions with Zone 0 and
+Mode 0 (mechanical) or Mode 1 (clear semi-diameters). The original group mode
+selects each native query; neither mode is substituted for the other. Nonzero
+Zone and configuration-dependent observations remain unsupported.
 
 For existing operand-reference constraints, `export_operand_penalties.py` runs
 offline on a full `SaveMeritFunction` export and an API description from the

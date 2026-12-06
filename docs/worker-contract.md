@@ -88,6 +88,21 @@ the original full-write path, retaining cross-variable solve behavior. Failure
 rollback always writes the complete previous vector. No last-request cache or
 tolerance-based suppression of small perturbations is used.
 
+Optional `observation_rows` reads existing one-based MFE Value cells. Optional
+`observation_operands` reads native `GetOperandValue` queries, without adding
+merit rows or changing weights. Each query has `type` and eight `parameters`
+in native parameter-column order; the first two parameters must be integers.
+For example, ETVA parameters `[surface, 0, 0, 1, 0, 0, 0, 0]` read the native
+positive-y edge thickness at the clear semi-diameters (Mode 1). Mode 0 selects
+the mechanical convention. These values keep the engine's lens units.
+
+Returned `observations` contains row values first, then direct operand values,
+in the respective request order. They are auxiliary outputs and never enter
+the native residual norm. Their execution time is included in residual time;
+`work.native_operand_evaluations` counts the direct queries separately. Direct
+queries currently require one configuration; configuration context and operand
+semantics must be explicit before extending this to multi-configuration lenses.
+
 ### Run reference local optimization
 
 Input identifies the session and requests the engine's default local optimizer from the session's initial state. Output includes final variables, initial and final merit, elapsed time, the settings actually used, and any exposed work counts.

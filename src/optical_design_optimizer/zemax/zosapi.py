@@ -272,9 +272,37 @@ class ZOSAPIBackend:
                                      "merit_file": "bulk export; 13 significant decimal digits"},
                 "capabilities": {"residual_vector": True, "native_jacobian": False,
                                  "explicit_box_bounds": False, "reference_local_optimizer": True,
+                                 "native_operand_observations": True,
                                  "unconstrained_baseline_comparable": not negative}}
 
-    def evaluate(self, x, want_residual=True, want_jacobian=False, value_source="api", observation_rows=None):
+    def _observe_operands(self, queries):
+        """Read native scalar operands without adding rows to the merit editor."""
+        if queries and int(self.system.MCE.NumberOfConfigurations) != 1:
+            raise NotImplementedError("Native operand observations require one configuration")
+        values = []
+        for query in queries:
+            if not isinstance(query, dict) or set(query) != {"type", "parameters"}:
+                raise ValueError("An operand observation requires type and parameters")
+            kind, parameters = query["type"], query["parameters"]
+            if not isinstance(kind, str) or not kind.isupper() or not kind.isalnum():
+                raise ValueError("Operand observation type must be a native operand name")
+            if (not isinstance(parameters, list) or len(parameters) != 8
+                    or any(isinstance(p, bool) or not isinstance(p, (int, float))
+                           or not math.isfinite(p) for p in parameters)
+                    or any(float(p) != int(p) for p in parameters[:2])):
+                raise ValueError("Operand observations require eight finite parameters; the first two are integers")
+            operand_type = getattr(self.api.Editors.MFE.MeritOperandType, kind, None)
+            if operand_type is None:
+                raise ValueError(f"Unknown native observation operand: {kind}")
+            arguments = [int(p) for p in parameters[:2]] + [float(p) for p in parameters[2:]]
+            value = float(self.system.MFE.GetOperandValue(operand_type, *arguments))
+            if not math.isfinite(value):
+                raise EvaluationFailure(f"Native observation {kind} has no finite value")
+            values.append(value)
+        return values
+
+    def evaluate(self, x, want_residual=True, want_jacobian=False, value_source="api", observation_rows=None,
+                 observation_operands=None):
         if want_jacobian:
             raise NotImplementedError("No native Jacobian connected; use the finite-difference evaluator")
         started = perf_counter()
@@ -284,15 +312,16 @@ class ZOSAPIBackend:
             calculation_started = perf_counter()
             merit, residual, operands = self._calculate(value_source)
             observations = None
-            if observation_rows is not None:
+            if observation_rows is not None or observation_operands is not None:
                 observations = []
-                for row in observation_rows:
+                for row in observation_rows or []:
                     if not isinstance(row, int) or not 1 <= row <= len(operands):
                         raise ValueError("Observation row is outside the merit editor")
                     value = operands[row-1]["value"]
                     if value is None or not math.isfinite(value):
                         raise ValueError(f"Observation row {row} has no finite value")
                     observations.append(value)
+                observations.extend(self._observe_operands(observation_operands or []))
             residual_seconds = perf_counter() - calculation_started
         except Exception as error:
             self._record({"operation": "evaluate", "x": x, "error": str(error)})
@@ -303,7 +332,8 @@ class ZOSAPIBackend:
                   "residual": residual.tolist() if want_residual else None, "jacobian": None,
                   "timing": {"total_seconds": perf_counter() - started,
                              "residual_seconds": residual_seconds, "jacobian_seconds": 0.0},
-                  "work": {"residual_evaluations": 1, "native_jacobian_evaluations": 0}}
+                  "work": {"residual_evaluations": 1, "native_jacobian_evaluations": 0,
+                           "native_operand_evaluations": len(observation_operands or [])}}
         if observations is not None:
             result["observations"] = observations
         self._record({"operation": "evaluate", "x": list(x),

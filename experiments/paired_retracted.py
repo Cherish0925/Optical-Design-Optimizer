@@ -65,7 +65,8 @@ def main():
                 definition = json.loads(args.penalties.read_text())
                 if definition["variable_ids"] != [v["id"] for v in description["variables"]]:
                     raise ValueError("Penalty variable coordinates do not match this lens")
-                observation_count = len(definition.get("observation_rows", []))
+                observation_count = sum(len(definition.get(key, []))
+                                        for key in ("observation_rows", "observation_operands"))
                 penalties = HingePenalties(definition["groups"],
                                           range(len(active), len(active)+observation_count))
                 report["composite_penalties"] = definition
@@ -86,13 +87,15 @@ def main():
                 report["reference"] = client.request("run_reference_local_optimization", session=session, cores=args.cores)
                 report["reference_lens"] = client.request("save", session=session, name="native-reference.zos")
                 client.request("reset", session=session)
-            if penalties is not None and definition.get("observation_rows"):
+            if penalties is not None and observation_count:
                 class ObservedEvaluator(ZemaxResidualEvaluator):
                     def residual(self, x):
                         residual = super().residual(x)
                         return np.r_[residual, self.last_evaluation["observations"]]
                 evaluator = ObservedEvaluator(client, session, value_source="merit_file", description=description)
-                evaluator.evaluation_options["observation_rows"] = definition["observation_rows"]
+                for key in ("observation_rows", "observation_operands"):
+                    if key in definition:
+                        evaluator.evaluation_options[key] = definition[key]
             else:
                 evaluator = ZemaxResidualEvaluator(client, session, value_source="merit_file", description=description)
             # Explicit initial relative scales; high-order and zero variables
