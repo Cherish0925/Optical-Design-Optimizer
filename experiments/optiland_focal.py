@@ -13,21 +13,32 @@ class TangentFocalGeometry:
     def __init__(self, evaluator):
         lens = evaluator.lens
         scalar = evaluator._scalar
+        focal_definition = getattr(evaluator, 'focal_definition', 'engine')
+        if focal_definition not in {'engine', 'vertex_curvature'}:
+            raise ValueError('Unknown focal definition for the coordinate chart')
         wave = lens.wavelengths.primary_wavelength.value
         curvatures, thicknesses = [], []
+        offsets = [] if focal_definition == 'vertex_curvature' else None
         indices = [scalar(lens.surfaces[1].material_pre.n(wave))]
         for i in range(1,len(lens.surfaces)-1):
             radius = scalar(lens.surfaces.radii[i])
             curvatures.append(0. if np.isinf(radius) else 1/radius)
             thicknesses.append(scalar(lens.surfaces.get_thickness(i)))
             indices.append(scalar(lens.surfaces[i].material_post.n(wave)))
+            if offsets is not None:
+                geometry = lens.surfaces[i].geometry
+                # OddAsphere derives from EvenAsphere but has different powers.
+                # Only the explicitly supported even representation has a2
+                # at index zero.
+                coefficients = (geometry.coefficients if type(geometry).__name__ == 'EvenAsphere' else [])
+                offsets.append(2*scalar(coefficients[0]) if coefficients else 0.)
         curvature_slots = {i:v['surface']-1 for i,v in enumerate(evaluator.variables)
                            if v['kind']=='curvature'}
         thickness_slots = {i:v['surface']-1 for i,v in enumerate(evaluator.variables)
                            if v['kind']=='thickness'}
         eligible = sorted(set(curvature_slots)|set(thickness_slots))
         model = ParaxialFocalMap(curvatures,thicknesses,indices,curvature_slots,
-                                thickness_slots,eligible[0])
+                                thickness_slots,eligible[0],curvature_offsets=offsets)
         self.origin = evaluator.x0.copy()
         matrix, derivative = model.matrix_and_derivatives(self.origin)
         gradient = indices[-1]*derivative[:,1,0]/matrix[1,0]**2
@@ -41,15 +52,18 @@ class TangentFocalGeometry:
         # The base model was read at the prescription's nominal state; variable
         # slots replace its values at the perturbed start before this check.
         evaluator._apply(evaluator.be.array(self.origin))
-        actual = scalar(lens.paraxial.f2())
+        actual = scalar(evaluator._focal_length() if focal_definition == 'vertex_curvature'
+                        else lens.paraxial.f2())
         predicted = model.focal_length(self.origin)
         if not np.isclose(actual,predicted,rtol=1e-10,atol=1e-12):
-            raise ValueError('The analytic focal chart differs from the optical engine')
+            raise ValueError('The analytic focal chart differs from the selected focal definition')
         self.description = {'pivot':self.pivot,'pivot_variable':evaluator.variables[self.pivot],
                             'pivot_rule':'largest initial |df/dx| times physical variable scale',
                             'focal_initial':actual,'focal_model_initial':predicted,
                             'initial_scaled_focal_gradient':(gradient*evaluator.step_scale).tolist(),
                             'initial_tangent_error':float(np.max(np.abs(inverse@self.forward-np.eye(len(self.origin)))))}
+        if offsets is not None:
+            self.description.update(focal_definition=focal_definition,curvature_offsets=offsets)
 
     def to_native(self, q):
         return self.model.to_native(self.chart_origin+self.forward@(np.asarray(q)-self.origin))

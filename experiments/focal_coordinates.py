@@ -22,10 +22,12 @@ class ParaxialFocalMap:
     The pivot must occur in exactly one slot map. With all other native
     variables fixed, the system's matrix C is affine in either kind of pivot.
     All lengths and curvatures must use consistent physical units.
+    Optional fixed ``curvature_offsets`` are added after native slot writes;
+    a fixed a2*r^2 sag term contributes the offset 2*a2.
     """
 
     def __init__(self, curvatures, thicknesses, indices, curvature_slots,
-                 thickness_slots, pivot):
+                 thickness_slots, pivot, *, curvature_offsets=None):
         self.curvatures = np.asarray(curvatures, dtype=float)
         self.thicknesses = np.asarray(thicknesses, dtype=float)
         self.indices = np.asarray(indices, dtype=float)
@@ -33,11 +35,17 @@ class ParaxialFocalMap:
         self.thickness_slots = dict(thickness_slots)
         self.pivot = int(pivot)
         count = len(self.curvatures)
+        self.curvature_offsets = (None if curvature_offsets is None else
+                                  np.asarray(curvature_offsets, dtype=float))
         if (self.curvatures.ndim != 1 or self.thicknesses.shape != (count,)
                 or self.indices.shape != (count+1,) or not count
                 or not np.all(np.isfinite(np.r_[self.curvatures, self.thicknesses, self.indices]))
                 or np.any(self.indices <= 0)):
             raise ValueError('Finite surfaces and positive refractive indices are required')
+        if self.curvature_offsets is not None and (
+                self.curvature_offsets.shape != (count,) or
+                not np.all(np.isfinite(self.curvature_offsets))):
+            raise ValueError('Fixed curvature offsets must be finite, one per surface')
         if set(self.curvature_slots) & set(self.thickness_slots):
             raise ValueError('A native variable cannot independently set two surface properties')
         if self.pivot not in self.curvature_slots and self.pivot not in self.thickness_slots:
@@ -55,6 +63,8 @@ class ParaxialFocalMap:
             curvature[surface] = native[index]
         for index, surface in self.thickness_slots.items():
             thickness[surface] = native[index]
+        if self.curvature_offsets is not None:
+            curvature += self.curvature_offsets
         matrix = np.eye(2)
         derivatives = np.zeros((len(native), 2, 2))
         curvature_variables = {s: i for i, s in self.curvature_slots.items()}

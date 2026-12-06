@@ -67,6 +67,52 @@ def test_thickness_pivot_matches_lensmaker_inverse_and_analytic_derivatives():
     np.testing.assert_allclose(model.to_native_jacobian(z), jacobian, rtol=2e-14)
 
 
+@pytest.mark.parametrize('pivot', [0, 2])
+def test_fixed_quadratic_sag_offsets_survive_variable_writes_inverse_and_units(pivot):
+    n = 1.6
+    offsets = np.array([.0017, -.0023])
+    native = np.array([.031, -.019, 4.7, -.6, 2.e-5])
+    # Authored nominal curvatures deliberately differ from the native point.
+    model = ParaxialFocalMap([.02,-.03], [5.,11.], [1.,n,1.],
+                            {0:0,1:1}, {2:0}, pivot, curvature_offsets=offsets)
+    def lensmaker(x):
+        first,second=x[:2]+offsets
+        return 1/((n-1)*(first-second+(n-1)*x[2]*first*second/n))
+    np.testing.assert_allclose(model.focal_length(native),lensmaker(native),rtol=2e-15)
+    coordinates=model.from_native(native)
+    coordinates[pivot]*=1.003
+    coordinates[3:]+=[.2,1e-5]  # Conic and r^4 directions pass through.
+    point=model.to_native(coordinates)
+    np.testing.assert_allclose(lensmaker(point),coordinates[pivot],rtol=3e-15)
+    np.testing.assert_allclose(model.from_native(point),coordinates,rtol=3e-15)
+    np.testing.assert_array_equal(point[3:],coordinates[3:])
+    derivative=model.to_native_jacobian(coordinates)
+    for j,h in enumerate([1e-7,1e-7,1e-4,1e-4,1e-7]):
+        delta=np.zeros(len(native));delta[j]=h
+        actual=(model.to_native(coordinates+delta)-model.to_native(coordinates-delta))/(2*h)
+        np.testing.assert_allclose(derivative[:,j],actual,rtol=3e-7,atol=1e-8)
+    for unit in [1e-3,1e3]:
+        converted=ParaxialFocalMap(np.array([.02,-.03])/unit,np.array([5.,11.])*unit,
+            [1.,n,1.],{0:0,1:1},{2:0},pivot,curvature_offsets=offsets/unit)
+        native_units=np.array([1/unit,1/unit,unit,1.,unit**-3])
+        chart_units=native_units.copy();chart_units[pivot]=unit
+        np.testing.assert_allclose(converted.to_native(coordinates*chart_units),
+                                   point*native_units,rtol=3e-13)
+        expected=native_units[:,None]*derivative/chart_units
+        np.testing.assert_allclose(converted.to_native_jacobian(coordinates*chart_units),
+                                   expected,rtol=3e-13)
+
+
+def test_vertex_power_uses_image_index_and_ignores_final_translation():
+    native=np.array([.04,7.])
+    model=ParaxialFocalMap([.03],[3.],[1.2,1.7],{0:0},{1:0},0,
+                          curvature_offsets=[.003])
+    expected=1.7/((1.7-1.2)*(.04+.003))
+    np.testing.assert_allclose(model.focal_length(native),expected,rtol=2e-15)
+    native[1]=70.
+    np.testing.assert_allclose(model.focal_length(native),expected,rtol=2e-15)
+
+
 def independent_configurations(unit=1.):
     # Three thin refracting groups: the independent polynomial below supplies
     # a second route to system power. Each configuration has two local gaps.

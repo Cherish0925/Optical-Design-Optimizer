@@ -107,6 +107,28 @@ cannot set system power. Small pivot sensitivity can make the inverse ill
 conditioned; there is no automatic pivot switch or guarantee that one chart
 covers every trial.
 
+For an even asphere written as a base conic plus `a2*r^2+a4*r^4+...`, the
+near-axis sag is `(c/2+a2)*r^2+O(r^4)`. Its physical vertex curvature is
+`c_eff=c+2*a2`; the conic constant and fourth/higher-order terms do not change
+this coefficient. A fixed quadratic coefficient therefore enters the
+refracting matrix as a fixed curvature offset. `ParaxialFocalMap` accepts an
+optional `curvature_offsets` vector and adds it **after** substituting all
+native curvature variables. Both the nominal curvature and a variable's
+updated value receive the offset. The curvature derivative remains one, and
+`C` stays affine in a single pivot, so the same inverse and inverse Jacobian
+apply. Under a length-unit change by `s`, this offset scales as `1/s`.
+
+The Optiland builder selects this behavior only when the evaluator declares
+`focal_definition="vertex_curvature"`, reading `2*coefficients[0]` from each
+supported `EvenAsphere`. It verifies the resulting chart against the
+evaluator's selected `_focal_length()`. The default `engine` mode retains the
+original base-radius convention and numerical path, including older tasks
+whose fixed quadratic terms are ignored by the engine's first-order API.
+Fourth/higher-order coefficients and conics pass through the chart as free
+directions. A variable quadratic coefficient would require its own dependency
+map and is not silently treated as a fixed offset. This selects the focal
+operand's meaning; it does not transform the actual surface or its ray trace.
+
 Tests compare curvature and thickness pivots against the independent
 thick-lens maker formula, including analytic thickness-inverse derivatives.
 A ten-configuration fixture with three shared thin refracting groups checks
