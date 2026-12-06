@@ -1,0 +1,252 @@
+"""Open optical residuals using Optiland's existing lens prescriptions.
+
+This optional adapter defines an explicit optical problem, not Zemax merit
+equivalence. All methods receive the same rays, glass, focal target and bounds.
+"""
+from __future__ import annotations
+
+from dataclasses import replace
+from importlib.metadata import version
+from time import perf_counter
+
+import numpy as np
+
+from ..problem import Bounds, EvaluationFailure, EvaluationWork
+
+
+class OptilandResidualEvaluator:
+    """Polychromatic spot residuals with focal and thickness soft constraints.
+
+    Coordinates are curvature and positive nominal axial spacings. Refractive
+    indices, surface type, apertures, fields and wavelengths remain fixed. The
+    centroid for a field includes all wavelengths, retaining lateral colour.
+    No failed ray is silently discarded. One instance belongs to one process;
+    Optiland's backend selection is process-global.
+    """
+
+    def __init__(self, task: dict):
+        import optiland.backend as be
+        from optiland import samples
+
+        self.be = be
+        self.task = dict(task)
+        self.backend = task.get("backend", "numpy")
+        be.set_backend(self.backend)
+        if self.backend == "torch":
+            be.set_device(task.get("device", "cpu"))
+            be.set_precision("float64")
+            be.grad_mode.disable()
+        name = task["sample"]
+        if name not in samples.__all__:
+            raise ValueError(f"Unknown public Optiland sample {name!r}")
+        self.lens = getattr(samples, name)()
+        self.engine_version = version("optiland")
+        self._work = EvaluationWork()
+        self.failures = 0
+        self.last_x = self.last_residual = None
+        self._focal_reference = self._scalar(self.lens.paraxial.f2())
+        self.length = abs(self._focal_reference)
+        if not np.isfinite(self.length) or self.length == 0:
+            raise ValueError("The current problem requires finite nonzero focal length")
+        if self.lens.pickups.pickups or self.lens.solves.solves:
+            raise ValueError("Dependent variables require an explicit dependency map")
+
+        self.variables = []
+        nominal, scales, power = [], [], []
+        primary_wave = self.lens.wavelengths.primary_wavelength.value
+        requested = task.get("variables", "curvature_and_spacing")
+        if requested not in {"curvature", "curvature_and_spacing"}:
+            raise ValueError("variables must be curvature or curvature_and_spacing")
+        for i in range(1, len(self.lens.surfaces)-1):
+            surface = self.lens.surfaces[i]
+            cs = surface.geometry.cs.to_dict()
+            if any(self._scalar(cs[k]) != 0 for k in ("x", "y", "rx", "ry", "rz")):
+                raise ValueError("This first adapter requires centered axial geometry")
+            if surface.surface_type != "standard":
+                # The prescription may contain analytic aspheres, whose type
+                # remains fixed. Reflection changes axial-spacing semantics.
+                if "reflect" in str(surface.surface_type).lower():
+                    raise ValueError("Reflected-path spacings require their path model")
+            radius = self._scalar(self.lens.surfaces.radii[i])
+            if np.isfinite(radius) and radius != 0:
+                self.variables.append({"kind": "curvature", "surface": i})
+                nominal.append(1/radius)
+                scales.append(max(abs(1/radius), 1/self.length))
+                power.append(self._scalar(surface.material_post.n(primary_wave))-
+                             self._scalar(surface.material_pre.n(primary_wave)))
+            thickness = self._scalar(self.lens.surfaces.get_thickness(i))
+            if requested == "curvature_and_spacing" and thickness > 0 and np.isfinite(thickness):
+                self.variables.append({"kind": "thickness", "surface": i})
+                nominal.append(thickness)
+                scales.append(max(thickness, self.length*.01))
+                power.append(0.)
+        self.nominal = np.array(nominal)
+        self.step_scale = np.array(scales)
+        self._power = np.array(power)
+        self.bounds = Bounds.unbounded(len(nominal))
+        self._thickness_indices = np.array([i for i,v in enumerate(self.variables)
+                                           if v["kind"] == "thickness"],dtype=int)
+        self.thickness_lower = self.nominal[self._thickness_indices]*task.get("spacing_lower_fraction", .2)
+        self.thickness_upper = self.nominal[self._thickness_indices]*task.get("spacing_upper_fraction", 3.)
+        self.focal_weight = float(task.get("focal_weight", 1.))
+        self.spacing_weight = float(task.get("spacing_weight", 1.))
+
+        # Fixed ring sampling with a central ray and equal ray weights. The
+        # same pupil points are reused at every candidate point.
+        rings = int(task.get("pupil_rings", 3))
+        if rings < 1:
+            raise ValueError("pupil_rings must be positive")
+        pupil = [(0.,0.)]
+        for ring in range(1,rings+1):
+            radius = np.sqrt((ring-.5)/rings)
+            count = 6*rings
+            for angle in np.arange(count)*2*np.pi/count:
+                pupil.append((radius*np.cos(angle),radius*np.sin(angle)))
+        self._pupil = np.array(pupil)
+        self._fields = np.array(self.lens.fields.get_field_coords(),dtype=float)
+        self._waves = self.lens.wavelengths.get_wavelengths()
+        self._field_weights = np.array(self.lens.fields.weights,dtype=float)
+        self._wave_weights = np.array(self.lens.wavelengths.weights,dtype=float)
+        self._field_weights /= self._field_weights.sum()
+        self._wave_weights /= self._wave_weights.sum()
+        self._rays_per_field = len(pupil)
+        self._hx = be.array(np.repeat(self._fields[:,0],len(pupil)))
+        self._hy = be.array(np.repeat(self._fields[:,1],len(pupil)))
+        self._px = be.array(np.tile(self._pupil[:,0],len(self._fields)))
+        self._py = be.array(np.tile(self._pupil[:,1],len(self._fields)))
+        self._image_weights = be.array(np.sqrt(self._wave_weights[:,None,None]*
+                                                self._field_weights[None,:,None]/len(pupil)))
+        self.x0 = self._perturbed_start(task.get("perturbation", {}))
+        self.n_image_residuals = 2*len(self._waves)*len(self._fields)*len(pupil)
+
+    def _scalar(self, value):
+        return float(np.asarray(self.be.to_numpy(value)).reshape(-1)[0])
+
+    @property
+    def n_variables(self):
+        return len(self.variables)
+
+    @property
+    def work(self):
+        return self._work
+
+    def _perturbed_start(self, perturbation):
+        """Power-balanced bending and track-preserving spacing changes."""
+        rng = np.random.default_rng(int(perturbation.get("seed", 0)))
+        x = self.nominal.copy()
+        bend = float(perturbation.get("bending", 0.))
+        if bend:
+            indices = np.array([i for i,v in enumerate(self.variables) if v["kind"] == "curvature"])
+            direction = rng.normal(size=len(indices))*self.step_scale[indices]
+            a = self._power[indices]
+            if np.dot(a,a):
+                direction -= a*np.dot(a,direction)/np.dot(a,a)
+            direction /= max(1., np.linalg.norm(direction/self.step_scale[indices]))
+            x[indices] += bend*direction
+        spacing = float(perturbation.get("spacing", 0.))
+        if spacing and len(self._thickness_indices)>1:
+            indices = self._thickness_indices
+            direction = rng.normal(size=len(indices))*self.nominal[indices]
+            direction -= self.nominal[indices]*direction.sum()/self.nominal[indices].sum()
+            direction /= max(1., np.linalg.norm(direction/self.step_scale[indices]))
+            x[indices] += spacing*direction
+        return x
+
+    def _apply(self, x):
+        for value,variable in zip(x,self.variables):
+            if variable["kind"] == "curvature":
+                radius = self.be.inf if value == 0 else 1/value
+                self.lens.updater.set_radius(radius,variable["surface"])
+            else:
+                self.lens.updater.set_thickness(value,variable["surface"])
+        self.lens.updater.update()
+
+    def _backend_residual(self, x):
+        be = self.be
+        self._apply(x)
+        xs,ys = [],[]
+        for wave in self._waves:
+            rays = self.lens.trace_generic(self._hx,self._hy,self._px,self._py,wave)
+            if not bool(be.all(be.isfinite(rays.x))) or not bool(be.all(be.isfinite(rays.y))):
+                raise EvaluationFailure("Optiland returned an invalid ray intersection")
+            if not bool(be.all(rays.i > 0)):
+                raise EvaluationFailure("A sampled ray was lost; the residual set is unchanged")
+            xs.append(be.reshape(rays.x,(len(self._fields),self._rays_per_field)))
+            ys.append(be.reshape(rays.y,(len(self._fields),self._rays_per_field)))
+        xs,ys=be.stack(xs),be.stack(ys)
+        weights=be.array(self._wave_weights[:,None,None])/self._rays_per_field
+        cx=be.reshape(be.sum(be.sum(xs*weights,axis=0),axis=1),(1,len(self._fields),1))
+        cy=be.reshape(be.sum(be.sum(ys*weights,axis=0),axis=1),(1,len(self._fields),1))
+        rx=be.ravel((xs-cx)*self._image_weights/self.length)
+        ry=be.ravel((ys-cy)*self._image_weights/self.length)
+        focal=be.reshape((self.lens.paraxial.f2()-self._focal_reference)*self.focal_weight/self.length,(1,))
+        gaps=be.stack([x[int(i)] for i in self._thickness_indices]) if len(self._thickness_indices) else be.array([])
+        lower=be.maximum(be.array(self.thickness_lower)-gaps,0.)*self.spacing_weight/self.length
+        upper=be.maximum(gaps-be.array(self.thickness_upper),0.)*self.spacing_weight/self.length
+        return be.concatenate((rx,ry,focal,lower,upper))
+
+    def residual(self, x):
+        x=np.asarray(x,dtype=float)
+        if x.shape != (self.n_variables,) or not np.all(np.isfinite(x)):
+            raise ValueError("Expected one finite value per physical variable")
+        started=perf_counter()
+        try:
+            value=np.asarray(self.be.to_numpy(self._backend_residual(self.be.array(x))),dtype=float)
+            if not np.all(np.isfinite(value)):
+                raise EvaluationFailure("Optiland merit contains a nonfinite value")
+            self.last_x,self.last_residual=x.copy(),value.copy()
+            return value
+        except (EvaluationFailure,FloatingPointError,ZeroDivisionError) as error:
+            self.failures += 1
+            raise EvaluationFailure(str(error)) from error
+        finally:
+            self._work=replace(self._work,residual_evaluations=self._work.residual_evaluations+1,
+                               residual_seconds=self._work.residual_seconds+perf_counter()-started)
+
+    def penalty_groups(self):
+        """The same positive-part spacing residuals for the composite solver."""
+        groups=[]
+        count=len(self._thickness_indices)
+        for offset,sign,thresholds in [(0,-1.,self.thickness_lower),(count,1.,self.thickness_upper)]:
+            for j,(index,threshold) in enumerate(zip(self._thickness_indices,thresholds)):
+                row=np.zeros(self.n_variables);row[index]=sign
+                groups.append({"matrix":[row.tolist()],"offset":[-sign*float(threshold)],
+                               "coefficient":self.spacing_weight/self.length,
+                               "residual_sign":1.,"aggregation":"sum",
+                               "residual_index":self.n_image_residuals+1+offset+j})
+        return groups
+
+    def components(self, x, residual):
+        """Physical components of the already evaluated, unchanged objective."""
+        residual = np.asarray(residual)
+        gap = np.asarray(x)[self._thickness_indices]
+        lower = np.maximum(self.thickness_lower-gap, 0.)
+        upper = np.maximum(gap-self.thickness_upper, 0.)
+        focal = float(residual[self.n_image_residuals])
+        spot = float(np.linalg.norm(residual[:self.n_image_residuals]))
+        return {
+            "polychromatic_spot_rms_mm": spot*self.length,
+            "relative_focal_error": focal/self.focal_weight if self.focal_weight else None,
+            "maximum_lower_spacing_violation_mm": float(lower.max(initial=0.)),
+            "maximum_upper_spacing_violation_mm": float(upper.max(initial=0.)),
+            "squared_objective": {
+                "spot": spot**2,
+                "focal": focal**2,
+                "spacing": float(np.dot(residual[self.n_image_residuals+1:],
+                                         residual[self.n_image_residuals+1:])),
+            },
+        }
+
+    def describe(self):
+        return {"engine":"Optiland","version":self.engine_version,"task":self.task,
+                "variables":self.variables,"nominal":self.nominal.tolist(),"initial_x":self.x0.tolist(),
+                "physical_scales":self.step_scale.tolist(),"focal_target":self._focal_reference,
+                "length_unit":"mm","field_coordinates":self._fields.tolist(),"wavelengths_um":self._waves,
+                "pupil_coordinates":self._pupil.tolist(),"field_weights":self._field_weights.tolist(),
+                "wavelength_weights":self._wave_weights.tolist(),
+                "spacing_lower":self.thickness_lower.tolist(),"spacing_upper":self.thickness_upper.tolist(),
+                "residual_definition":"Polychromatic spot RMS / nominal |f|, focal error / nominal |f|, individual positive-part spacing penalties / nominal |f|",
+                "focal_weight":self.focal_weight,"spacing_weight":self.spacing_weight,
+                "n_rays":len(self._waves)*len(self._fields)*self._rays_per_field,
+                "original_aperture":self.lens.aperture.to_dict(),
+                "source":"https://github.com/optiland/optiland; bundled MIT-licensed samples"}

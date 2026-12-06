@@ -1,0 +1,15 @@
+{
+  "family": "aspheric_singlet",
+  "sample": "AsphericSinglet",
+  "variables": "curvature_and_spacing",
+  "pupil_rings": 3,
+  "focal_weight": 1.0,
+  "spacing_weight": 1.0,
+  "spacing_lower_fraction": 0.2,
+  "spacing_upper_fraction": 3.0,
+  "perturbation": {
+    "seed": 2,
+    "bending": 0.02,
+    "spacing": 0.02
+  }
+}

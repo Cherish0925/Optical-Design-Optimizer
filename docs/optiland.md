@@ -1,0 +1,59 @@
+# Public optical problems with Optiland
+
+The optional adapter runs real ray tracing in Optiland 0.6.3 on Linux. It uses
+the library's bundled prescriptions at runtime. Optiland is MIT-licensed,
+copyright 2024 Kramer Harrison; prescriptions and attribution remain in the
+[upstream package](https://github.com/optiland/optiland). No third-party lens
+source files are copied here.
+
+Use Python 3.11 or later and install `pip install -e '.[optiland]'`. The current
+runner uses NumPy on CPU. PyTorch and GPU behavior require separate measurements.
+
+```bash
+PYTHONPATH=src python experiments/run_optiland.py \
+  --task benchmarks/optical/optiland/triplet-000.json \
+  --method structured --evaluations 1500 --output /tmp/triplet-structured
+PYTHONPATH=src python experiments/run_optiland.py \
+  --task benchmarks/optical/optiland/triplet-000.json \
+  --method trf --evaluations 1500 --output /tmp/triplet-trf
+```
+
+Each process has its own optical state. `result.json` contains the final result,
+physical components, actual forward-call cost and timing. `trajectory.jsonl`
+contains accepted solver states; `evaluations.jsonl` includes derivative probes
+and invalid trials. The one final verification call is outside the optimization
+allowance and recorded separately. A budget interruption returns the last
+accepted point. The runner does not substitute the best finite-difference probe.
+
+## Fixed optical meaning
+
+The initial set has eight structures: achromat, Cooke triplet, double Gauss,
+Tessar, Petzval, telephoto, reverse telephoto and aspheric singlet. Each has its
+nominal start and two deterministic physical perturbations. Curvature changes
+preserve the sum of thin-surface powers at the primary wavelength; they do not
+preserve the exact thick-system focal length. Spacing changes preserve the sum
+of axial thicknesses, not refractive-index-weighted optical path length.
+
+Glass, original fields, wavelengths, aperture and surface geometry type remain
+fixed. Finite nonzero curvatures and positive axial gaps are variable; planar
+curvatures, zero cement gaps and aspheric coefficients stay fixed in this first
+set. Only centered refractive systems without dependent solves are supported.
+The aspheric family therefore tests optimization around a fixed asphere, not
+aspheric-coefficient optimization. Reflective paths, freeforms, zoom and
+multiple configurations are not represented by these eight families.
+
+Every candidate uses the same deterministic pupil points. A common centroid
+across wavelengths retains lateral color. The residual is the concatenation of
+weighted image-plane displacements, focal error, and individual positive-part
+spacing penalties, all divided by the nominal absolute focal length. Its norm
+is dimensionless. It is not a reproduction of Zemax's merit function. Dropped
+or invalid rays produce an explicit evaluation failure; their residuals are not
+discarded. Component results expose spot RMS, focal error and spacing violations.
+
+The structured method reuses `retracted_lm.py` with secant updates, half-step
+trials and the exact spacing hinges. The reference is SciPy TRF with Jacobian
+column scaling. Both use forward finite differences and count their actual
+optical evaluations, including failed calls. The structured method retains its
+response-scaled difference policy; TRF uses fixed geometric intervals. Both
+settings are fixed across the task set. More evaluations and lower merit on
+this set alone do not establish superiority over Zemax.

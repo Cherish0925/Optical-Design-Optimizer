@@ -1,0 +1,60 @@
+"""Actual ray-tracing and optical-state checks for the optional engine."""
+import numpy as np
+import pytest
+
+pytest.importorskip('optiland')
+
+from optical_design_optimizer.evaluators.optiland import OptilandResidualEvaluator
+from optical_design_optimizer.evaluators.finite_difference import (
+    FiniteDifferenceLeastSquares, FiniteDifferenceOptions,
+)
+
+
+def test_fixed_optical_state_and_spot_merit():
+    evaluator = OptilandResidualEvaluator({'sample': 'CookeTriplet', 'pupil_rings': 2})
+    x = evaluator.x0.copy()
+    residual = evaluator.residual(x)
+    # Independent unweighted assembly is equivalent here because the sample
+    # has equal field/wavelength weights. Center across all colors per field.
+    spots = []
+    for wave in evaluator._waves:
+        rays = evaluator.lens.trace_generic(evaluator._hx, evaluator._hy,
+                                            evaluator._px, evaluator._py, wave)
+        spots.append(np.stack([rays.x, rays.y], axis=-1).reshape(3, -1, 2))
+    spots = np.asarray(spots)
+    centers = spots.mean(axis=(0, 2), keepdims=True)
+    rms = np.sqrt(np.mean(np.sum((spots-centers)**2, axis=-1)))
+    np.testing.assert_allclose(np.linalg.norm(residual), rms/evaluator.length, rtol=1e-10)
+    changed = x.copy(); changed[-1] *= 1.001
+    assert not np.array_equal(evaluator.residual(changed), residual)
+    np.testing.assert_array_equal(evaluator.residual(x), residual)
+    assert evaluator.work.residual_evaluations == 3
+
+
+def test_physical_perturbation_and_spacing_hinges():
+    evaluator = OptilandResidualEvaluator({'sample': 'DoubleGauss', 'pupil_rings': 1,
+        'perturbation': {'seed': 7, 'bending': .02, 'spacing': .02}})
+    delta = evaluator.x0-evaluator.nominal
+    np.testing.assert_allclose(delta@evaluator._power, 0., atol=1e-15)
+    np.testing.assert_allclose(delta[evaluator._thickness_indices].sum(), 0., atol=1e-13)
+    x = evaluator.nominal.copy()
+    index = evaluator._thickness_indices[-1]
+    x[index] = evaluator.thickness_upper[-1]+.1
+    residual = evaluator.residual(x)
+    for group in evaluator.penalty_groups():
+        value = (np.asarray(group['matrix'])@x+group['offset']).sum()
+        expected = group['coefficient']*max(value, 0.)
+        np.testing.assert_allclose(residual[group['residual_index']], expected, atol=1e-15)
+    assert evaluator.components(x, residual)['maximum_upper_spacing_violation_mm'] == pytest.approx(.1)
+
+
+def test_actual_finite_difference_directional_derivative():
+    evaluator = OptilandResidualEvaluator({'sample': 'CementedAchromat', 'pupil_rings': 1})
+    difference = FiniteDifferenceLeastSquares(evaluator,
+        FiniteDifferenceOptions(method='central', relative_step=1e-5), evaluator.step_scale)
+    jacobian = difference.jacobian(evaluator.x0)
+    direction = evaluator.step_scale/np.sqrt(evaluator.n_variables)
+    h = 1e-5
+    direct = (evaluator.residual(evaluator.x0+h*direction)-
+              evaluator.residual(evaluator.x0-h*direction))/(2*h)
+    np.testing.assert_allclose(jacobian@direction, direct, rtol=2e-4, atol=1e-8)

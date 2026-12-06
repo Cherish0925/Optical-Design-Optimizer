@@ -1,0 +1,142 @@
+"""Run one fixed public optical problem with the structured method or SciPy TRF."""
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict
+import json
+from pathlib import Path
+import subprocess
+from time import perf_counter, process_time
+import traceback
+
+import numpy as np
+
+from optical_design_optimizer.evaluators.finite_difference import FiniteDifferenceLeastSquares, FiniteDifferenceOptions
+from optical_design_optimizer.evaluators.optiland import OptilandResidualEvaluator
+from optical_design_optimizer.problem import EvaluationFailure
+
+
+class BudgetReached(Exception):
+    pass
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--task',type=Path,required=True)
+    parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--method',choices=['structured','trf'],default='structured')
+    parser.add_argument('--evaluations',type=int,default=1500)
+    parser.add_argument('--seconds',type=float)
+    args=parser.parse_args()
+    if args.evaluations < 1:
+        parser.error('--evaluations must be positive')
+    args.output.mkdir(parents=True,exist_ok=False)
+    task=json.loads(args.task.read_text())
+    setup=perf_counter()
+    evaluator=OptilandResidualEvaluator(task)
+    initial=evaluator.residual(evaluator.x0)
+    (args.output/'problem.json').write_text(json.dumps(evaluator.describe(),indent=2)+'\n')
+    setup_seconds=perf_counter()-setup
+    evaluator._work=type(evaluator.work)()
+    original_residual=evaluator.residual
+    started=perf_counter();cpu_started=process_time()
+    accepted={'x':evaluator.x0.copy(),'mf':float(np.linalg.norm(initial))}
+    trajectory=[]
+    trace=(args.output/'trajectory.jsonl').open('w')
+    evaluations=(args.output/'evaluations.jsonl').open('w')
+
+    def residual(x):
+        if evaluator.work.residual_evaluations >= args.evaluations:
+            raise BudgetReached('evaluation_limit')
+        if args.seconds is not None and perf_counter()-started >= args.seconds:
+            raise BudgetReached('time_limit')
+        row={'x':np.asarray(x).tolist()}
+        try:
+            value=original_residual(x)
+            row.update(mf=float(np.linalg.norm(value)),valid=True)
+            return value
+        except EvaluationFailure as error:
+            row.update(valid=False,error=str(error))
+            raise
+        finally:
+            row.update(calls=evaluator.work.residual_evaluations,seconds=perf_counter()-started)
+            evaluations.write(json.dumps(row)+'\n');evaluations.flush()
+
+    evaluator.residual=residual
+    difference=FiniteDifferenceLeastSquares(evaluator,
+        options=FiniteDifferenceOptions(method='forward-first',relative_step=6.055454452393343e-6,
+                                        response_scaled=args.method=='structured',domain_contraction=True),
+        step_scale=evaluator.step_scale)
+
+    def save_record(record):
+        trajectory.append(record)
+        trace.write(json.dumps(record)+'\n');trace.flush()
+
+    status='failed';failure=None
+    try:
+        if args.method=='structured':
+            from composite_step import HingePenalties
+            from retracted_lm import Options,solve
+            penalties=HingePenalties(evaluator.penalty_groups())
+            np.testing.assert_allclose(penalties.residual(evaluator.x0,initial),
+                                       initial[penalties.indices],rtol=1e-13,atol=1e-15)
+            def callback(record):
+                accepted.update(x=np.asarray(record['x']),mf=record['accepted_mf'])
+                save_record(record)
+            solution=solve(difference,evaluator.x0,[],Options(
+                iterations=100000,evaluations=args.evaluations,damping=.001,
+                jacobian_policy='secant',half_step_trial=True,seconds=args.seconds),
+                callback=callback,penalties=penalties)
+            accepted.update(x=np.asarray(solution['x']),mf=solution['mf'])
+            status=solution['status']
+        else:
+            from scipy.optimize import least_squares
+            def callback(intermediate_result):
+                accepted.update(x=intermediate_result.x.copy(),mf=float(np.linalg.norm(intermediate_result.fun)))
+                save_record({'iteration':len(trajectory),'x':accepted['x'].tolist(),'accepted_mf':accepted['mf'],
+                             'elapsed_seconds':perf_counter()-started,
+                             'residual_evaluations':evaluator.work.residual_evaluations,
+                             'jacobian_requests':difference.work.jacobian_requests})
+            solution=least_squares(difference.residual,evaluator.x0,jac=difference.jacobian,
+                method='trf',x_scale='jac',ftol=1e-10,xtol=1e-10,gtol=1e-10,
+                max_nfev=args.evaluations,callback=callback)
+            accepted.update(x=solution.x,mf=float(np.linalg.norm(solution.fun)))
+            status=f'scipy_{solution.status}'
+    except BudgetReached as error:
+        status=str(error)
+    except Exception:
+        failure=traceback.format_exc()
+    elapsed=perf_counter()-started;cpu_seconds=process_time()-cpu_started
+    work=asdict(difference.work)
+    # A wrapper request can be rejected before it reaches the optical engine.
+    # Count actual traced calls, retaining attempted requests separately.
+    work['residual_requests']=work['residual_evaluations']
+    work['residual_evaluations']=evaluator.work.residual_evaluations
+    work['residual_seconds']=evaluator.work.residual_seconds
+    failures=evaluator.failures
+    trace.close();evaluations.close()
+    # Verification is explicit and outside the frozen optimization allowance.
+    verification_started=perf_counter()
+    verified=original_residual(accepted['x'])
+    verification_seconds=perf_counter()-verification_started
+    reference=float(np.linalg.norm(initial));final=float(np.linalg.norm(verified))
+    repository=Path(__file__).resolve().parents[1]
+    source=subprocess.run(['git','rev-parse','HEAD'],cwd=repository,text=True,capture_output=True)
+    result={'status':status,'method':args.method,'engine':'Optiland','engine_version':evaluator.engine_version,
+            'source_revision':source.stdout.strip() if source.returncode==0 else None,
+            'task':task,'initial_mf':reference,'final_mf':final,'relative_improvement':1-final/reference,
+            'x':accepted['x'].tolist(),'variables':evaluator.n_variables,'residuals':len(initial),
+            'setup_seconds':setup_seconds,'elapsed_seconds':elapsed,'cpu_seconds':cpu_seconds,
+            'work':work,'evaluator_failures':failures,'failure':failure,
+            'initial_components':evaluator.components(evaluator.x0,initial),
+            'final_components':evaluator.components(accepted['x'],verified),
+            'verification':{'calls':1,'seconds':verification_seconds,'mf':final},
+            'budget':{'residual_evaluations':args.evaluations,'seconds':args.seconds},
+            'trajectory':'trajectory.jsonl','evaluations':'evaluations.jsonl',
+            'scope':'This is an open-engine comparison on the stated residual, not a Zemax benchmark.'}
+    (args.output/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+    print(json.dumps({k:result[k] for k in ['status','method','initial_mf','final_mf','elapsed_seconds','work']}))
+
+
+if __name__=='__main__':
+    main()
