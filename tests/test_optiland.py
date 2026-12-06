@@ -74,3 +74,8 @@ def test_automatic_derivative_matches_physical_finite_difference(sample):
         np.testing.assert_allclose(actual, expected, rtol=2e-5, atol=1e-8)
     assert evaluator.work.residual_evaluations-before == 2
     assert evaluator.work.jacobian_evaluations == 2
+
+
+def test_reflective_path_is_not_treated_as_forward_axial_spacing():
+    with pytest.raises(ValueError, match='Reflected-path'):
+        OptilandResidualEvaluator({'sample': 'HubbleTelescope'})

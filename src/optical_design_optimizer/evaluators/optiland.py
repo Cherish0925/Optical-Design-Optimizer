@@ -62,11 +62,10 @@ class OptilandResidualEvaluator:
             cs = surface.geometry.cs.to_dict()
             if any(self._scalar(cs[k]) != 0 for k in ("x", "y", "rx", "ry", "rz")):
                 raise ValueError("This first adapter requires centered axial geometry")
-            if surface.surface_type != "standard":
-                # The prescription may contain analytic aspheres, whose type
-                # remains fixed. Reflection changes axial-spacing semantics.
-                if "reflect" in str(surface.surface_type).lower():
-                    raise ValueError("Reflected-path spacings require their path model")
+            # Surface geometry and ray interaction are distinct in Optiland;
+            # a spherical surface can refract or reflect.
+            if getattr(surface.interaction_model, "is_reflective", False):
+                raise ValueError("Reflected-path spacings require their path model")
             radius = self._scalar(self.lens.surfaces.radii[i])
             if np.isfinite(radius) and radius != 0:
                 self.variables.append({"kind": "curvature", "surface": i})
