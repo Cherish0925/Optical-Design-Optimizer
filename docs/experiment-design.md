@@ -36,6 +36,34 @@ For every run record:
 
 Aggregates across lenses should show the distribution, not only the average. Report how often each method wins, the size of the merit difference, and whether any method reaches a different lens basin.
 
+## Finite-difference coordinates
+
+Pass physical coordinate scales through `step_scale` when variable units differ.
+For a positive scale `s[i]`, the requested perturbation is
+
+```
+h[i] = s[i] * max(minimum_step, relative_step * max(1, abs(x[i] / s[i])))
+```
+
+Thus `minimum_step` is measured in `x / s` when scales are supplied. Without
+`step_scale`, it retains its absolute meaning in the original coordinates
+(equivalently, every `s[i]` is one). The returned Jacobian always differentiates
+with respect to the original `x`. Transforming `x`, `s` and bounds by the same
+positive unit conversion preserves the physical perturbations, subject to
+floating-point precision.
+
+The minimum describes the requested step: a bound can shorten it, and a request
+below floating-point spacing uses the nearest representable point inside the
+bound. Difference formulas use the actual point separations, including unequal
+spacing after rounding. Fixed variables retain zero Jacobian columns.
+
+The caller must select physically meaningful scales, including for initially
+zero coefficients. This mechanism neither infers an aperture nor selects an
+asphere representation. In particular, `paired_retracted.py`'s fallback
+`max(abs(x0), 1e-3)` is not a physical scale for arbitrary optical variables;
+provide `--step-scale-file` for such cases. Customer-specific scales still need
+to be derived from readable lens definitions and verified against the evaluator.
+
 ## Three stages
 
 ### 1. Evaluator fidelity

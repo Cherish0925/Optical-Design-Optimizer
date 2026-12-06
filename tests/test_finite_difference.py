@@ -1,10 +1,12 @@
 import numpy as np
+import pytest
 
 from optical_design_optimizer import Bounds, DLSOptions, DampedLeastSquares
 from optical_design_optimizer.evaluators import (
     AnalyticLeastSquares,
     FiniteDifferenceLeastSquares,
 )
+from optical_design_optimizer.evaluators.finite_difference import FiniteDifferenceOptions
 
 
 def _residual_source(residual, n, bounds=None):
@@ -56,3 +58,90 @@ def test_dls_runs_with_only_residual_access():
     assert result.jacobian_evaluations == 0
     assert result.jacobian_requests > 0
     assert result.residual_evaluations > result.jacobian_requests
+
+
+@pytest.mark.parametrize("length_unit", [1.0, 1e-3, 1e3])
+@pytest.mark.parametrize("last_coefficient", [0.0, 0.03])
+@pytest.mark.parametrize("method", ["central", "forward"])
+def test_asphere_derivatives_preserve_physical_units_and_bounds(length_unit, last_coefficient, method):
+    # A polynomial sag z(r) = sum A_p r**p. beta_p = A_p a**(p-1)
+    # describes z/a on the same normalized aperture under any length unit.
+    powers = np.array([4, 8, 12, 16])
+    aperture = 100.0 * length_unit
+    scales = aperture ** (1 - powers)
+    rho = np.linspace(0.1, 1.0, 9)
+    sag_basis = rho[:, None] ** powers
+    slope_basis = powers * rho[:, None] ** (powers - 1)
+    beta = np.array([-0.02, 0.015, 0.03, last_coefficient])
+    bounds = Bounds(
+        np.array([-0.02, -0.1, -0.1, -0.1]) * scales,
+        np.array([0.1, 0.015, 0.1, 0.1]) * scales,
+    )
+
+    def residual(x):
+        assert np.all(x >= bounds.lower) and np.all(x <= bounds.upper)
+        sag = sag_basis @ (x / scales)
+        slope = slope_basis @ (x / scales)
+        # Smooth optical-like observables: phase and the radial component of
+        # the surface normal. Their derivatives are independently analytic.
+        return np.r_[np.sin(sag), slope / np.sqrt(1.0 + slope**2)]
+
+    sag = sag_basis @ beta
+    slope = slope_basis @ beta
+    expected = np.vstack([
+        np.cos(sag)[:, None] * sag_basis,
+        (1.0 + slope**2)[:, None] ** -1.5 * slope_basis,
+    ])
+    problem = FiniteDifferenceLeastSquares(
+        _residual_source(residual, 4, bounds),
+        FiniteDifferenceOptions(method=method), step_scale=scales
+    )
+    actual = problem.jacobian(beta * scales) * scales
+    np.testing.assert_allclose(actual, expected, rtol=2e-7, atol=2e-9)
+    assert problem.work.residual_evaluations == 9
+
+
+@pytest.mark.parametrize("scale", [None, 1.0, 1e-30])
+def test_minimum_step_uses_caller_coordinates(scale):
+    # Deliberately make the requested minimum dominate the relative step.
+    # This also checks that an unscaled caller retains its absolute minimum.
+    unit = 1.0 if scale is None else scale
+    points = []
+
+    def residual(x):
+        points.append(float(x[0] / unit))
+        return np.array([np.sin(x[0] / unit)])
+
+    problem = FiniteDifferenceLeastSquares(
+        _residual_source(residual, 1),
+        FiniteDifferenceOptions(relative_step=1e-8, minimum_step=1e-3),
+        step_scale=None if scale is None else np.array([scale]),
+    )
+    actual = problem.jacobian(np.zeros(1)) * unit
+    np.testing.assert_allclose(actual, [[1.0]], rtol=2e-7)
+    np.testing.assert_allclose(points, [0.0, 1e-3, -1e-3], rtol=1e-15)
+
+
+@pytest.mark.parametrize("side", ["both", "lower", "upper"])
+def test_sub_ulp_requests_use_actual_bounded_points(side):
+    centre = 1.0
+    spacing = np.spacing(centre)
+    lower = centre if side == "lower" else centre - 2 * spacing
+    upper = centre if side == "upper" else centre + 2 * spacing
+    bounds = Bounds(np.array([lower]), np.array([upper]))
+    points = []
+
+    def residual(x):
+        assert lower <= x[0] <= upper
+        points.append(x[0])
+        local = (x[0] - centre) / spacing
+        return np.array([local + local**2])
+
+    problem = FiniteDifferenceLeastSquares(
+        _residual_source(residual, 1, bounds),
+        FiniteDifferenceOptions(relative_step=1e-20, minimum_step=1e-22),
+    )
+    actual = problem.jacobian(np.array([centre])) * spacing
+    np.testing.assert_allclose(actual, [[1.0]], rtol=1e-14)
+    assert len(set(points)) == 3
+    assert problem.work.residual_evaluations == 3

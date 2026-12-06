@@ -10,6 +10,13 @@ from ..problem import Array, Bounds, EvaluationWork, ResidualEvaluator
 
 @dataclass(frozen=True)
 class FiniteDifferenceOptions:
+    """Perturbation sizes, measured in the caller's chosen coordinates.
+
+    With ``step_scale=s``, ``minimum_step`` is in coordinates ``x / s``;
+    otherwise it is an absolute step in ``x``. Bounds can shorten a requested
+    step, and floating-point spacing can enlarge it to the nearest neighbour.
+    """
+
     method: str = "central"
     relative_step: float | None = None
     minimum_step: float = 1.0e-12
@@ -29,6 +36,10 @@ class FiniteDifferenceLeastSquares:
     The wrapped residual must already contain all intended weights. The wrapper
     caches the most recent residual, so a solver can request ``residual(x)`` and
     then ``jacobian(x)`` without paying for the centre point twice.
+
+    ``step_scale[i]`` has the units of ``x[i]``. Supplying it requests steps
+    ``s[i] * max(minimum_step, relative_step * max(1, abs(x[i] / s[i])))``.
+    The returned Jacobian is always with respect to the original ``x``.
     """
 
     def __init__(
@@ -106,67 +117,74 @@ class FiniteDifferenceLeastSquares:
             if self._bounds.lower[index] == self._bounds.upper[index]:
                 continue
 
-            natural = (
-                max(1.0, abs(float(x[index])))
-                if self._step_scale is None
-                else max(abs(float(x[index])), float(self._step_scale[index]))
-            )
-            requested = max(self._options.minimum_step, relative * natural)
+            scale = 1.0 if self._step_scale is None else float(self._step_scale[index])
+            natural = max(abs(float(x[index])), scale)
+            requested = max(self._options.minimum_step * scale, relative * natural)
             forward_room = float(self._bounds.upper[index] - x[index])
             backward_room = float(x[index] - self._bounds.lower[index])
 
             if self._options.method == "central":
                 symmetric = min(requested, forward_room, backward_room)
-                if symmetric >= self._options.minimum_step:
+                if forward_room > 0.0 and backward_room > 0.0:
                     plus = x.copy()
                     minus = x.copy()
-                    plus[index] += symmetric
-                    minus[index] -= symmetric
-                    r_plus = self._call_residual(plus)
-                    r_minus = self._call_residual(minus)
-                    jacobian[:, index] = (r_plus - r_minus) / (2.0 * symmetric)
-                    continue
+                    plus[index] = self._point(x[index], symmetric, self._bounds.upper[index])
+                    minus[index] = self._point(x[index], -symmetric, self._bounds.lower[index])
+                    forward = float(plus[index] - x[index])
+                    backward = float(x[index] - minus[index])
+                    if forward > 0.0 and backward > 0.0:
+                        r_plus = self._call_residual(plus)
+                        r_minus = self._call_residual(minus)
+                        # Rounded coordinates need not be equidistant, notably
+                        # where the floating-point exponent changes.
+                        weight = backward / (forward + backward)
+                        jacobian[:, index] = (
+                            weight * ((r_plus - centre) / forward)
+                            + (1.0 - weight) * ((centre - r_minus) / backward)
+                        )
+                        continue
 
-            forward = min(requested, forward_room)
-            backward = min(requested, backward_room)
-            if forward >= backward and forward >= self._options.minimum_step:
-                if forward_room >= 2.0 * forward:
-                    plus_1 = x.copy()
-                    plus_2 = x.copy()
-                    plus_1[index] += forward
-                    plus_2[index] += 2.0 * forward
-                    jacobian[:, index] = (
-                        -3.0 * centre
-                        + 4.0 * self._call_residual(plus_1)
-                        - self._call_residual(plus_2)
-                    ) / (2.0 * forward)
-                else:
-                    plus = x.copy()
-                    plus[index] += forward
-                    jacobian[:, index] = (
-                        self._call_residual(plus) - centre
-                    ) / forward
-            elif backward >= self._options.minimum_step:
-                if backward_room >= 2.0 * backward:
-                    minus_1 = x.copy()
-                    minus_2 = x.copy()
-                    minus_1[index] -= backward
-                    minus_2[index] -= 2.0 * backward
-                    jacobian[:, index] = (
-                        3.0 * centre
-                        - 4.0 * self._call_residual(minus_1)
-                        + self._call_residual(minus_2)
-                    ) / (2.0 * backward)
-                else:
-                    minus = x.copy()
-                    minus[index] -= backward
-                    jacobian[:, index] = (
-                        centre - self._call_residual(minus)
-                    ) / backward
+            plus_value = self._point(x[index], requested, self._bounds.upper[index])
+            minus_value = self._point(x[index], -requested, self._bounds.lower[index])
+            forward = float(plus_value - x[index])
+            backward = float(x[index] - minus_value)
+            direction = 1.0 if forward >= backward and forward > 0.0 else -1.0
+            bound = self._bounds.upper[index] if direction > 0.0 else self._bounds.lower[index]
+            first = x.copy()
+            first[index] = plus_value if direction > 0.0 else minus_value
+            first_step = float(direction * (first[index] - x[index]))
+            if first_step <= 0.0:
+                continue
+            r_first = self._call_residual(first)
+            slope = (r_first - centre) / first_step
+            room = forward_room if direction > 0.0 else backward_room
+            if room >= 2.0 * first_step:
+                second = x.copy()
+                second[index] = self._point(x[index], direction * 2.0 * first_step, bound)
+                second_step = float(direction * (second[index] - x[index]))
+                if second_step > first_step:
+                    r_second = self._call_residual(second)
+                    next_slope = (r_second - r_first) / (second_step - first_step)
+                    slope = slope - (first_step / second_step) * (next_slope - slope)
+            jacobian[:, index] = direction * slope
 
         if not np.all(np.isfinite(jacobian)):
             raise FloatingPointError("finite-difference jacobian is non-finite")
         return jacobian
+
+    @staticmethod
+    def _point(value: float, offset: float, bound: float) -> float:
+        """Return a finite, representable neighbour towards ``bound`` if any."""
+        if value == bound:
+            return value
+        target = float(value) + float(offset)
+        target = min(target, bound) if bound > value else max(target, bound)
+        if not np.isfinite(target):
+            target = np.copysign(np.finfo(float).max, bound)
+        if target == value:
+            with np.errstate(over="ignore"):
+                target = float(np.nextafter(value, bound))
+        return target if np.isfinite(target) else value
 
     def _call_residual(self, x: Array) -> Array:
         started = perf_counter()
