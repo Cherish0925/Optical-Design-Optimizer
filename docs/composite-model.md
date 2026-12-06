@@ -73,6 +73,30 @@ and native scalar MF are unchanged. Save the resulting JSON definition beside
 the private experiment. Current extraction supports one sequential configuration,
 fixed/variable center thicknesses, and default +y mechanical edge definitions.
 
+For existing operand-reference constraints, `export_operand_penalties.py` runs
+offline on a full `SaveMeritFunction` export and an API description from the
+same initial state:
+
+```sh
+python experiments/export_operand_penalties.py --definition initial.mf \
+  --description problem.json --output operand-penalties.json
+```
+
+It maps direct `OPGT`/`OPLT` bounds on supported scalar primitives and upper
+bounds on `MAXX` ranges. It checks the definition, all active initial values,
+the maximum value, and each reconstructed boundary residual. Observations read
+existing native Value cells, in their original units, and do not add objective
+terms. A primitive's original nonzero-weight residual remains in the objective.
+The supported primitive types are listed in the exporter. Unsupported operand
+references remain native residuals and appear in `retained_boundary_rows`;
+other residual families are untouched. Configuration and conditional flow
+prevent graph extraction. Initial agreement alone does
+not validate boundary crossings or changes of the maximizing primitive.
+
+A lower bound on a maximum is not the convex maximum-hinge model. `OPVA` is an
+ordinary signed equality residual. Neither is converted into a one-sided
+maximum group. Nested graphs and full-thickness extraction remain unsupported.
+
 Run `paired_retracted.py` on Linux with `--command-file`, the worker's `--lens`,
 a private `--output`, `--penalties` pointing to that JSON, `--damping 0`, and
 `--jacobian-policy secant`. `--seconds` enables an elapsed-time budget. An

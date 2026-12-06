@@ -1,0 +1,116 @@
+import copy
+
+import numpy as np
+import pytest
+
+from experiments.export_operand_penalties import export_operand_penalties
+
+
+def snapshot(tmp_path, rows, references=None, encoding="utf-8"):
+    """Independent native-value fixture with a full MF export layout."""
+    references = references or {}
+    operands = []
+    lines = ["VERS 1"]
+    for row, (kind, value, target, weight) in enumerate(rows, 1):
+        active = kind != "CONF"
+        operands.append(dict(row=row, type=kind, active=active, value=value,
+                             target=target, weight=weight))
+        parameters = references.get(row, ())
+        cells = [*parameters, *([0] * (8-len(parameters))), target, weight, value]
+        lines.append(kind + " " + " ".join(format(v, ".12E") for v in cells))
+    active = [o for o in operands if o["active"] and o["weight"]]
+    merit = np.sqrt(sum(abs(o["weight"]) * (o["value"]-o["target"])**2 for o in active)
+                    / sum(abs(o["weight"]) for o in active))
+    description = dict(operands=operands, variables=[{"id": "x"}], merit=float(merit))
+    path = tmp_path / "definition.mf"
+    path.write_text("\n".join(lines) + "\n", encoding=encoding)
+    return path, description
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
+def test_direct_and_max_graphs_preserve_weights_signs_shared_values_and_trial_switches(tmp_path, encoding):
+    rows = [("TTHI", 5., 0., 2.), ("OPLT", 5., 3., 8.), ("OPGT", 5., 6., 4.),
+            ("RAID", 2., 0., 0.), ("RAID", 4., 0., 0.), ("MAXX", 4., 0., 0.),
+            ("OPLT", 4., 1., 5.)]
+    path, description = snapshot(tmp_path, rows, {2: [1], 3: [1], 6: [4, 5], 7: [6]}, encoding)
+    result = export_operand_penalties(path, description)
+    assert result["observation_rows"] == [1, 4, 5]
+    assert result["native_residual_count"] == 4
+    assert [g["residual_index"] for g in result["groups"]] == [1, 2, 3]
+    assert result["groups"][0]["feature_indices"] == result["groups"][1]["feature_indices"] == [4]
+    assert result["groups"][-1]["aggregation"] == "max"
+    assert result["retained_boundary_rows"] == []
+    assert max(c["absolute_error"] for c in result["initial_consistency"]) < 1e-14
+    # Independent expected values cover active, inactive and tied maxima, plus
+    # primitive sharing by opposite bounds and a weighted primitive row.
+    for length, first, second in [(5., 2., 4.), (2., 3., 3.), (8., -2., -1.)]:
+        observed = np.r_[np.zeros(4), length, first, second]
+        modeled = []
+        for group in result["groups"]:
+            violations = group["residual_sign"] * (observed[group["feature_indices"]] - group["threshold"])
+            modeled.append(group["residual_sign"] * group["coefficient"] * max(0., *violations))
+        expected = [np.sqrt(8/19)*max(length-3, 0), -np.sqrt(4/19)*max(6-length, 0),
+                    np.sqrt(5/19)*max(0, first-1, second-1)]
+        np.testing.assert_allclose(modeled, expected, atol=1e-14)
+
+
+def test_weighted_primitive_remains_in_the_objective_and_observation_does_not(tmp_path):
+    pytest.importorskip("osqp")
+    from experiments.composite_step import HingePenalties
+    path, description = snapshot(tmp_path, [("TTHI", 2., 5., 1.), ("OPLT", 2., 1., 1.)], {2: [1]})
+    result = export_operand_penalties(path, description)
+    penalties = HingePenalties(result["groups"], range(2, 3))
+    r = np.r_[np.sqrt(.5)*np.array([-3., 1.]), 2.]
+    J = np.array([[np.sqrt(.5)], [np.sqrt(.5)], [1.]])
+    step, _ = penalties.step(np.array([2.]), r, J, np.array([], dtype=int), np.ones(1), 0.)
+    # min ((x-5)^2 + max(x-1,0)^2)/4 has x=3. An extra raw
+    # observation cost or dropping the original primitive changes this answer.
+    np.testing.assert_allclose(2.+step, [3.], atol=1e-8)
+
+
+def test_nonconvex_lower_maximum_and_other_unsupported_rows_keep_native_residuals(tmp_path):
+    rows = [("RAID", 2., 0., 0.), ("RAID", 4., 0., 0.), ("MAXX", 4., 0., 0.),
+            ("OPGT", 3., 3., 2.), ("OPLT", 4., 1., 3.), ("OPVA", 2., 1., 4.),
+            ("FTGT", 2., 2., 0.), ("OPLT", 2., 1., 1.), ("OPGT", 2., 3., -2.)]
+    path, description = snapshot(tmp_path, rows, {3: [1, 2], 4: [3], 5: [3], 6: [1], 8: [7], 9: [1]})
+    result = export_operand_penalties(path, description)
+    assert [g["source_operand_row"] for g in result["groups"]] == [5]
+    retained = {r["source_operand_row"]: r["reason"] for r in result["retained_boundary_rows"]}
+    assert "not a convex" in retained[4]
+    assert "signed equality" in retained[6]
+    assert "not supported as smooth" in retained[8]
+    assert "negative boundary weight" in retained[9]
+    assert result["native_residual_count"] == 5
+
+
+def test_configuration_flow_retains_all_boundary_rows(tmp_path):
+    rows = [("TTHI", 4., 0., 0.), ("OPLT", 4., 1., 1.), ("CONF", 2., 0., 0.)]
+    path, description = snapshot(tmp_path, rows, {2: [1], 3: [2]})
+    result = export_operand_penalties(path, description)
+    assert result["groups"] == result["observation_rows"] == []
+    assert "CONF" in result["retained_boundary_rows"][0]["reason"]
+    assert result["native_residual_count"] == 1
+
+
+@pytest.mark.parametrize("reference", [0, 2, 99, 1.5])
+def test_invalid_or_forward_references_are_not_mapped(tmp_path, reference):
+    path, description = snapshot(tmp_path, [("TTHI", 4., 0., 0.), ("OPLT", 4., 1., 1.)], {2: [reference]})
+    result = export_operand_penalties(path, description)
+    assert not result["groups"]
+    assert "earlier operand" in result["retained_boundary_rows"][0]["reason"]
+
+
+def test_export_and_api_must_match_zero_weight_values_even_when_merit_is_unchanged(tmp_path):
+    rows = [("RAID", 2., 0., 0.), ("RAID", 4., 0., 0.), ("MAXX", 4., 0., 0.), ("OPLT", 4., 1., 1.)]
+    path, description = snapshot(tmp_path, rows, {3: [1, 2], 4: [3]})
+    stale = copy.deepcopy(description)
+    stale["operands"][0]["value"] = 3.
+    with pytest.raises(ValueError, match="Initial operand value differs"):
+        export_operand_penalties(path, stale)
+
+
+def test_inactive_boundary_does_not_hide_a_wrong_maximum_range(tmp_path):
+    rows = [("RAID", 2., 0., 0.), ("RAID", 4., 0., 0.), ("MAXX", 3., 0., 0.), ("OPLT", 5., 5., 1.)]
+    path, description = snapshot(tmp_path, rows, {3: [1, 2], 4: [3]})
+    with pytest.raises(ValueError, match="MAXX value differs"):
+        export_operand_penalties(path, description)
