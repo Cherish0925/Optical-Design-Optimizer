@@ -196,6 +196,9 @@ def main():
     predictions, folds = leave_family_out(rows)
     result = {"feature_names": FEATURE_NAMES, "summary": compare(predictions),
               "predictions": predictions, "folds": folds,
+              "analysis_source_revision": subprocess.check_output(
+                  ["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[1],
+                  text=True).strip(),
               "feature_source_revisions": sorted({f["source_revision"] for f in features.values()}),
               "action_source_revisions": sorted({job["metadata"]["source_revision"]
                                                   for job in json.loads(args.manifest.read_text())["jobs"]}),

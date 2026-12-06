@@ -1,0 +1,1613 @@
+{
+  "feature_names": [
+    "focal_cost_fraction",
+    "scaled_objective_focal_gradient_cosine",
+    "log1p_relative_focal_nonlinearity"
+  ],
+  "summary": {
+    "tasks": 24,
+    "families": 8,
+    "geometric_mean_final_over_initial": {
+      "fixed_physical": 0.08768787990588128,
+      "fixed_focal": 0.0879190592629346,
+      "training_selected_constant": 0.08768787990588128,
+      "learned_charged": 0.08775913102341248
+    },
+    "learned_against": {
+      "fixed_physical": {
+        "geometric_mean_ratio": 1.0008125537714863,
+        "median_ratio": 1.0000000000009335,
+        "worst_ratio": 1.009114598380273,
+        "wins": 0,
+        "losses": 8,
+        "relative_tie_tolerance": 1e-06
+      },
+      "fixed_focal": {
+        "geometric_mean_ratio": 0.998180960523658,
+        "median_ratio": 1.0,
+        "worst_ratio": 1.0204601884141582,
+        "wins": 5,
+        "losses": 4,
+        "relative_tie_tolerance": 1e-06
+      },
+      "training_selected_constant": {
+        "geometric_mean_ratio": 1.0008125537714863,
+        "median_ratio": 1.0000000000009335,
+        "worst_ratio": 1.009114598380273,
+        "wins": 0,
+        "losses": 8,
+        "relative_tie_tolerance": 1e-06
+      }
+    },
+    "prediction_rmse": 0.0187928132679198,
+    "selected_focal": 10,
+    "feature_forward_calls": 366,
+    "offline_action_forward_calls": 44445
+  },
+  "predictions": [
+    {
+      "task": "achromat-000",
+      "family": "achromat",
+      "features": [
+        0.0,
+        0.17615923639506748,
+        0.0007446835270079537
+      ],
+      "initial_mf": 0.0003898242782676599,
+      "feature_forward_calls": 7,
+      "feature_seconds": 2.0771183390170336,
+      "actions": {
+        "physical": {
+          "final_mf": 0.0002647859299867022,
+          "calls": 222,
+          "seconds": 4.815748144872487,
+          "status": "damping_limit",
+          "initial_mf": 0.0003898242782676599,
+          "charged_prefix": {
+            "mf": 0.0002647859299867022,
+            "calls": 222,
+            "seconds": 4.815748144872487,
+            "source": "completed_run"
+          }
+        },
+        "focal": {
+          "final_mf": 0.00026478592998715713,
+          "calls": 228,
+          "seconds": 4.922692176885903,
+          "status": "damping_limit",
+          "initial_mf": 0.0003898242782676599,
+          "charged_prefix": {
+            "mf": 0.00026478592998715713,
+            "calls": 228,
+            "seconds": 4.922692176885903,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": 0.0022275149197502034,
+      "observed_log_advantage": -1.7180701306089056e-12,
+      "selected_action": "focal",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.00026478592998715713,
+      "learned_total_forward_calls": 235,
+      "remaining_solver_budget": 1493
+    },
+    {
+      "task": "achromat-001",
+      "family": "achromat",
+      "features": [
+        0.04473234156736168,
+        -0.33883606938580574,
+        0.0003670027114560556
+      ],
+      "initial_mf": 0.00042184286720994434,
+      "feature_forward_calls": 7,
+      "feature_seconds": 2.140617169905454,
+      "actions": {
+        "focal": {
+          "final_mf": 0.00026478592999610787,
+          "calls": 230,
+          "seconds": 5.461526618339121,
+          "status": "damping_limit",
+          "initial_mf": 0.00042184286720994434,
+          "charged_prefix": {
+            "mf": 0.00026478592999610787,
+            "calls": 230,
+            "seconds": 5.461526618339121,
+            "source": "completed_run"
+          }
+        },
+        "physical": {
+          "final_mf": 0.0002647859299866721,
+          "calls": 256,
+          "seconds": 6.014300115406513,
+          "status": "damping_limit",
+          "initial_mf": 0.00042184286720994434,
+          "charged_prefix": {
+            "mf": 0.0002647859299866721,
+            "calls": 256,
+            "seconds": 6.014300115406513,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": -0.0008818772876135754,
+      "observed_log_advantage": -3.56353835335409e-11,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.0002647859299866721,
+      "learned_total_forward_calls": 263,
+      "remaining_solver_budget": 1493
+    },
+    {
+      "task": "achromat-002",
+      "family": "achromat",
+      "features": [
+        0.0007516670754229069,
+        0.10456825244593043,
+        0.0010239676081352375
+      ],
+      "initial_mf": 0.00038927367902250634,
+      "feature_forward_calls": 7,
+      "feature_seconds": 2.0822071731090546,
+      "actions": {
+        "focal": {
+          "final_mf": 0.000264785929986643,
+          "calls": 264,
+          "seconds": 6.012814098037779,
+          "status": "damping_limit",
+          "initial_mf": 0.00038927367902250634,
+          "charged_prefix": {
+            "mf": 0.000264785929986643,
+            "calls": 264,
+            "seconds": 6.012814098037779,
+            "source": "completed_run"
+          }
+        },
+        "physical": {
+          "final_mf": 0.0002647859299870517,
+          "calls": 266,
+          "seconds": 5.941701545380056,
+          "status": "damping_limit",
+          "initial_mf": 0.00038927367902250634,
+          "charged_prefix": {
+            "mf": 0.0002647859299870517,
+            "calls": 266,
+            "seconds": 5.941701545380056,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": 0.0018056302679603313,
+      "observed_log_advantage": 1.5434320488327015e-12,
+      "selected_action": "focal",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.000264785929986643,
+      "learned_total_forward_calls": 271,
+      "remaining_solver_budget": 1493
+    },
+    {
+      "task": "aspheric_singlet-000",
+      "family": "aspheric_singlet",
+      "features": [
+        0.0,
+        0.24781441390118936,
+        1.0706165438345451e-07
+      ],
+      "initial_mf": 0.0006441012077804372,
+      "feature_forward_calls": 4,
+      "feature_seconds": 1.966758910100907,
+      "actions": {
+        "physical": {
+          "final_mf": 0.0005259503660098414,
+          "calls": 101,
+          "seconds": 0.6204260848462582,
+          "status": "damping_limit",
+          "initial_mf": 0.0006441012077804372,
+          "charged_prefix": {
+            "mf": 0.0005259503660098414,
+            "calls": 101,
+            "seconds": 0.6204260848462582,
+            "source": "completed_run"
+          }
+        },
+        "focal": {
+          "final_mf": 0.0005259503660099197,
+          "calls": 95,
+          "seconds": 0.6038146056234837,
+          "status": "damping_limit",
+          "initial_mf": 0.0006441012077804372,
+          "charged_prefix": {
+            "mf": 0.0005259503660099197,
+            "calls": 95,
+            "seconds": 0.6038146056234837,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": 0.0032730407804390433,
+      "observed_log_advantage": -1.4888090760224457e-13,
+      "selected_action": "focal",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.0005259503660099197,
+      "learned_total_forward_calls": 99,
+      "remaining_solver_budget": 1496
+    },
+    {
+      "task": "aspheric_singlet-001",
+      "family": "aspheric_singlet",
+      "features": [
+        0.0,
+        0.23748442075752668,
+        9.062027665462752e-08
+      ],
+      "initial_mf": 0.0007943503424564588,
+      "feature_forward_calls": 4,
+      "feature_seconds": 1.968711392953992,
+      "actions": {
+        "focal": {
+          "final_mf": 0.0005259503660099619,
+          "calls": 112,
+          "seconds": 0.7114276979118586,
+          "status": "damping_limit",
+          "initial_mf": 0.0007943503424564588,
+          "charged_prefix": {
+            "mf": 0.0005259503660099619,
+            "calls": 112,
+            "seconds": 0.7114276979118586,
+            "source": "completed_run"
+          }
+        },
+        "physical": {
+          "final_mf": 0.0005259503660099157,
+          "calls": 99,
+          "seconds": 0.5955373430624604,
+          "status": "damping_limit",
+          "initial_mf": 0.0007943503424564588,
+          "charged_prefix": {
+            "mf": 0.0005259503660099157,
+            "calls": 99,
+            "seconds": 0.5955373430624604,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": 0.003215464717735574,
+      "observed_log_advantage": -8.781864124785374e-14,
+      "selected_action": "focal",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.0005259503660099619,
+      "learned_total_forward_calls": 116,
+      "remaining_solver_budget": 1496
+    },
+    {
+      "task": "aspheric_singlet-002",
+      "family": "aspheric_singlet",
+      "features": [
+        0.0,
+        0.2537180470504931,
+        1.098842289188726e-07
+      ],
+      "initial_mf": 0.0006214731577200343,
+      "feature_forward_calls": 4,
+      "feature_seconds": 1.9455280299298465,
+      "actions": {
+        "focal": {
+          "final_mf": 0.000525950366009904,
+          "calls": 113,
+          "seconds": 0.6825680490583181,
+          "status": "damping_limit",
+          "initial_mf": 0.0006214731577200343,
+          "charged_prefix": {
+            "mf": 0.000525950366009904,
+            "calls": 113,
+            "seconds": 0.6825680490583181,
+            "source": "completed_run"
+          }
+        },
+        "physical": {
+          "final_mf": 0.000525950366009937,
+          "calls": 114,
+          "seconds": 0.6446373518556356,
+          "status": "damping_limit",
+          "initial_mf": 0.0006214731577200343,
+          "charged_prefix": {
+            "mf": 0.000525950366009937,
+            "calls": 114,
+            "seconds": 0.6446373518556356,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": 0.0033059462505802043,
+      "observed_log_advantage": 6.261657858885687e-14,
+      "selected_action": "focal",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.000525950366009904,
+      "learned_total_forward_calls": 117,
+      "remaining_solver_budget": 1496
+    },
+    {
+      "task": "double_gauss-000",
+      "family": "double_gauss",
+      "features": [
+        0.0,
+        0.03218262208546178,
+        0.002723615927090183
+      ],
+      "initial_mf": 0.0002432812003778343,
+      "feature_forward_calls": 20,
+      "feature_seconds": 3.2383233308792114,
+      "actions": {
+        "physical": {
+          "final_mf": 2.400003146058773e-05,
+          "calls": 1500,
+          "seconds": 89.17487713322043,
+          "status": "evaluation_limit",
+          "initial_mf": 0.0002432812003778343,
+          "charged_prefix": {
+            "mf": 2.400003146058773e-05,
+            "calls": 1478,
+            "seconds": 87.87456850521266,
+            "source": "accepted_trajectory",
+            "iteration": 213
+          }
+        },
+        "focal": {
+          "final_mf": 2.3518831732068724e-05,
+          "calls": 1500,
+          "seconds": 95.00143222790211,
+          "status": "evaluation_limit",
+          "initial_mf": 0.0002432812003778343,
+          "charged_prefix": {
+            "mf": 2.3518926401041363e-05,
+            "calls": 1480,
+            "seconds": 93.69048459921032,
+            "source": "accepted_trajectory",
+            "iteration": 1175
+          }
+        }
+      },
+      "predicted_log_advantage": -0.0007177288746561799,
+      "observed_log_advantage": 0.0202536906637216,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 2.400003146058773e-05,
+      "learned_total_forward_calls": 1498,
+      "remaining_solver_budget": 1480
+    },
+    {
+      "task": "double_gauss-001",
+      "family": "double_gauss",
+      "features": [
+        0.999400876006737,
+        0.999990701119719,
+        0.002580959570877197
+      ],
+      "initial_mf": 0.005590791010507399,
+      "feature_forward_calls": 20,
+      "feature_seconds": 3.2023210879415274,
+      "actions": {
+        "focal": {
+          "final_mf": 2.356558551831447e-05,
+          "calls": 1500,
+          "seconds": 95.77245757821947,
+          "status": "evaluation_limit",
+          "initial_mf": 0.005590791010507399,
+          "charged_prefix": {
+            "mf": 2.3566058476043256e-05,
+            "calls": 1480,
+            "seconds": 94.44989786762744,
+            "source": "accepted_trajectory",
+            "iteration": 1415
+          }
+        },
+        "physical": {
+          "final_mf": 2.3890276355744905e-05,
+          "calls": 1500,
+          "seconds": 91.41255884990096,
+          "status": "evaluation_limit",
+          "initial_mf": 0.005590791010507399,
+          "charged_prefix": {
+            "mf": 2.392988856933945e-05,
+            "calls": 1463,
+            "seconds": 89.08534328173846,
+            "source": "accepted_trajectory",
+            "iteration": 215
+          }
+        }
+      },
+      "predicted_log_advantage": -0.004047173580874883,
+      "observed_log_advantage": 0.01368412209842044,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 2.392988856933945e-05,
+      "learned_total_forward_calls": 1483,
+      "remaining_solver_budget": 1480
+    },
+    {
+      "task": "double_gauss-002",
+      "family": "double_gauss",
+      "features": [
+        0.9992462420528277,
+        0.9999754685830576,
+        0.0028450681602009108
+      ],
+      "initial_mf": 0.0068695531510414125,
+      "feature_forward_calls": 20,
+      "feature_seconds": 3.1093417066149414,
+      "actions": {
+        "focal": {
+          "final_mf": 2.3798964542151334e-05,
+          "calls": 1500,
+          "seconds": 92.58076827973127,
+          "status": "evaluation_limit",
+          "initial_mf": 0.0068695531510414125,
+          "charged_prefix": {
+            "mf": 2.3799215077404217e-05,
+            "calls": 1480,
+            "seconds": 91.30765036214143,
+            "source": "accepted_trajectory",
+            "iteration": 1245
+          }
+        },
+        "physical": {
+          "final_mf": 2.3938473495473915e-05,
+          "calls": 1500,
+          "seconds": 89.1149552743882,
+          "status": "evaluation_limit",
+          "initial_mf": 0.0068695531510414125,
+          "charged_prefix": {
+            "mf": 2.394596097227747e-05,
+            "calls": 1460,
+            "seconds": 86.75505805108696,
+            "source": "accepted_trajectory",
+            "iteration": 214
+          }
+        }
+      },
+      "predicted_log_advantage": -0.0040624567243705105,
+      "observed_log_advantage": 0.005844861233475575,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 2.394596097227747e-05,
+      "learned_total_forward_calls": 1480,
+      "remaining_solver_budget": 1480
+    },
+    {
+      "task": "petzval-000",
+      "family": "petzval",
+      "features": [
+        0.0,
+        0.3798420942248961,
+        0.01689347559853485
+      ],
+      "initial_mf": 0.0007593715568351249,
+      "feature_forward_calls": 18,
+      "feature_seconds": 2.948300269898027,
+      "actions": {
+        "physical": {
+          "final_mf": 0.00018279999077930523,
+          "calls": 949,
+          "seconds": 47.704939351417124,
+          "status": "damping_limit",
+          "initial_mf": 0.0007593715568351249,
+          "charged_prefix": {
+            "mf": 0.00018279999077930523,
+            "calls": 949,
+            "seconds": 47.704939351417124,
+            "source": "completed_run"
+          }
+        },
+        "focal": {
+          "final_mf": 0.0001827999907781076,
+          "calls": 1231,
+          "seconds": 64.98447207175195,
+          "status": "damping_limit",
+          "initial_mf": 0.0007593715568351249,
+          "charged_prefix": {
+            "mf": 0.0001827999907781076,
+            "calls": 1231,
+            "seconds": 64.98447207175195,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": 0.002747456003857212,
+      "observed_log_advantage": 6.5516481128965115e-12,
+      "selected_action": "focal",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.0001827999907781076,
+      "learned_total_forward_calls": 1249,
+      "remaining_solver_budget": 1482
+    },
+    {
+      "task": "petzval-001",
+      "family": "petzval",
+      "features": [
+        0.9789740097263399,
+        -0.9984713197910075,
+        0.002641356034762402
+      ],
+      "initial_mf": 0.0072202315982326645,
+      "feature_forward_calls": 18,
+      "feature_seconds": 2.793734489940107,
+      "actions": {
+        "focal": {
+          "final_mf": 0.0001827999907874303,
+          "calls": 1197,
+          "seconds": 56.200722246896476,
+          "status": "damping_limit",
+          "initial_mf": 0.0072202315982326645,
+          "charged_prefix": {
+            "mf": 0.0001827999907874303,
+            "calls": 1197,
+            "seconds": 56.200722246896476,
+            "source": "completed_run"
+          }
+        },
+        "physical": {
+          "final_mf": 0.00018279999077796015,
+          "calls": 1206,
+          "seconds": 56.93562169326469,
+          "status": "damping_limit",
+          "initial_mf": 0.0072202315982326645,
+          "charged_prefix": {
+            "mf": 0.00018279999077796015,
+            "calls": 1206,
+            "seconds": 56.93562169326469,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": -0.017202749645414236,
+      "observed_log_advantage": -5.1806114954820694e-11,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.00018279999077796015,
+      "learned_total_forward_calls": 1224,
+      "remaining_solver_budget": 1482
+    },
+    {
+      "task": "petzval-002",
+      "family": "petzval",
+      "features": [
+        0.9819849654522655,
+        -0.9998555649295541,
+        0.00014997083528026312
+      ],
+      "initial_mf": 0.005911241492534847,
+      "feature_forward_calls": 18,
+      "feature_seconds": 2.787745533976704,
+      "actions": {
+        "focal": {
+          "final_mf": 0.00018279999078049452,
+          "calls": 918,
+          "seconds": 46.446570467203856,
+          "status": "damping_limit",
+          "initial_mf": 0.005911241492534847,
+          "charged_prefix": {
+            "mf": 0.00018279999078049452,
+            "calls": 918,
+            "seconds": 46.446570467203856,
+            "source": "completed_run"
+          }
+        },
+        "physical": {
+          "final_mf": 0.000182799990775534,
+          "calls": 1117,
+          "seconds": 56.30592775531113,
+          "status": "damping_limit",
+          "initial_mf": 0.005911241492534847,
+          "charged_prefix": {
+            "mf": 0.000182799990775534,
+            "calls": 1117,
+            "seconds": 56.30592775531113,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": -0.017076541443752397,
+      "observed_log_advantage": -2.713629321286119e-11,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.000182799990775534,
+      "learned_total_forward_calls": 1135,
+      "remaining_solver_budget": 1482
+    },
+    {
+      "task": "retrofocus-000",
+      "family": "retrofocus",
+      "features": [
+        0.0,
+        -0.07275855567759178,
+        0.24276726123018597
+      ],
+      "initial_mf": 0.00048728244254103546,
+      "feature_forward_calls": 26,
+      "feature_seconds": 3.413379656150937,
+      "actions": {
+        "physical": {
+          "final_mf": 4.6391920161339577e-05,
+          "calls": 1500,
+          "seconds": 84.45232655107975,
+          "status": "evaluation_limit",
+          "initial_mf": 0.00048728244254103546,
+          "charged_prefix": {
+            "mf": 4.672027767956994e-05,
+            "calls": 1474,
+            "seconds": 82.9098802935332,
+            "source": "accepted_trajectory",
+            "iteration": 428
+          }
+        },
+        "focal": {
+          "final_mf": 4.694128785059089e-05,
+          "calls": 1500,
+          "seconds": 86.71908882446587,
+          "status": "evaluation_limit",
+          "initial_mf": 0.00048728244254103546,
+          "charged_prefix": {
+            "mf": 4.696059301905619e-05,
+            "calls": 1448,
+            "seconds": 83.71913762576878,
+            "source": "accepted_trajectory",
+            "iteration": 203
+          }
+        }
+      },
+      "predicted_log_advantage": -0.09224442536452365,
+      "observed_log_advantage": -0.01177231653256965,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 4.672027767956994e-05,
+      "learned_total_forward_calls": 1500,
+      "remaining_solver_budget": 1474
+    },
+    {
+      "task": "retrofocus-001",
+      "family": "retrofocus",
+      "features": [
+        0.9803431482050519,
+        -0.9997267027042084,
+        0.025244017476271734
+      ],
+      "initial_mf": 0.003434088930250694,
+      "feature_forward_calls": 26,
+      "feature_seconds": 3.323200731072575,
+      "actions": {
+        "focal": {
+          "final_mf": 4.7623223279795275e-05,
+          "calls": 1500,
+          "seconds": 87.59810056444257,
+          "status": "evaluation_limit",
+          "initial_mf": 0.003434088930250694,
+          "charged_prefix": {
+            "mf": 4.7623223279795275e-05,
+            "calls": 1474,
+            "seconds": 86.10343556851149,
+            "source": "accepted_trajectory",
+            "iteration": 224
+          }
+        },
+        "physical": {
+          "final_mf": 4.633530378804507e-05,
+          "calls": 1500,
+          "seconds": 88.66850225813687,
+          "status": "evaluation_limit",
+          "initial_mf": 0.003434088930250694,
+          "charged_prefix": {
+            "mf": 4.637596156288377e-05,
+            "calls": 1462,
+            "seconds": 86.45146607514471,
+            "source": "accepted_trajectory",
+            "iteration": 646
+          }
+        }
+      },
+      "predicted_log_advantage": -0.01495598772146011,
+      "observed_log_advantage": -0.027416354932135435,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 4.637596156288377e-05,
+      "learned_total_forward_calls": 1488,
+      "remaining_solver_budget": 1474
+    },
+    {
+      "task": "retrofocus-002",
+      "family": "retrofocus",
+      "features": [
+        0.971076449447102,
+        0.998756214708841,
+        0.056251784021252846
+      ],
+      "initial_mf": 0.003917476417205835,
+      "feature_forward_calls": 26,
+      "feature_seconds": 3.332972523290664,
+      "actions": {
+        "focal": {
+          "final_mf": 4.791598449489896e-05,
+          "calls": 1500,
+          "seconds": 86.68288505915552,
+          "status": "evaluation_limit",
+          "initial_mf": 0.003917476417205835,
+          "charged_prefix": {
+            "mf": 4.7960933919455505e-05,
+            "calls": 1450,
+            "seconds": 83.82505833357573,
+            "source": "accepted_trajectory",
+            "iteration": 226
+          }
+        },
+        "physical": {
+          "final_mf": 4.705529469746782e-05,
+          "calls": 1500,
+          "seconds": 85.24760026764125,
+          "status": "evaluation_limit",
+          "initial_mf": 0.003917476417205835,
+          "charged_prefix": {
+            "mf": 4.705870636817532e-05,
+            "calls": 1473,
+            "seconds": 83.73561405483633,
+            "source": "accepted_trajectory",
+            "iteration": 573
+          }
+        }
+      },
+      "predicted_log_advantage": -0.01610478290679525,
+      "observed_log_advantage": -0.018125761158626862,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 4.705870636817532e-05,
+      "learned_total_forward_calls": 1499,
+      "remaining_solver_budget": 1474
+    },
+    {
+      "task": "telephoto-000",
+      "family": "telephoto",
+      "features": [
+        4.4328685138179556e-24,
+        0.19603454370795795,
+        0.02826390587840741
+      ],
+      "initial_mf": 0.00010627895686576394,
+      "feature_forward_calls": 18,
+      "feature_seconds": 2.7892387309111655,
+      "actions": {
+        "physical": {
+          "final_mf": 5.2482076284132226e-05,
+          "calls": 1500,
+          "seconds": 70.64593479037285,
+          "status": "evaluation_limit",
+          "initial_mf": 0.00010627895686576394,
+          "charged_prefix": {
+            "mf": 5.2482076284132226e-05,
+            "calls": 1481,
+            "seconds": 69.74662040313706,
+            "source": "accepted_trajectory",
+            "iteration": 451
+          }
+        },
+        "focal": {
+          "final_mf": 5.295108273591989e-05,
+          "calls": 1500,
+          "seconds": 72.61568648600951,
+          "status": "evaluation_limit",
+          "initial_mf": 0.00010627895686576394,
+          "charged_prefix": {
+            "mf": 5.296042933162494e-05,
+            "calls": 1472,
+            "seconds": 71.2573883170262,
+            "source": "accepted_trajectory",
+            "iteration": 220
+          }
+        }
+      },
+      "predicted_log_advantage": 0.0006461404833583817,
+      "observed_log_advantage": -0.008896812914634702,
+      "selected_action": "focal",
+      "training_selected_constant": "physical",
+      "learned_mf": 5.296042933162494e-05,
+      "learned_total_forward_calls": 1490,
+      "remaining_solver_budget": 1482
+    },
+    {
+      "task": "telephoto-001",
+      "family": "telephoto",
+      "features": [
+        0.995804902803975,
+        -0.9998671100047628,
+        0.02623931360066714
+      ],
+      "initial_mf": 0.021162517721059346,
+      "feature_forward_calls": 18,
+      "feature_seconds": 2.8925973321311176,
+      "actions": {
+        "focal": {
+          "final_mf": 5.2876448131581194e-05,
+          "calls": 1500,
+          "seconds": 76.62798304483294,
+          "status": "evaluation_limit",
+          "initial_mf": 0.021162517721059346,
+          "charged_prefix": {
+            "mf": 5.28853924357654e-05,
+            "calls": 1470,
+            "seconds": 75.06877919472754,
+            "source": "accepted_trajectory",
+            "iteration": 215
+          }
+        },
+        "physical": {
+          "final_mf": 5.208498484395855e-05,
+          "calls": 1500,
+          "seconds": 75.32152651064098,
+          "status": "evaluation_limit",
+          "initial_mf": 0.021162517721059346,
+          "charged_prefix": {
+            "mf": 5.210528168397957e-05,
+            "calls": 1479,
+            "seconds": 74.27128954045475,
+            "source": "accepted_trajectory",
+            "iteration": 445
+          }
+        }
+      },
+      "predicted_log_advantage": -0.008937069391502322,
+      "observed_log_advantage": -0.01508131637303949,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 5.210528168397957e-05,
+      "learned_total_forward_calls": 1497,
+      "remaining_solver_budget": 1482
+    },
+    {
+      "task": "telephoto-002",
+      "family": "telephoto",
+      "features": [
+        0.9977738972195604,
+        -0.9999359906100326,
+        0.006643431657784955
+      ],
+      "initial_mf": 0.008630752708274651,
+      "feature_forward_calls": 18,
+      "feature_seconds": 2.8157130740582943,
+      "actions": {
+        "focal": {
+          "final_mf": 5.299868400322015e-05,
+          "calls": 1500,
+          "seconds": 78.04145918041468,
+          "status": "evaluation_limit",
+          "initial_mf": 0.008630752708274651,
+          "charged_prefix": {
+            "mf": 5.299868400322015e-05,
+            "calls": 1481,
+            "seconds": 77.02949899341911,
+            "source": "accepted_trajectory",
+            "iteration": 212
+          }
+        },
+        "physical": {
+          "final_mf": 5.1862028695709694e-05,
+          "calls": 1500,
+          "seconds": 76.22068617958575,
+          "status": "evaluation_limit",
+          "initial_mf": 0.008630752708274651,
+          "charged_prefix": {
+            "mf": 5.186505980491316e-05,
+            "calls": 1480,
+            "seconds": 75.20580513123423,
+            "source": "accepted_trajectory",
+            "iteration": 456
+          }
+        }
+      },
+      "predicted_log_advantage": -0.0074897758864586605,
+      "observed_log_advantage": -0.021680185071919628,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 5.186505980491316e-05,
+      "learned_total_forward_calls": 1498,
+      "remaining_solver_budget": 1482
+    },
+    {
+      "task": "tessar-000",
+      "family": "tessar",
+      "features": [
+        0.0,
+        0.09234344586731828,
+        0.0035043934812267062
+      ],
+      "initial_mf": 0.00016779908268901479,
+      "feature_forward_calls": 16,
+      "feature_seconds": 2.750023702159524,
+      "actions": {
+        "physical": {
+          "final_mf": 0.00011576453843418039,
+          "calls": 858,
+          "seconds": 39.49088109843433,
+          "status": "damping_limit",
+          "initial_mf": 0.00016779908268901479,
+          "charged_prefix": {
+            "mf": 0.00011576453843418039,
+            "calls": 858,
+            "seconds": 39.49088109843433,
+            "source": "completed_run"
+          }
+        },
+        "focal": {
+          "final_mf": 0.00011576453847496622,
+          "calls": 727,
+          "seconds": 34.05798351764679,
+          "status": "damping_limit",
+          "initial_mf": 0.00016779908268901479,
+          "charged_prefix": {
+            "mf": 0.00011576453847496622,
+            "calls": 727,
+            "seconds": 34.05798351764679,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": 0.00167040511598107,
+      "observed_log_advantage": -3.523171754958887e-10,
+      "selected_action": "focal",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.00011576453847496622,
+      "learned_total_forward_calls": 743,
+      "remaining_solver_budget": 1484
+    },
+    {
+      "task": "tessar-001",
+      "family": "tessar",
+      "features": [
+        0.1649491519188852,
+        0.9654722457692733,
+        0.024501167975603234
+      ],
+      "initial_mf": 0.0003406704776812589,
+      "feature_forward_calls": 16,
+      "feature_seconds": 2.63042485807091,
+      "actions": {
+        "focal": {
+          "final_mf": 0.00011576453849910792,
+          "calls": 528,
+          "seconds": 24.88817635178566,
+          "status": "damping_limit",
+          "initial_mf": 0.0003406704776812589,
+          "charged_prefix": {
+            "mf": 0.00011576453849910792,
+            "calls": 528,
+            "seconds": 24.88817635178566,
+            "source": "completed_run"
+          }
+        },
+        "physical": {
+          "final_mf": 0.00011576453839548486,
+          "calls": 989,
+          "seconds": 45.24549139291048,
+          "status": "damping_limit",
+          "initial_mf": 0.0003406704776812589,
+          "charged_prefix": {
+            "mf": 0.00011576453839548486,
+            "calls": 989,
+            "seconds": 45.24549139291048,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": 0.004095920705249279,
+      "observed_log_advantage": -8.951192013837935e-10,
+      "selected_action": "focal",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.00011576453849910792,
+      "learned_total_forward_calls": 544,
+      "remaining_solver_budget": 1484
+    },
+    {
+      "task": "tessar-002",
+      "family": "tessar",
+      "features": [
+        0.9878288849892092,
+        0.9997917072055574,
+        0.006824049257417633
+      ],
+      "initial_mf": 0.0034043545678611666,
+      "feature_forward_calls": 16,
+      "feature_seconds": 2.7625172142870724,
+      "actions": {
+        "focal": {
+          "final_mf": 0.00011576453840476848,
+          "calls": 894,
+          "seconds": 39.17499802401289,
+          "status": "damping_limit",
+          "initial_mf": 0.0034043545678611666,
+          "charged_prefix": {
+            "mf": 0.00011576453840476848,
+            "calls": 894,
+            "seconds": 39.17499802401289,
+            "source": "completed_run"
+          }
+        },
+        "physical": {
+          "final_mf": 0.00011576453839596067,
+          "calls": 1090,
+          "seconds": 47.58374756760895,
+          "status": "damping_limit",
+          "initial_mf": 0.0034043545678611666,
+          "charged_prefix": {
+            "mf": 0.00011576453839596067,
+            "calls": 1090,
+            "seconds": 47.58374756760895,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": 0.00025061519340070955,
+      "observed_log_advantage": -7.608391694736375e-11,
+      "selected_action": "focal",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.00011576453840476848,
+      "learned_total_forward_calls": 910,
+      "remaining_solver_budget": 1484
+    },
+    {
+      "task": "triplet-000",
+      "family": "triplet",
+      "features": [
+        0.0,
+        -0.41316726536741244,
+        0.002789698024678425
+      ],
+      "initial_mf": 0.0002248974931295135,
+      "feature_forward_calls": 13,
+      "feature_seconds": 2.2904447740875185,
+      "actions": {
+        "physical": {
+          "final_mf": 0.00018111326007128452,
+          "calls": 631,
+          "seconds": 19.160272502340376,
+          "status": "damping_limit",
+          "initial_mf": 0.0002248974931295135,
+          "charged_prefix": {
+            "mf": 0.00018111326007128452,
+            "calls": 631,
+            "seconds": 19.160272502340376,
+            "source": "completed_run"
+          }
+        },
+        "focal": {
+          "final_mf": 0.00018111326006520768,
+          "calls": 526,
+          "seconds": 15.749098584987223,
+          "status": "damping_limit",
+          "initial_mf": 0.0002248974931295135,
+          "charged_prefix": {
+            "mf": 0.00018111326006520768,
+            "calls": 526,
+            "seconds": 15.749098584987223,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": -0.0016261490112076508,
+      "observed_log_advantage": 3.355271616044874e-11,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.00018111326007128452,
+      "learned_total_forward_calls": 644,
+      "remaining_solver_budget": 1487
+    },
+    {
+      "task": "triplet-001",
+      "family": "triplet",
+      "features": [
+        0.9944358727622947,
+        0.9996958911308574,
+        0.007365991452508038
+      ],
+      "initial_mf": 0.0046067089067182215,
+      "feature_forward_calls": 13,
+      "feature_seconds": 2.389710375107825,
+      "actions": {
+        "focal": {
+          "final_mf": 0.00018111326006679132,
+          "calls": 603,
+          "seconds": 18.632350597530603,
+          "status": "damping_limit",
+          "initial_mf": 0.0046067089067182215,
+          "charged_prefix": {
+            "mf": 0.00018111326006679132,
+            "calls": 603,
+            "seconds": 18.632350597530603,
+            "source": "completed_run"
+          }
+        },
+        "physical": {
+          "final_mf": 0.0001811132600645106,
+          "calls": 606,
+          "seconds": 18.46438977960497,
+          "status": "damping_limit",
+          "initial_mf": 0.0046067089067182215,
+          "charged_prefix": {
+            "mf": 0.0001811132600645106,
+            "calls": 606,
+            "seconds": 18.46438977960497,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": -0.0001732882284370611,
+      "observed_log_advantage": -1.259281567919259e-11,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.0001811132600645106,
+      "learned_total_forward_calls": 619,
+      "remaining_solver_budget": 1487
+    },
+    {
+      "task": "triplet-002",
+      "family": "triplet",
+      "features": [
+        0.9960845247625116,
+        0.9999303661008616,
+        0.008000809000420021
+      ],
+      "initial_mf": 0.004430846003078005,
+      "feature_forward_calls": 13,
+      "feature_seconds": 2.294298151973635,
+      "actions": {
+        "focal": {
+          "final_mf": 0.0001811132600656789,
+          "calls": 620,
+          "seconds": 18.48593655973673,
+          "status": "damping_limit",
+          "initial_mf": 0.004430846003078005,
+          "charged_prefix": {
+            "mf": 0.0001811132600656789,
+            "calls": 620,
+            "seconds": 18.48593655973673,
+            "source": "completed_run"
+          }
+        },
+        "physical": {
+          "final_mf": 0.0001811132600677213,
+          "calls": 655,
+          "seconds": 19.800267757847905,
+          "status": "damping_limit",
+          "initial_mf": 0.004430846003078005,
+          "charged_prefix": {
+            "mf": 0.0001811132600677213,
+            "calls": 655,
+            "seconds": 19.800267757847905,
+            "source": "completed_run"
+          }
+        }
+      },
+      "predicted_log_advantage": -0.00022875937195484478,
+      "observed_log_advantage": 1.127697935026398e-11,
+      "selected_action": "physical",
+      "training_selected_constant": "physical",
+      "learned_mf": 0.0001811132600677213,
+      "learned_total_forward_calls": 668,
+      "remaining_solver_budget": 1487
+    }
+  ],
+  "folds": [
+    {
+      "held_out_family": "achromat",
+      "training_tasks": [
+        "aspheric_singlet-000",
+        "aspheric_singlet-001",
+        "aspheric_singlet-002",
+        "double_gauss-000",
+        "double_gauss-001",
+        "double_gauss-002",
+        "petzval-000",
+        "petzval-001",
+        "petzval-002",
+        "retrofocus-000",
+        "retrofocus-001",
+        "retrofocus-002",
+        "telephoto-000",
+        "telephoto-001",
+        "telephoto-002",
+        "tessar-000",
+        "tessar-001",
+        "tessar-002",
+        "triplet-000",
+        "triplet-001",
+        "triplet-002"
+      ],
+      "test_tasks": [
+        "achromat-000",
+        "achromat-001",
+        "achromat-002"
+      ],
+      "model": {
+        "centre": [
+          0.526090615492703,
+          0.13901188919659244,
+          0.02220145603568238
+        ],
+        "spread": [
+          0.487125935852544,
+          0.7580922714122568,
+          0.05118487764882112
+        ],
+        "intercept": -0.003009051159578876,
+        "coefficients": [
+          -0.0031572481938758443,
+          0.004192367499154301,
+          -0.0038676932212484178
+        ],
+        "ridge_strength": 1.0
+      },
+      "training_selected_constant": "physical"
+    },
+    {
+      "held_out_family": "aspheric_singlet",
+      "training_tasks": [
+        "achromat-000",
+        "achromat-001",
+        "achromat-002",
+        "double_gauss-000",
+        "double_gauss-001",
+        "double_gauss-002",
+        "petzval-000",
+        "petzval-001",
+        "petzval-002",
+        "retrofocus-000",
+        "retrofocus-001",
+        "retrofocus-002",
+        "telephoto-000",
+        "telephoto-001",
+        "telephoto-002",
+        "tessar-000",
+        "tessar-001",
+        "tessar-002",
+        "triplet-000",
+        "triplet-001",
+        "triplet-002"
+      ],
+      "test_tasks": [
+        "aspheric_singlet-000",
+        "aspheric_singlet-001",
+        "aspheric_singlet-002"
+      ],
+      "model": {
+        "centre": [
+          0.5282565206661689,
+          0.10105353385116304,
+          0.022303139191893775
+        ],
+        "spread": [
+          0.48487459537868427,
+          0.7632866524338742,
+          0.051141461481023526
+        ],
+        "intercept": -0.003009051161275825,
+        "coefficients": [
+          -0.0034089780675337186,
+          0.0042544098814551665,
+          -0.00401301541048122
+        ],
+        "ridge_strength": 1.0
+      },
+      "training_selected_constant": "physical"
+    },
+    {
+      "held_out_family": "double_gauss",
+      "training_tasks": [
+        "achromat-000",
+        "achromat-001",
+        "achromat-002",
+        "aspheric_singlet-000",
+        "aspheric_singlet-001",
+        "aspheric_singlet-002",
+        "petzval-000",
+        "petzval-001",
+        "petzval-002",
+        "retrofocus-000",
+        "retrofocus-001",
+        "retrofocus-002",
+        "telephoto-000",
+        "telephoto-001",
+        "telephoto-002",
+        "tessar-000",
+        "tessar-001",
+        "tessar-002",
+        "triplet-000",
+        "triplet-001",
+        "triplet-002"
+      ],
+      "test_tasks": [
+        "double_gauss-000",
+        "double_gauss-001",
+        "double_gauss-002"
+      ],
+      "model": {
+        "centre": [
+          0.4330828483776182,
+          0.03947582384739977,
+          0.02191507556846481
+        ],
+        "spread": [
+          0.48113228723963675,
+          0.7103880698731994,
+          0.05129866143958516
+        ],
+        "intercept": -0.004903464208694477,
+        "coefficients": [
+          -0.0033642765389619474,
+          0.002679143855504174,
+          -0.003167353438426993
+        ],
+        "ridge_strength": 1.0
+      },
+      "training_selected_constant": "physical"
+    },
+    {
+      "held_out_family": "petzval",
+      "training_tasks": [
+        "achromat-000",
+        "achromat-001",
+        "achromat-002",
+        "aspheric_singlet-000",
+        "aspheric_singlet-001",
+        "aspheric_singlet-002",
+        "double_gauss-000",
+        "double_gauss-001",
+        "double_gauss-002",
+        "retrofocus-000",
+        "retrofocus-001",
+        "retrofocus-002",
+        "telephoto-000",
+        "telephoto-001",
+        "telephoto-002",
+        "tessar-000",
+        "tessar-001",
+        "tessar-002",
+        "triplet-000",
+        "triplet-001",
+        "triplet-002"
+      ],
+      "test_tasks": [
+        "petzval-000",
+        "petzval-001",
+        "petzval-002"
+      ],
+      "model": {
+        "centre": [
+          0.4348775218481401,
+          0.2133155182418714,
+          0.021365782291778653
+        ],
+        "spread": [
+          0.48320125940938,
+          0.6738255659889537,
+          0.051404855534201356
+        ],
+        "intercept": -0.003009051157836936,
+        "coefficients": [
+          -0.004477117028558835,
+          0.005782936560804565,
+          -0.0034248011080018296
+        ],
+        "ridge_strength": 1.0
+      },
+      "training_selected_constant": "physical"
+    },
+    {
+      "held_out_family": "retrofocus",
+      "training_tasks": [
+        "achromat-000",
+        "achromat-001",
+        "achromat-002",
+        "aspheric_singlet-000",
+        "aspheric_singlet-001",
+        "aspheric_singlet-002",
+        "double_gauss-000",
+        "double_gauss-001",
+        "double_gauss-002",
+        "petzval-000",
+        "petzval-001",
+        "petzval-002",
+        "telephoto-000",
+        "telephoto-001",
+        "telephoto-002",
+        "tessar-000",
+        "tessar-001",
+        "tessar-002",
+        "triplet-000",
+        "triplet-001",
+        "triplet-002"
+      ],
+      "test_tasks": [
+        "retrofocus-000",
+        "retrofocus-001",
+        "retrofocus-002"
+      ],
+      "model": {
+        "centre": [
+          0.4353317779208282,
+          0.13975572077412346,
+          0.006862055612772315
+        ],
+        "spread": [
+          0.48370956305185164,
+          0.6975788901029345,
+          0.008848326190410639
+        ],
+        "intercept": -0.0002797924649349753,
+        "coefficients": [
+          -0.0011570205227512018,
+          0.003805221060264104,
+          -0.0034449832677973737
+        ],
+        "ridge_strength": 1.0
+      },
+      "training_selected_constant": "physical"
+    },
+    {
+      "held_out_family": "telephoto",
+      "training_tasks": [
+        "achromat-000",
+        "achromat-001",
+        "achromat-002",
+        "aspheric_singlet-000",
+        "aspheric_singlet-001",
+        "aspheric_singlet-002",
+        "double_gauss-000",
+        "double_gauss-001",
+        "double_gauss-002",
+        "petzval-000",
+        "petzval-001",
+        "petzval-002",
+        "retrofocus-000",
+        "retrofocus-001",
+        "retrofocus-002",
+        "tessar-000",
+        "tessar-001",
+        "tessar-002",
+        "triplet-000",
+        "triplet-001",
+        "triplet-002"
+      ],
+      "test_tasks": [
+        "telephoto-000",
+        "telephoto-001",
+        "telephoto-002"
+      ],
+      "model": {
+        "centre": [
+          0.4333241968555243,
+          0.22213855473764146,
+          0.019391408545669984
+        ],
+        "spread": [
+          0.48141545352063353,
+          0.6746101720409633,
+          0.051613220313535095
+        ],
+        "intercept": -0.0008348457155891718,
+        "coefficients": [
+          -0.0024897838577286834,
+          0.002585682629683278,
+          -0.003839515623040324
+        ],
+        "ridge_strength": 1.0
+      },
+      "training_selected_constant": "physical"
+    },
+    {
+      "held_out_family": "tessar",
+      "training_tasks": [
+        "achromat-000",
+        "achromat-001",
+        "achromat-002",
+        "aspheric_singlet-000",
+        "aspheric_singlet-001",
+        "aspheric_singlet-002",
+        "double_gauss-000",
+        "double_gauss-001",
+        "double_gauss-002",
+        "petzval-000",
+        "petzval-001",
+        "petzval-002",
+        "retrofocus-000",
+        "retrofocus-001",
+        "retrofocus-002",
+        "telephoto-000",
+        "telephoto-001",
+        "telephoto-002",
+        "triplet-000",
+        "triplet-001",
+        "triplet-002"
+      ],
+      "test_tasks": [
+        "tessar-000",
+        "tessar-001",
+        "tessar-002"
+      ],
+      "model": {
+        "centre": [
+          0.4733623284324501,
+          0.038263509225784975,
+          0.020644600946746743
+        ],
+        "spread": [
+          0.49226400775603785,
+          0.7124864301274395,
+          0.0515295176330788
+        ],
+        "intercept": -0.0030090510982593386,
+        "coefficients": [
+          -0.0032090454715091596,
+          0.004135928706875857,
+          -0.003847230280193628
+        ],
+        "ridge_strength": 1.0
+      },
+      "training_selected_constant": "physical"
+    },
+    {
+      "held_out_family": "triplet",
+      "training_tasks": [
+        "achromat-000",
+        "achromat-001",
+        "achromat-002",
+        "aspheric_singlet-000",
+        "aspheric_singlet-001",
+        "aspheric_singlet-002",
+        "double_gauss-000",
+        "double_gauss-001",
+        "double_gauss-002",
+        "petzval-000",
+        "petzval-001",
+        "petzval-002",
+        "retrofocus-000",
+        "retrofocus-001",
+        "retrofocus-002",
+        "telephoto-000",
+        "telephoto-001",
+        "telephoto-002",
+        "tessar-000",
+        "tessar-001",
+        "tessar-002"
+      ],
+      "test_tasks": [
+        "triplet-000",
+        "triplet-001",
+        "triplet-002"
+      ],
+      "model": {
+        "centre": [
+          0.43346983506974945,
+          0.06069914765330128,
+          0.021438558672301083
+        ],
+        "spread": [
+          0.4815856587278053,
+          0.703191252974894,
+          0.05145157693828045
+        ],
+        "intercept": -0.003009051162819204,
+        "coefficients": [
+          -0.0029462816154996103,
+          0.003918587080596768,
+          -0.0037843196632438877
+        ],
+        "ridge_strength": 1.0
+      },
+      "training_selected_constant": "physical"
+    }
+  ],
+  "feature_source_revisions": [
+    "41434b2b9df1c81ee9bee0372deb328f5152dc7d"
+  ],
+  "action_source_revisions": [
+    "20df873f643f87ef801310d3d0c99ef172e386d3"
+  ],
+  "scope": "Offline full-information contextual coordinate learning; no multistep RL or commercial benchmark.",
+  "analysis_source_revision": "a233e5f86ce7ce0d5e78787c76e21ea97b38f850"
+}

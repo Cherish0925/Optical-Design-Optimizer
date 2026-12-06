@@ -15,14 +15,6 @@ from time import perf_counter, process_time
 
 import numpy as np
 
-from optical_design_optimizer.evaluators.finite_difference import (
-    FiniteDifferenceLeastSquares, FiniteDifferenceOptions,
-)
-from optical_design_optimizer.evaluators.optiland import OptilandResidualEvaluator
-from composite_step import HingePenalties
-from optiland_focal import TangentFocalGeometry
-
-
 FEATURE_NAMES = [
     "focal_cost_fraction",
     "scaled_objective_focal_gradient_cosine",
@@ -31,6 +23,13 @@ FEATURE_NAMES = [
 
 
 def measure(task, output):
+    from optical_design_optimizer.evaluators.finite_difference import (
+        FiniteDifferenceLeastSquares, FiniteDifferenceOptions,
+    )
+    from optical_design_optimizer.evaluators.optiland import OptilandResidualEvaluator
+    from composite_step import HingePenalties
+    from optiland_focal import TangentFocalGeometry
+
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     started, cpu_started = perf_counter(), process_time()
