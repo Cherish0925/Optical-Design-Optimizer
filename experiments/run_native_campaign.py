@@ -3,11 +3,37 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from time import perf_counter
 
 from optical_design_optimizer.zemax.client import WorkerClient
 from paired_retracted import argument_parser, run
+
+
+def prepared_manifest(directory):
+    """Load collected native definitions with their matching local model inputs."""
+    preparation = json.loads((directory/'result.json').read_text())
+    if preparation['stage'] != 'finished':
+        raise ValueError('Native problem preparation has not finished')
+    tasks, excluded = [], []
+    for record in preparation['tasks']:
+        if record['stage'] != 'finished':
+            excluded.append({'id': record['id'], 'preparation': record})
+            continue
+        folder = directory/record['id']
+        arguments = []
+        scale = folder/PureWindowsPath(record['physical_scales']).name
+        arguments += ['--step-scale-file', str(scale)]
+        if record.get('center_penalties'):
+            path = folder/PureWindowsPath(record['center_penalties']).name
+            definition = json.loads(path.read_text())
+            if definition['groups']:
+                arguments += ['--penalties', str(path)]
+        lens = record['source'] if record.get('profile', 'existing') == 'existing' else record['lens']
+        tasks.append({'id': record['id'], 'lens': lens, 'arguments': arguments,
+                      'prepared_task': str(folder/'task.json'),
+                      'boundary_model': 'available affine center aggregates; remaining native residuals'})
+    return {'tasks': tasks, 'excluded_preparations': excluded}
 
 
 def campaign(manifest, command_file, output):
@@ -63,11 +89,21 @@ def campaign(manifest, command_file, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--manifest', type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--manifest', type=Path)
+    source.add_argument('--prepared-directory', type=Path,
+                        help='Use collected task definitions, physical scales and available center models')
     parser.add_argument('--command-file', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    args = parser.parse_args()
-    result = campaign(json.loads(args.manifest.read_text()), args.command_file, args.output)
+    args, solver_arguments = parser.parse_known_args()
+    if args.prepared_directory:
+        manifest = prepared_manifest(args.prepared_directory)
+        manifest['arguments'] = solver_arguments
+    else:
+        if solver_arguments:
+            parser.error('Solver options are supplied in the manifest or with --prepared-directory')
+        manifest = json.loads(args.manifest.read_text())
+    result = campaign(manifest, args.command_file, args.output)
     print(json.dumps(result))
     return 0 if all(t['status']=='finished' for t in result['tasks']) else 1
 

@@ -21,7 +21,7 @@ python experiments/prepare_native_problems.py --manifest problems.json --output 
 
 `--install-dir` and `--net-helper` select a particular installed engine when
 needed. Each output directory contains `initial.zos`, `initial.mf`, `problem.json`,
-`geometry.json`, `physical-scales.json` and `task.json`. The original variable
+`geometry.json`, `physical-scales.json`, `center-penalties.json` and `task.json`. The original variable
 definition and merit export are retained separately. Failed preparations remain
 in the aggregate result and do not prevent independent tasks from being read.
 
@@ -85,12 +85,35 @@ phase; the preparation retains these native dependencies and the original merit.
 
 ## Running a serial campaign
 
+Preparation reuses the center-thickness exporter to describe supported affine
+aggregates from actual LDE/MCE ownership. It preserves each sum of positive
+violations before squaring. Unresolved pickup dependencies, unsupported native
+terms and negative-weight equalities remain in the original residual vector.
+The generated groups are checked against the original native residuals; this
+metadata supplies an existing solver capability and does not edit the merit.
+Run preparation from the repository so its sibling exporters are available.
+
 `experiments/run_native_campaign.py` reuses one `WorkerClient` and one optical
 application across copied lens sessions. It calls the same paired-comparison
 implementation as `paired_retracted.py`; no optimizer is duplicated. Each task
 loads its own source, runs native Automatic DLS, saves that endpoint, restores
 its original snapshot, and then runs the independent optimizer. `close_lens`
 ends each session; worker shutdown closes the application at campaign end.
+
+After collecting the preparation output on the optimizer host, this entry
+passes the physical scales and available affine center groups automatically:
+
+```sh
+python experiments/run_native_campaign.py --prepared-directory prepared \
+  --command-file worker-command.json --output results \
+  --cores 16 --reference-time-multiplier 10 --jacobian-policy secant \
+  --fd-method forward-first --fd-response-scaled --half-step-trial
+```
+
+The lens source remains on the Windows worker; collected model inputs are
+resolved beside each local task definition. Record a run that omits these model
+inputs separately as a raw-residual baseline. An explicit manifest can still
+select a particular experiment and its arguments:
 
 ```json
 {

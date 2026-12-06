@@ -151,6 +151,52 @@ def physical_scales(variables, surfaces, configured=None):
     return scales
 
 
+def affine_center_penalties(definition, description, configured):
+    """Resolve native thickness ownership and reuse the aggregate hinge exporter."""
+    from export_center_penalties import center_bound_groups
+    from export_operand_penalties import configuration_context
+
+    raw = definition.read_bytes()
+    encoding = 'utf-16' if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8-sig'
+    fields = [line.split() for line in raw.decode(encoding).splitlines()[1:]]
+    labels, _, context_error = configuration_context(description['operands'], fields)
+    variable_ids = [v['id'] for v in description['variables']]
+    result = {'variable_ids': variable_ids, 'groups': [], 'retained_native': [],
+              'scope': 'affine center-thickness aggregates from original native geometry'}
+    if context_error:
+        result['retained_native'].append({'reason': context_error})
+        return result
+    labels = [configured['initial_configuration'] if c is None else c for c in labels]
+    indices = {name: i for i, name in enumerate(variable_ids)}
+    surfaces = {}
+    for snapshot in configured['configurations']:
+        configuration = snapshot['configuration']
+        rows = []
+        for surface in snapshot['surfaces'][1:-1]:
+            number = surface['surface']
+            owners = [row for row in configured['mce']
+                      if row['type'] == 'THIC' and row['parameters'][0] == number]
+            solve = surface['thickness_solve']
+            variable = indices.get(f'LDE:{number}:3')
+            if len(owners) == 1:
+                owner = owners[0]
+                cell = next(c for c in owner['configurations']
+                            if c['configuration'] == configuration)
+                solve = cell['solve']
+                variable = indices.get(f'MCE:{owner["row_index"]}:{configuration}')
+            elif len(owners) > 1:
+                solve, variable = 'MultipleConfigurationOwners', None
+            rows.append({'surface': number, 'material': surface['material'],
+                         'thickness': surface['thickness'], 'solve': solve, 'variable': variable})
+        surfaces[configuration] = rows
+    result['groups'] = center_bound_groups(definition, description, surfaces, labels,
+                                           retained=result['retained_native'])
+    modeled = {g['source_operand_row'] for g in result['groups']}
+    result['native_residual_rows'] = [row['row'] for row in description['operands']
+                                    if row['active'] and row['weight'] != 0 and row['row'] not in modeled]
+    return result
+
+
 def spot_focal(backend):
     system, api = backend.system, backend.api
     if int(system.MCE.NumberOfConfigurations) != 1:
@@ -244,6 +290,8 @@ def prepare(backend, task, folder):
         raise ValueError('Physical scales must match the original variables')
     save(folder/'physical-scales.json', scales)
     system.MFE.SaveMeritFunction(str(folder/'initial.mf'))
+    penalties = affine_center_penalties(folder/'initial.mf', description, configured)
+    save(folder/'center-penalties.json', penalties)
     lens = folder/'initial.zos'
     system.SaveAs(str(lens))
     wavelengths = system.SystemData.Wavelengths
@@ -267,6 +315,8 @@ def prepare(backend, task, folder):
               'residual_count': description['n_residuals'], 'initial_native_mf': description['merit'],
               'negative_weight_rows': description['lagrangian_operand_rows'],
               'physical_scales': str(folder/'physical-scales.json'),
+              'center_penalties': str(folder/'center-penalties.json'),
+              'affine_center_group_count': len(penalties['groups']),
               'problem': str(folder/'problem.json'), 'definition': definition,
               'surface_types': dict(Counter(s['type'] for s in state)), 'source_unchanged': True}
     save(folder/'task.json', result)

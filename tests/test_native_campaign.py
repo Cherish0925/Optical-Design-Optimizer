@@ -88,3 +88,36 @@ def test_campaign_keeps_one_process_and_restores_each_native_start(tmp_path, mis
         np.testing.assert_allclose(report['independent']['x'], [2., -1.], atol=1e-6)
         assert report['timing']['task_wall_seconds'] >= report['independent']['elapsed_seconds']
     assert len(set(sessions)) == 2
+
+
+def test_collected_preparation_reaches_the_optimizer_with_its_center_model(tmp_path):
+    root = Path(__file__).parents[1]
+    prepared = tmp_path/'prepared'
+    folder = prepared/'first'
+    folder.mkdir(parents=True)
+    source = folder/'source.txt'
+    source.write_text('unchanged analytic fixture source')
+    (folder/'physical-scales.json').write_text('[1,1]')
+    definition = {'variable_ids': ['0', '1'], 'groups': [
+        {'residual_index': 0, 'coefficient': 1., 'residual_sign': -1.,
+         'matrix': [[-1., 0.]], 'offset': [2.]}]}
+    (folder/'center-penalties.json').write_text(json.dumps(definition))
+    task = {'stage': 'finished', 'id': 'first', 'profile': 'existing', 'source': str(source),
+            'physical_scales': 'C:/native/first/physical-scales.json',
+            'center_penalties': 'C:/native/first/center-penalties.json'}
+    (folder/'task.json').write_text(json.dumps(task))
+    (prepared/'result.json').write_text(json.dumps({'stage': 'finished', 'tasks': [task]}))
+    command = tmp_path/'command.json'
+    command.write_text(json.dumps([sys.executable, str(root/'tests/fixtures/optical_worker.py'),
+                                  str(tmp_path/'worker')]))
+    output = tmp_path/'campaign'
+    process = subprocess.run([sys.executable, str(root/'experiments/run_native_campaign.py'),
+        '--prepared-directory', str(prepared), '--command-file', str(command), '--output', str(output),
+        '--reference-time-multiplier', '1000', '--iterations', '10', '--fd-method', 'forward-first'],
+        env={**os.environ, 'PYTHONPATH': str(root/'src')}, capture_output=True, text=True, timeout=30)
+    assert process.returncode == 0, process.stderr
+    report = json.loads((output/'first/comparison.json').read_text())
+    assert report['composite_penalties'] == definition
+    assert report['independent_initial_state']['x'] == [0., 0.]
+    np.testing.assert_allclose(report['independent']['x'], [2., -1.], atol=1e-6)
+    assert source.read_text() == 'unchanged analytic fixture source'

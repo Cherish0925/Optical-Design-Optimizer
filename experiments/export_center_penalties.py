@@ -13,7 +13,8 @@ from optical_design_optimizer.zemax.zosapi import ZOSAPIBackend
 from optical_design_optimizer.zemax.merit import read_merit_export
 
 
-def center_bound_groups(definition, description, surfaces_by_configuration, row_configurations):
+def center_bound_groups(definition, description, surfaces_by_configuration, row_configurations,
+                        *, retained=None):
     """Build original center hinges from native per-configuration affine cells.
 
     Each surface supplies material, thickness, Fixed/Variable solve and its
@@ -36,7 +37,11 @@ def center_bound_groups(definition, description, surfaces_by_configuration, row_
         if kind not in {'MNCA', 'MXCA', 'MNCG', 'MXCG', 'MNCT', 'MXCT'}:
             continue
         if row['weight'] < 0:
-            raise NotImplementedError('A negative boundary weight is not a squared hinge')
+            reason = 'A negative boundary weight is not a squared hinge'
+            if retained is None:
+                raise NotImplementedError(reason)
+            retained.append({'source_operand_row': row['row'], 'type': kind, 'reason': reason})
+            continue
         configuration = row_configurations[row['row']-1]
         if configuration not in surfaces_by_configuration:
             raise ValueError('A center operand has no resolved configuration geometry')
@@ -47,6 +52,12 @@ def center_bound_groups(definition, description, surfaces_by_configuration, row_
         selected = [s for s in surfaces_by_configuration[configuration]
                     if first <= s['surface'] <= last
                     and (kind.endswith('T') or (not s['material']) == kind.endswith('A'))]
+        if any(s['solve'] not in {'Fixed', 'Variable'} for s in selected):
+            reason = 'A solved thickness requires its actual variable dependence'
+            if retained is None:
+                raise NotImplementedError(reason)
+            retained.append({'source_operand_row': row['row'], 'type': kind, 'reason': reason})
+            continue
         sign = -1. if kind.startswith('MN') else 1.
         matrix = np.zeros((len(selected), len(x)))
         offset = np.full(len(selected), -sign*row['target'])

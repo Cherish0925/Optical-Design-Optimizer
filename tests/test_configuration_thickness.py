@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from pathlib import Path
 
 from experiments.export_center_penalties import center_bound_groups
 
@@ -50,3 +51,27 @@ def test_unresolved_pickup_is_not_exported_as_a_fixed_gap(tmp_path):
     surfaces[2][2]['solve'] = 'SurfacePickup'
     with pytest.raises(NotImplementedError, match='actual variable dependence'):
         center_bound_groups(path, description, surfaces, [1, 1, 1, 2, 2, 2])
+
+
+def test_preparation_resolves_native_owners_and_retains_unmodeled_rows(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1]/'experiments'))
+    from experiments.prepare_native_problems import affine_center_penalties
+    path, description, surfaces = example(tmp_path, 'utf-16')
+    configured = {'initial_configuration': 1, 'mce': [
+        {'row_index': 0, 'type': 'THIC', 'parameters': [1, 0, 0], 'configurations': [
+            {'configuration': 1, 'solve': 'Variable'}, {'configuration': 2, 'solve': 'Variable'}]}],
+        'configurations': [
+            {'configuration': c, 'surfaces': [{}]+[
+                {'surface': row['surface'], 'material': row['material'], 'thickness': row['thickness'],
+                 'thickness_solve': 'Fixed' if row['surface'] == 1 else row['solve']}
+                for row in surfaces[c]]+[{}]} for c in (1, 2)]}
+    configured['configurations'][1]['surfaces'][3]['thickness_solve'] = 'SurfacePickup'
+    definition = affine_center_penalties(path, description, configured)
+    assert [g['source_operand_row'] for g in definition['groups']] == [2, 3, 6]
+    assert definition['native_residual_rows'] == [5]
+    assert definition['retained_native'][0]['source_operand_row'] == 5
+    for x in ([.4, 1.2, 2.5], [1.3, .2, 1.5], [.1, .3, 4.]):
+        modeled = [g['residual_sign']*g['coefficient']*np.maximum(
+            np.asarray(g['matrix'])@x+g['offset'], 0.).sum() for g in definition['groups']]
+        expected = [-(max(1-x[0], 0)+.2), 2*max(x[2]-2, 0), 4*max(x[2]-2, 0)]
+        np.testing.assert_allclose(modeled, np.asarray(expected)/np.sqrt(30), atol=1e-15)
