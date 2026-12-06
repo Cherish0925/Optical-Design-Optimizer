@@ -72,7 +72,7 @@ A public nonlinear least-squares result is useful when it isolates a mathematica
 
 ## Current state
 
-Completed public comparisons contain **261 algorithm runs and 312,107
+Completed public comparisons contain **279 algorithm runs and 332,222
 optimization forward evaluations**. Repeated methods and starts are distinct
 from independent optical designs. The experiments retain failures, regressions,
 actual computation and separate denser-pupil checks where specified.
@@ -84,6 +84,7 @@ actual computation and separate denser-pupil checks where specified.
 | [Aspheric variables](docs/asphere-comparison-20261206.md) | 27 | Physical structured LM beats TRF on six starts and loses three; sag/slope coordinates give four wins and five losses against physical coordinates. |
 | [Reflected paths](docs/reflected-path-comparison.md) | 6 | Structured LM loses all three two-mirror starts to TRF; the largest RMS spot gap is 28.17 versus 21.70 micrometres. |
 | [Nonmonotone motion](docs/nonmonotone-motion.md) | 66 | Nine wins, six losses and 18 ties over 33 matched starts, with 11.6% more forward work. The default remains monotone. |
+| [Accurate inactive subproblems](docs/inactive-composite-solve.md) | 18 | Seven wins, eight losses and three ties against the original solver; one difficult reflected spot improves from 28.17 to 25.11 micrometres. Transfer remains mixed. |
 
 Two learned decisions have also been tested. The [initial coordinate choice](docs/coordinate-policy.md)
 does not improve on a fixed choice after charging feature acquisition. The

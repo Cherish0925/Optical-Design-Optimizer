@@ -1,5 +1,14 @@
 # Research state
 
+The primary research comparison uses native OpticStudio DLS and the independent
+optimizer on the same native problem. Both preserve the original lens state,
+variables, merit weights and constraints. The native runner records actual
+accepted native merits within one, two, five and ten times the measured DLS
+time, with no extra forward calls for those prefixes. The optional accurate
+inactive and whitened active subproblem solvers now enter these direct
+comparisons. Public open-engine outcomes below remain separate from native
+claims; they explain mechanisms and do not replace Zemax evaluation.
+
 ## Latest public results
 
 Two fixed Optiland campaigns complete 126 processes across 42 starts and 14
@@ -67,6 +76,16 @@ scales and depends on residual units. No selector is enabled by default.
 Continuation preserves the solver and evaluator state: 2,208 overlapping
 optical iterations match the uninterrupted prefixes exactly. This establishes
 a usable experimental mechanism, while the learned decision remains negative.
+
+The [inactive least-squares experiment](inactive-composite-solve.md) adds 18
+completed runs and 20,115 optimization forwards. A mathematical lower-bound
+argument permits an accurate smooth solve when all modeled hinge penalties
+vanish. Complete trajectories yield seven wins, eight losses and three ties
+against the original solver; Hubble001 improves to 25.11 micrometres RMS but
+still trails its 21.70-micrometre numerical reference. The public comparison
+total is 279 runs and 332,222 optimization forwards. The related active
+whitening formulation preserves the same composite objective and is now being
+tested directly through the native Zemax entry point.
 
 ## Established
 
