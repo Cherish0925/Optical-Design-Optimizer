@@ -30,6 +30,8 @@ def main():
                         help="Override the finite-difference method's default relative step")
     parser.add_argument("--fd-response-scaled", action="store_true",
                         help="Experimentally shorten intervals using the previous measured primary Jacobian")
+    parser.add_argument("--fd-domain-contraction", action="store_true",
+                        help="Shorten a stencil when both native evaluation sides fail")
     parser.add_argument("--coordinates", type=Path,
                         help="NPZ containing a full-dimensional offset, scale, factor and variable_ids")
     parser.add_argument("--focal-map", type=Path,
@@ -51,7 +53,8 @@ def main():
     if args.coordinates and args.step_scale_file:
         parser.error("--coordinates uses dimensionless difference scales; omit --step-scale-file")
     difference_options = FiniteDifferenceOptions(method=args.fd_method, relative_step=args.fd_relative_step,
-                                                response_scaled=args.fd_response_scaled)
+                                                response_scaled=args.fd_response_scaled,
+                                                domain_contraction=args.fd_domain_contraction)
     difference_options.validate()
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"lens": args.lens, "status": "starting", "finite_difference": asdict(difference_options)}

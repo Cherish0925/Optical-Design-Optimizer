@@ -26,6 +26,7 @@ class FiniteDifferenceOptions:
     relative_step: float | None = None
     minimum_step: float = 1.0e-12
     response_scaled: bool = False
+    domain_contraction: bool = False
 
     def validate(self) -> None:
         if self.method not in {"central", "forward", "forward-first"}:
@@ -56,7 +57,9 @@ class FiniteDifferenceLeastSquares:
     change the retained column norms.
 
     An explicit ``EvaluationFailure`` at a stencil point can use the other
-    valid side. Failed calls are counted and recorded. Other exceptions retain
+    valid side. Optional domain contraction halves an unavailable interval
+    until a valid side or the last distinct floating-point neighbour is reached.
+    Failed calls are counted and recorded. Other exceptions retain
     their meaning; an unavailable derivative is never replaced by zero.
     """
 
@@ -110,7 +113,7 @@ class FiniteDifferenceLeastSquares:
 
     @property
     def last_requested_steps(self) -> Array | None:
-        """Last requested absolute intervals, before bounds and rounding."""
+        """Last requested intervals, after domain contraction but before rounding."""
         return None if self._last_requested_steps is None else self._last_requested_steps.copy()
 
     @property
@@ -209,66 +212,82 @@ class FiniteDifferenceLeastSquares:
                             "error": str(error)})
                 return samples[value]
 
-            if self._options.method == "central":
-                symmetric = min(requested, forward_room, backward_room)
-                if forward_room > 0.0 and backward_room > 0.0:
-                    plus = x.copy()
-                    minus = x.copy()
-                    plus[index] = self._point(x[index], symmetric, self._bounds.upper[index])
-                    minus[index] = self._point(x[index], -symmetric, self._bounds.lower[index])
-                    forward = float(plus[index] - x[index])
-                    backward = float(x[index] - minus[index])
-                    if forward > 0.0 and backward > 0.0:
-                        r_plus = sample(plus)
-                        r_minus = sample(minus)
-                        # Rounded coordinates need not be equidistant, notably
-                        # where the floating-point exponent changes.
-                        if r_plus is not None and r_minus is not None:
-                            weight = backward / (forward + backward)
-                            jacobian[:, index] = (
-                                weight * ((r_plus - centre) / forward)
-                                + (1.0 - weight) * ((centre - r_minus) / backward)
-                            )
-                            continue
-                        side_points = (float(plus[index]), float(minus[index]))
+            while True:
+                if self._options.method == "central":
+                    symmetric = min(requested, forward_room, backward_room)
+                    if forward_room > 0.0 and backward_room > 0.0:
+                        plus = x.copy()
+                        minus = x.copy()
+                        plus[index] = self._point(x[index], symmetric, self._bounds.upper[index])
+                        minus[index] = self._point(x[index], -symmetric, self._bounds.lower[index])
+                        forward = float(plus[index] - x[index])
+                        backward = float(x[index] - minus[index])
+                        if forward > 0.0 and backward > 0.0:
+                            r_plus = sample(plus)
+                            r_minus = sample(minus)
+                            # Rounded coordinates need not be equidistant, notably
+                            # where the floating-point exponent changes.
+                            if r_plus is not None and r_minus is not None:
+                                weight = backward / (forward + backward)
+                                jacobian[:, index] = (
+                                    weight * ((r_plus - centre) / forward)
+                                    + (1.0 - weight) * ((centre - r_minus) / backward)
+                                )
+                                break
+                            side_points = (float(plus[index]), float(minus[index]))
 
-            if side_points is None:
-                plus_value = self._point(x[index], requested, self._bounds.upper[index])
-                minus_value = self._point(x[index], -requested, self._bounds.lower[index])
-            else:
-                plus_value, minus_value = side_points
-            forward = float(plus_value - x[index])
-            backward = float(x[index] - minus_value)
-            direction = 1.0 if forward >= backward and forward > 0.0 else -1.0
-            bound = self._bounds.upper[index] if direction > 0.0 else self._bounds.lower[index]
-            first = x.copy()
-            first[index] = plus_value if direction > 0.0 else minus_value
-            first_step = float(direction * (first[index] - x[index]))
-            if first_step <= 0.0:
-                continue
-            r_first = sample(first)
-            if r_first is None:
-                direction = -direction
+                if side_points is None:
+                    plus_value = self._point(x[index], requested, self._bounds.upper[index])
+                    minus_value = self._point(x[index], -requested, self._bounds.lower[index])
+                else:
+                    plus_value, minus_value = side_points
+                forward = float(plus_value - x[index])
+                backward = float(x[index] - minus_value)
+                direction = 1.0 if forward >= backward and forward > 0.0 else -1.0
                 bound = self._bounds.upper[index] if direction > 0.0 else self._bounds.lower[index]
+                first = x.copy()
                 first[index] = plus_value if direction > 0.0 else minus_value
                 first_step = float(direction * (first[index] - x[index]))
-                r_first = sample(first) if first_step > 0.0 else None
+                if first_step <= 0.0:
+                    break
+                r_first = sample(first)
                 if r_first is None:
-                    raise EvaluationFailure(
-                        f"No valid finite-difference side for column {index} at requested interval {requested}"
-                    ) from failures[-1]
-            slope = (r_first - centre) / first_step
-            room = forward_room if direction > 0.0 else backward_room
-            if self._options.method != "forward-first" and room >= 2.0 * first_step:
-                second = x.copy()
-                second[index] = self._point(x[index], direction * 2.0 * first_step, bound)
-                second_step = float(direction * (second[index] - x[index]))
-                if second_step > first_step:
-                    r_second = sample(second)
-                    if r_second is not None:
-                        next_slope = (r_second - r_first) / (second_step - first_step)
-                        slope = slope - (first_step / second_step) * (next_slope - slope)
-            jacobian[:, index] = direction * slope
+                    direction = -direction
+                    bound = self._bounds.upper[index] if direction > 0.0 else self._bounds.lower[index]
+                    first[index] = plus_value if direction > 0.0 else minus_value
+                    first_step = float(direction * (first[index] - x[index]))
+                    r_first = sample(first) if first_step > 0.0 else None
+                    if r_first is None:
+                        # Contract the actual bounded span, not a possibly much
+                        # larger nominal request. Cached failures are never rerun.
+                        contracted = 0.5 * max(forward, backward)
+                        neighbours = (
+                            self._point(x[index], contracted, self._bounds.upper[index]),
+                            self._point(x[index], -contracted, self._bounds.lower[index]),
+                        )
+                        has_new_point = any(value != x[index] and value not in samples
+                                            for value in neighbours)
+                        if not self._options.domain_contraction or not has_new_point:
+                            raise EvaluationFailure(
+                                f"No valid finite-difference side for column {index} at requested interval {requested}"
+                            ) from failures[-1]
+                        requested = contracted
+                        self._last_requested_steps[index] = requested
+                        side_points = None
+                        continue
+                slope = (r_first - centre) / first_step
+                room = forward_room if direction > 0.0 else backward_room
+                if self._options.method != "forward-first" and room >= 2.0 * first_step:
+                    second = x.copy()
+                    second[index] = self._point(x[index], direction * 2.0 * first_step, bound)
+                    second_step = float(direction * (second[index] - x[index]))
+                    if second_step > first_step:
+                        r_second = sample(second)
+                        if r_second is not None:
+                            next_slope = (r_second - r_first) / (second_step - first_step)
+                            slope = slope - (first_step / second_step) * (next_slope - slope)
+                jacobian[:, index] = direction * slope
+                break
 
         if not np.all(np.isfinite(jacobian)):
             raise FloatingPointError("finite-difference jacobian is non-finite")

@@ -108,3 +108,62 @@ def test_rounded_longer_side_can_be_invalid_even_without_box_bounds():
     np.testing.assert_allclose(problem.jacobian(np.array([centre])), [[1.]], atol=0, rtol=0)
     assert problem.work.residual_evaluations == 3
     assert len(problem.last_domain_failures) == 1
+
+
+@pytest.mark.parametrize('method', ['central', 'forward', 'forward-first'])
+@pytest.mark.parametrize('valid_sign', [-1, 1])
+@pytest.mark.parametrize('unit', [1e-12, 1., 1e12])
+def test_contracted_domain_finds_a_narrow_valid_side_without_repeating_work(method, valid_sign, unit):
+    centre = 2.*unit
+    points = []
+    def residual(x):
+        points.append(float(x[0]))
+        displacement = (x[0]-centre)/unit
+        if not 0. <= valid_sign*displacement <= .05:
+            raise EvaluationFailure('outside the local optical domain')
+        return np.array([1.+3.*displacement])
+
+    problem = FiniteDifferenceLeastSquares(AnalyticLeastSquares(residual, None, 1),
+        FiniteDifferenceOptions(method=method, domain_contraction=True))
+    jacobian = problem.jacobian(np.array([centre]), absolute_steps=np.array([.16*unit]))
+    np.testing.assert_allclose(jacobian*unit, [[3.]], rtol=2e-13)
+    assert len(points) == len(set(points)) == problem.work.residual_evaluations
+    assert len(problem.last_domain_failures) >= 4
+    assert .019 < problem.last_requested_steps[0]/unit < .041
+
+
+@pytest.mark.parametrize('method', ['central', 'forward', 'forward-first'])
+def test_domain_contraction_stops_at_last_distinct_neighbour(method):
+    centre = 1.
+    spacing = np.spacing(centre)
+    points = []
+    def residual(x):
+        points.append(float(x[0]))
+        if x[0] != centre:
+            raise EvaluationFailure('isolated valid point')
+        return np.array([1.])
+
+    problem = FiniteDifferenceLeastSquares(AnalyticLeastSquares(residual, None, 1),
+        FiniteDifferenceOptions(method=method, domain_contraction=True))
+    with pytest.raises(EvaluationFailure, match='column 0'):
+        problem.jacobian(np.array([centre]), absolute_steps=np.array([4.*spacing]))
+    assert len(points) == len(set(points)) == problem.work.residual_evaluations < 12
+    assert np.nextafter(centre, -np.inf) in points
+    assert np.nextafter(centre, np.inf) in points
+
+
+def test_domain_contraction_uses_actual_bounded_span():
+    points = []
+    def residual(x):
+        points.append(float(x[0]))
+        assert 0 <= x[0] <= .1
+        if x[0] > .03:
+            raise EvaluationFailure('invalid bounded ray')
+        return np.array([2.*x[0]])
+
+    problem = FiniteDifferenceLeastSquares(AnalyticLeastSquares(residual, None, 1,
+        Bounds(np.zeros(1), np.array([.1]))),
+        FiniteDifferenceOptions(method='forward-first', domain_contraction=True))
+    np.testing.assert_allclose(problem.jacobian(np.zeros(1), absolute_steps=np.array([100.])), [[2.]])
+    np.testing.assert_allclose(points, [0., .1, .05, .025])
+    assert problem.work.residual_evaluations == 4

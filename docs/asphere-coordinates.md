@@ -79,6 +79,15 @@ noise, and retain failed evaluations in the work count. An available opposite
 side resolves a one-sided evaluation domain failure; it does not establish that
 a large surviving interval gives an accurate derivative.
 
+The optional `domain_contraction` experiment halves the bounded interval when
+both available sides fail. It reuses attempted points, retains failed calls in
+the cost, and stops if no closer distinct floating-point point exists. The
+paired runner exposes it as `--fd-domain-contraction`; successful original
+stencils are unchanged. This establishes availability, not derivative accuracy:
+in a transformed coordinate system, a distinct coordinate can still map to an
+unchanged or poorly aligned native vector. Native displacement and derivative
+consistency remain separate quantities to measure.
+
 ## Surface definitions determine the map
 
 An [Extended Asphere](https://ansyshelp.ansys.com/public/Views/Secured/Zemax/v251/en/OpticStudio_User_Guide/OpticStudio_Help/topics/Extended_Asphere.html)
