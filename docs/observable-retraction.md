@@ -68,7 +68,88 @@ point and pays iterative correction costs. Neither construction implies better
 optical outcomes. The analytic model here excludes reflective signed paths;
 no Mirrorzoom claim follows from this public prototype.
 
+The correction also changes every other residual. Write
+`B = D^-1 A^+`, so `Phi'(x) B = I`. On a smooth residual branch the pullback
+Hessian is
+
+\[
+\nabla^2(r_i\circ R_x)[p,p]
+=\nabla^2r_i(x)[p,p]-J_i(x)B\,\Phi''(x)[p,p].
+\]
+
+Thus removing selected-observable curvature can amplify another component's
+curvature. At a positive-part spacing boundary, a smooth Hessian does not
+describe the change: the tangent composite model is evaluated at `x+p`, while
+the actual hinge is evaluated at `R_x(p)`. A finite normal correction can cross
+that boundary. Complete-merit acceptance remains necessary in either case.
+
 Run the three arms with `experiments/run_optiland.py --observable-motion`
 `none`, `derivative` and `retract`, using the same task and `--evaluations 1500`.
 The initial study uses the three existing starts for Double Gauss, telephoto
 and retrofocus, retaining all successes, failures and regressions.
+
+## Frozen three-arm result
+
+All 27 runs completed at 1,500 actual residual evaluations, with identical
+initial variables, merit and numerical column scale within each triplet. They
+used Optiland 0.6.3 / NumPy on one shared CPU host with six single-threaded
+processes. Source `92fc898` contains the numerical implementation. Setup and
+one final verification call are outside the optimization allowance.
+
+The analytic-derivative control beats the original method on five of nine
+starts. Adding the minimum-`D`-norm retraction beats that control on two starts
+and loses on seven; against the original method it wins three and loses six.
+A tie means relative MF difference at most `1e-6`; no ties or algorithm
+exceptions occurred. These results do not support making this retraction the
+default method.
+
+| Task | Original | Current Phi derivative | Derivative + retraction | Retraction vs original |
+| --- | ---: | ---: | ---: | ---: |
+| Double Gauss 000 | 2.40000315e-5 | 2.35588179e-5 | 2.36193440e-5 | -1.586% |
+| Double Gauss 001 | 2.38902764e-5 | 2.40097997e-5 | 2.35540677e-5 | -1.407% |
+| Double Gauss 002 | 2.39384735e-5 | 2.38868183e-5 | 2.38256258e-5 | -0.471% |
+| Retrofocus 000 | 4.63919202e-5 | 4.56700869e-5 | 4.77980599e-5 | +3.031% |
+| Retrofocus 001 | 4.63353038e-5 | 4.62437831e-5 | 4.79781732e-5 | +3.546% |
+| Retrofocus 002 | 4.70552947e-5 | 4.56402658e-5 | 4.79081271e-5 | +1.812% |
+| Telephoto 000 | 5.24820763e-5 | 5.27519960e-5 | 5.33619649e-5 | +1.677% |
+| Telephoto 001 | 5.20849848e-5 | 5.30038422e-5 | 5.30934422e-5 | +1.936% |
+| Telephoto 002 | 5.18620287e-5 | 5.28789047e-5 | 5.33644156e-5 | +2.897% |
+
+The nine retraction runs made 4,391 converged endpoint requests and recorded
+201 correction-limit failures. The inner paraxial work cost 0.28–0.49 seconds
+per run; total optimization wall times were 70.6–87.9 seconds. The negative
+results persist despite inexpensive corrections.
+
+The telephoto traces expose a concrete mismatch. With the derivative control,
+the largest recorded cost error in rejected trials was focal on all 91, 99 and
+99 such trials. With retraction, spacing penalties were largest on 93, 93 and
+93 trials (the last start also had two spot-dominated trials). These counts
+exclude failed corrections without a full residual and describe the recorded
+trajectories, not matched states.
+
+For example, telephoto 000 iteration 67 had a surface-3 spacing lower target
+0.244348 mm. The composite tangent proposal placed it at 0.244347238 mm. The
+normal correction moved the actual spacing to 0.210603056 mm. Its normalized
+penalty was 2.65673e-4 instead of the predicted 5.99776e-9. Predicted cost
+reduction was 2.74418e-10 and actual reduction was -7.36911e-8. The full-merit
+rule correctly rejected the candidate. The local retraction preserved the
+focal prediction while changing the affine primitives used by the hinge model.
+
+On the coupled analytic problem
+`r=[x0+x1^2, x1+x2^2, x0-0.3, x2-0.8]` from `[0.2,0.4,0.3]`, selecting the
+first two residuals as free observables gives the same final merit
+0.336934799693606 in all arms. Residual calls were 98, 94 and 24; exact
+Jacobian calls were 10, 2 and 6. The first two arms ended at the damping limit,
+the retraction arm at the gradient condition. Wall times were 10.3, 13.6 and
+11.2 ms, so fewer residual calls alone do not establish a speedup on a cheap
+analytic problem.
+
+[Optical data](data/observable-retraction-20261206/public27.json) retain every
+endpoint, cost, failure and selected-trial model-error summary;
+[analytic data](data/observable-retraction-20261206/analytic.json) retain the
+complete final states and work. `experiments/summarize_observable_retraction.py`
+reconstructs the selected full/half trial errors from saved native points and
+the analytic Phi oracle without more ray tracing.
+`experiments/analytic_observable_retraction.py --output DIR` reproduces the
+coupled example. All public results use the stated Optiland objective, with no
+claim of equivalence to Zemax merit.
