@@ -19,6 +19,7 @@
 - Inactive one-sided operands can have a zero residual Jacobian while a trial crosses their threshold. The composite interface can instead linearize the underlying smooth observation and retain the positive-part operation. Sum, maximum and single-primitive penalties have distinct models with the original native merit deciding acceptance.
 - A full-dimensional sag/slope coordinate wrapper preserves every allowed coefficient direction. Direct finite differences in the new coordinates are implemented; changing the damping metric is an explicit algorithm choice, not a coordinate-invariance claim. See [asphere coordinates](asphere-coordinates.md).
 - A full-dimensional focal-length coordinate is implemented for centered systems with fixed refractive indices. It substitutes one free curvature or thickness with a free focal length and retains all variable directions. Independent configuration charts can share nonpivot variables; coupled pivots require a different inverse model. Analytic tests establish this algebra, with scope and constraint transformations described in [focal coordinates](focal-coordinates.md).
+- Exact Qcon coefficient algebra preserves the complete polynomial departure and separates the base curvature/conic. Independent sag, slope and orthogonality checks cover the transformation through radial order30. Algebraic equivalence alone does not establish native floating-point or ray equivalence; see [Qcon algebra](qcon-algebra.md).
 - The optional conic-bound exporter retains COGT/COLT as affine soft penalties, including activation from a previously satisfied bound. Native edge observations retain the configured aperture mode; a matching initial value alone cannot validate their derivatives. See [the native observation model](native-observation-models.md).
 - An optional primitive-curvature experiment uses two directional probes and a shifted composite subproblem, retaining the original native objective for acceptance. Analytic tests establish geodesic equivalence for ordinary least squares, changing hinge activity and exact evaluation accounting. The option is off by default, and complete optical optimizer performance remains unestablished; see [residual curvature](residual-curvature.md).
 - No general superiority over Zemax, CODE V or another commercial system has been established.
@@ -39,14 +40,28 @@ the ongoing Zemax-based research.
 
 ## Unknown
 
-The worker must still determine, by broader direct API use:
+Current comparisons are extending from favorable individual candidates to one
+frozen solver across optical structures. The research loop uses independent
+code changes, native evaluations and mechanism-specific comparisons; it does
+not currently train a policy or value network. Shared successful mechanisms
+must retain their effect on different lenses and at matched computation cost.
 
-- which merit-operand families can be read reliably enough to define a residual vector beyond the tested sample;
+Derivative availability and accuracy are separate questions. Optional interval
+contraction can find a valid one-sided stencil after both original sides fail.
+A distinct solver coordinate can still map to an unchanged or misaligned native
+vector. Agreement of two central differences can also hide a common offset of
+both side samples from the centre. Current work separates coordinate realization,
+native primitive behavior and output rounding before revising interval selection.
+Composite rows and their underlying observations must be examined separately.
+
+Broader direct API use must still determine:
+
+- which merit-operand families can be read reliably enough to define a residual vector beyond the tested structures;
 - whether the verified residual/native-MF normalization also matches the GUI under the intended customer settings;
 - whether a useful native Jacobian is exposed for this task;
 - how variables and their admissible ranges are represented;
 - whether one automatic local-optimization run through ZOS-API reproduces the GUI result from the same initial file;
-- which time is spent in ray tracing, residual evaluation, derivative construction and optimizer logic;
+- how assignment, readback, optical calculation, serialization and derivative construction contribute to cost on each installed worker;
 - which intermediate trajectory information is exposed without changing the commercial run.
 
 ## Current hypotheses
