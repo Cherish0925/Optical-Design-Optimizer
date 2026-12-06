@@ -194,14 +194,31 @@ class ZOSAPIBackend:
             raise ValueError("Variable coordinates are not finite")
         return result
 
-    def _apply(self, x):
+    def _apply(self, x, current=None):
+        """Apply a target, optionally skipping writes equal to a live snapshot.
+
+        ``current`` must come from an engine read in this evaluation, never a
+        cached requested vector. Full readback and the original full-write
+        fallback retain behavior when setters or solves affect other cells.
+        Omitting the snapshot always uses full writes, including rollback.
+        """
         x = np.asarray(x, dtype=float)
         if x.shape != (len(self.variables),) or not np.all(np.isfinite(x)):
             raise ValueError("x must be a finite vector matching the variable map")
-        for variable, value in zip(self.variables, x):
-            variable.write(float(value))
-        actual = self._x()
+        for index, (variable, value) in enumerate(zip(self.variables, x)):
+            if current is None or value != current[index]:
+                variable.write(float(value))
+        try:
+            actual = self._x()
+        except ValueError:
+            if current is None:
+                raise
+            self._apply(x)
+            return
         if not np.allclose(x, actual, rtol=1e-12, atol=0.0):
+            if current is not None:
+                self._apply(x)
+                return
             raise ValueError("OpticStudio did not retain the requested variable values")
 
     def _operands(self):
@@ -263,7 +280,7 @@ class ZOSAPIBackend:
         started = perf_counter()
         previous = self._x()
         try:
-            self._apply(x)
+            self._apply(x, current=previous)
             calculation_started = perf_counter()
             merit, residual, operands = self._calculate(value_source)
             observations = None

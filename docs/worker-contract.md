@@ -81,6 +81,13 @@ The residual must already include the intended operand weights. Its norm must ha
 
 A Jacobian may be omitted. The Linux side can use the repository's bounds-aware finite-difference evaluator if residual vectors are available.
 
+The native adapter reads the actual variable vector before each evaluation.
+It can skip setters whose requested values exactly equal that live snapshot,
+then reads the complete vector back. A mismatch or nonfinite readback retries
+the original full-write path, retaining cross-variable solve behavior. Failure
+rollback always writes the complete previous vector. No last-request cache or
+tolerance-based suppression of small perturbations is used.
+
 ### Run reference local optimization
 
 Input identifies the session and requests the engine's default local optimizer from the session's initial state. Output includes final variables, initial and final merit, elapsed time, the settings actually used, and any exposed work counts.
