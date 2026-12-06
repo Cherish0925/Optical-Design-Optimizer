@@ -253,6 +253,16 @@ component pair reaches strict in-budget MF 0.472768681508 / 0.463701188748 with
 Its shared early points begin to diverge at call 12; the 1.918% final improvement
 combines precision and timing effects. The all-bulk path is explicitly optional.
 
+The retained-row variant removes only the ten unused RWCE API reads and keeps
+the five EFFL reads unchanged. Two fixed 200-forward runs have bitwise identical
+initial models, accepted trajectories and non-time solver histories, ending at
+native MF 0.609430549366. Runtime falls from 11.603 to 9.536 seconds (17.81%).
+At the original time allowance, this variant reaches native-verified
+0.469260569033, 0.742% below the API control and 28.37% above native DLS.
+All 373 common requested points match the earlier API timed arm. This supplies
+an observed identical-prefix acceleration, with setup and final checks separate.
+The full return at 20.2985 seconds exceeds the allowance and is not used.
+
 Four original installed problems already expose OPDX components. Their native
 component representation and a deliberately group-norm-compressed control use
 the same original native merit, variables and initial bulk precision. All four
