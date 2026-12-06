@@ -15,12 +15,15 @@ from pathlib import Path
 import numpy as np
 
 
-def intersect_even_asphere(position, direction, radius, conic, coefficients):
-    """Find a root from the vertex-plane crossing, with 70-digit arithmetic.
+def intersect_even_asphere(position, direction, radius, conic, coefficients, *,
+                          initial_distance=None):
+    """Find a root from a stated seed, with 70-digit arithmetic.
 
     Parameters 1..8 multiply radial powers 2..16. Returned accuracy refers to
     the supplied floating-point geometry; it does not add precision to that
-    native capture. Failure to converge is not proof of no intersection.
+    native capture. The default seed is the vertex-plane crossing. A different
+    seed can investigate another root but does not identify the native solver's
+    initialization. Failure to converge is not proof of no intersection.
     """
     def dec(value):
         return Decimal.from_float(float(value))
@@ -44,14 +47,15 @@ def intersect_even_asphere(position, direction, radius, conic, coefficients):
             sag = sum(terms)
             sag_q = c / (2*root) + sum((i+1)*ai*q**i for i, ai in enumerate(a))
             dq = 2 * (point[0]*d[0] + point[1]*d[1])
-            return point[2]-sag, d[2]-sag_q*dq, point, radicand, terms
+            return point[2]-sag, d[2]-sag_q*dq, point, radicand, terms, sag_q
 
         if not d[2]:
             raise ValueError('This local probe needs a finite vertex-plane crossing')
-        distance = -p[2] / d[2]
-        initial_distance = distance
+        plane_distance = -p[2] / d[2]
+        distance = plane_distance if initial_distance is None else dec(initial_distance)
+        seed_distance = distance
         for iteration in range(50):
-            residual, derivative, point, radicand, terms = value_and_derivative(distance)
+            residual, derivative, point, radicand, terms, sag_q = value_and_derivative(distance)
             if abs(residual) < Decimal('1e-55'):
                 break
             if not derivative:
@@ -59,9 +63,12 @@ def intersect_even_asphere(position, direction, radius, conic, coefficients):
             distance -= residual / derivative
         else:
             raise ValueError('The local Newton probe did not converge')
+        normal = [-2*point[0]*sag_q, -2*point[1]*sag_q, Decimal(1)]
+        normal_length = sum(value*value for value in normal).sqrt()
         return {
             'distance': float(distance),
-            'initial_plane_distance': float(initial_distance),
+            'initial_plane_distance': float(plane_distance),
+            'seed_distance': float(seed_distance),
             'newton_updates': iteration,
             'position': [float(value) for value in point],
             'equation_residual': str(residual),
@@ -69,7 +76,21 @@ def intersect_even_asphere(position, direction, radius, conic, coefficients):
             'conic_radicand': float(radicand),
             'radial_distance': float((point[0]**2 + point[1]**2).sqrt()),
             'sag_absolute_term_sum': float(sum(abs(term) for term in terms)),
+            'surface_normal': [float(value/normal_length) for value in normal],
         }
+
+
+def snell_margin(direction, normal, incident_index, transmitted_index):
+    """Return the squared transmitted normal cosine from Snell's law.
+
+    A negative value means total internal reflection at this local intersection.
+    The sign of the surface normal does not affect the result. This local test
+    does not establish that the complete optical path is valid.
+    """
+    direction = np.asarray(direction, dtype=float)
+    normal = np.asarray(normal, dtype=float)
+    cosine = np.dot(direction, normal) / (np.linalg.norm(direction)*np.linalg.norm(normal))
+    return float(1 - (incident_index/transmitted_index)**2 * (1 - cosine*cosine))
 
 
 def analyze(capture):
