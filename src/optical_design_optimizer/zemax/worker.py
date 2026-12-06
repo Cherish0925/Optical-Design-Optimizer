@@ -82,6 +82,10 @@ class Worker:
             return self.backend.run_reference(**p)
         if operation == "save":
             return self.backend.save(p["name"])
+        if operation == "close_lens":
+            self.backend.close_lens()
+            self.session = None
+            return {"closed": True, "application_retained": True}
         if operation == "close":
             self.close()
             return {"closed": True}

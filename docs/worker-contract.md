@@ -133,6 +133,14 @@ The reference run must use a fresh copy of the same initial lens used by the ind
 
 Saving is optional and writes only inside the controlled workspace. Closing releases the optical application state and any license seat held by the session.
 
+For a sequential campaign, `close_lens` closes the current session and its trace
+while retaining the optical application and license. A subsequent `open` creates
+a new session, loads another source, and establishes its own initial snapshot,
+variables and merit cache. The old session identifier is no longer usable.
+`close` and worker shutdown retain their application-release behavior. A campaign
+can therefore amortize startup while each paired comparison restores its own
+initial lens before independent optimization.
+
 ## Array transport
 
 The semantic contract is independent of serialization. JSON is adequate for control messages. Large residual vectors and Jacobians should use a compact binary representation such as NumPy arrays, MessagePack or protobuf rather than decimal JSON.

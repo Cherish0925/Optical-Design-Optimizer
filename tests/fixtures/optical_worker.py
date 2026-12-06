@@ -65,6 +65,9 @@ class AnalyticBackend:
     def close(self):
         print("fixture closed", file=sys.stderr)
 
+    def close_lens(self):
+        self.directory = None
+
 
 if __name__ == "__main__":
     serve(Worker(Path(sys.argv[1]), AnalyticBackend), sys.stdin, sys.stdout)

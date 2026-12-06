@@ -408,12 +408,20 @@ class ZOSAPIBackend:
             self.trace.write(json.dumps(data, ensure_ascii=True, allow_nan=False) + "\n")
             self.trace.flush()
 
+    def close_lens(self):
+        """Release this copied lens session while retaining the application."""
+        if self.trace is not None:
+            self.trace.close()
+            self.trace = None
+        self.variables = []
+        self.directory = None
+        self.expected_merit = None
+        self._merit_rows = None
+
     def close(self):
         try:
             if self.application is not None:
                 self.application.CloseApplication()
                 self.application = None
         finally:
-            if self.trace is not None:
-                self.trace.close()
-                self.trace = None
+            self.close_lens()

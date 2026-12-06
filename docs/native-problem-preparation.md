@@ -65,3 +65,38 @@ changes these scales with their physical dimensions. Explicit `physical_scales`
 in the task can describe other variable families; arbitrary coefficient scales
 are not inferred for unsupported dependencies. These scales choose derivative
 intervals. They do not themselves provide a full-rank asphere basis transform.
+
+## Running a serial campaign
+
+`experiments/run_native_campaign.py` reuses one `WorkerClient` and one optical
+application across copied lens sessions. It calls the same paired-comparison
+implementation as `paired_retracted.py`; no optimizer is duplicated. Each task
+loads its own source, runs native Automatic DLS, saves that endpoint, restores
+its original snapshot, and then runs the independent optimizer. `close_lens`
+ends each session; worker shutdown closes the application at campaign end.
+
+```json
+{
+  "arguments": ["--cores", "16", "--reference-time-multiplier", "10",
+                "--jacobian-policy", "secant", "--fd-method", "forward-first"],
+  "tasks": [
+    {"id":"doublet", "lens":"D:/prepared/doublet/initial.zos",
+     "arguments":["--step-scale-file","/research/doublet/physical-scales.json"]},
+    {"id":"cooke", "lens":"D:/prepared/cooke/initial.zos",
+     "arguments":["--step-scale-file","/research/cooke/physical-scales.json"]}
+  ]
+}
+```
+
+```sh
+python experiments/run_native_campaign.py --manifest campaign.json \
+  --command-file worker-command.json --output results
+```
+
+Common arguments specify one numerical method. Task arguments describe physical
+coordinates or other explicit task data. `--reference-time-multiplier` derives
+the independent allowance from that task's native optimizer time. Separate
+fields record worker/application startup and shutdown, lens open and close,
+task wall time, and the two optimizer timings. A failed optical task is retained
+and later independent tasks continue. The output directory is new for a new
+campaign; existing task results are not silently rerun or replaced.
