@@ -95,9 +95,16 @@ one-sided methods its square root. `forward-first` uses one additional residual
 call per free column, reversing direction when the available interval requires
 it and dividing by the actual representable step. The existing `forward`
 method retains its second-order one-sided stencil using two extra calls when
-room permits. Central differences remain second order, including their
-one-sided boundary fallback. A caller can choose a larger first-order step
+room permits. Central differences use a second-order one-sided stencil at an
+explicit bound. A caller can choose a larger first-order step
 when evaluator precision requires it.
+An `EvaluationFailure` at a perturbation can use the valid opposite side at
+the same interval. Previously sampled points are reused. If the second
+one-sided point fails, the available first-order slope is retained; if neither
+side is valid, the Jacobian request fails with its column and interval. Failed
+calls count toward residual work and `paired_retracted.py` records recovered
+failures in `derivative-domains.jsonl`. This does not change successful
+stencils, shrink intervals, or retry transport/programming errors.
 With `--coordinates`, the relative step is applied in those supplied coordinates.
 The experimental `paired_retracted.py --fd-response-scaled` option shortens
 subsequent intervals using the current native residual norm and the previous

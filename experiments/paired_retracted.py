@@ -198,6 +198,11 @@ def main():
                 count = 0
                 def jacobian(self, x):
                     J = super().jacobian(x)
+                    if self.last_domain_failures:
+                        with (args.output/'derivative-domains.jsonl').open('a') as stream:
+                            stream.write(json.dumps({'jacobian': self.count,
+                                'failures': self.last_domain_failures,
+                                'residual_evaluations': self.work.residual_evaluations})+'\n')
                     name = "initial-model.npz" if self.count == 0 else "last-model.npz"
                     intervals = {"finite_difference_steps": self.last_requested_steps,
                                  "finite_difference_primary_residual_count": len(active)}

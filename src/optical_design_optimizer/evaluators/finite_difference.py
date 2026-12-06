@@ -5,7 +5,7 @@ from time import perf_counter
 
 import numpy as np
 
-from ..problem import Array, Bounds, EvaluationWork, ResidualEvaluator
+from ..problem import Array, Bounds, EvaluationFailure, EvaluationWork, ResidualEvaluator
 
 
 @dataclass(frozen=True)
@@ -54,6 +54,10 @@ class FiniteDifferenceLeastSquares:
     The first Jacobian uses the ordinary geometric intervals. No additional
     residual evaluations are needed, and solver-side Jacobian updates cannot
     change the retained column norms.
+
+    An explicit ``EvaluationFailure`` at a stencil point can use the other
+    valid side. Failed calls are counted and recorded. Other exceptions retain
+    their meaning; an unavailable derivative is never replaced by zero.
     """
 
     def __init__(
@@ -87,6 +91,7 @@ class FiniteDifferenceLeastSquares:
         self._primary_residual_count = primary_residual_count
         self._response_column_norms: Array | None = None
         self._last_requested_steps: Array | None = None
+        self._last_domain_failures: list[dict] = []
         self._work = EvaluationWork()
         self._cached_x: Array | None = None
         self._cached_residual: Array | None = None
@@ -107,6 +112,11 @@ class FiniteDifferenceLeastSquares:
     def last_requested_steps(self) -> Array | None:
         """Last requested absolute intervals, before bounds and rounding."""
         return None if self._last_requested_steps is None else self._last_requested_steps.copy()
+
+    @property
+    def last_domain_failures(self) -> list[dict]:
+        """Failed stencil coordinates from the latest Jacobian request."""
+        return [dict(record) for record in self._last_domain_failures]
 
     def residual(self, x: Array) -> Array:
         value = self._call_residual(np.asarray(x, dtype=float))
@@ -173,6 +183,7 @@ class FiniteDifferenceLeastSquares:
                     response_length = residual_norm / self._response_column_norms[nonzero]
                     requested_steps[nonzero] = relative * np.minimum(natural[nonzero], response_length)
         self._last_requested_steps = requested_steps.copy()
+        self._last_domain_failures = []
 
         for index in range(self._n_variables):
             if self._bounds.lower[index] == self._bounds.upper[index]:
@@ -181,6 +192,22 @@ class FiniteDifferenceLeastSquares:
             requested = float(requested_steps[index])
             forward_room = float(self._bounds.upper[index] - x[index])
             backward_room = float(x[index] - self._bounds.lower[index])
+            samples = {}
+            failures = []
+            side_points = None
+
+            def sample(point):
+                value = float(point[index])
+                if value not in samples:
+                    try:
+                        samples[value] = self._call_residual(point)
+                    except EvaluationFailure as error:
+                        samples[value] = None
+                        failures.append(error)
+                        self._last_domain_failures.append({
+                            "column": index, "offset": value-float(x[index]),
+                            "error": str(error)})
+                return samples[value]
 
             if self._options.method == "central":
                 symmetric = min(requested, forward_room, backward_room)
@@ -192,19 +219,24 @@ class FiniteDifferenceLeastSquares:
                     forward = float(plus[index] - x[index])
                     backward = float(x[index] - minus[index])
                     if forward > 0.0 and backward > 0.0:
-                        r_plus = self._call_residual(plus)
-                        r_minus = self._call_residual(minus)
+                        r_plus = sample(plus)
+                        r_minus = sample(minus)
                         # Rounded coordinates need not be equidistant, notably
                         # where the floating-point exponent changes.
-                        weight = backward / (forward + backward)
-                        jacobian[:, index] = (
-                            weight * ((r_plus - centre) / forward)
-                            + (1.0 - weight) * ((centre - r_minus) / backward)
-                        )
-                        continue
+                        if r_plus is not None and r_minus is not None:
+                            weight = backward / (forward + backward)
+                            jacobian[:, index] = (
+                                weight * ((r_plus - centre) / forward)
+                                + (1.0 - weight) * ((centre - r_minus) / backward)
+                            )
+                            continue
+                        side_points = (float(plus[index]), float(minus[index]))
 
-            plus_value = self._point(x[index], requested, self._bounds.upper[index])
-            minus_value = self._point(x[index], -requested, self._bounds.lower[index])
+            if side_points is None:
+                plus_value = self._point(x[index], requested, self._bounds.upper[index])
+                minus_value = self._point(x[index], -requested, self._bounds.lower[index])
+            else:
+                plus_value, minus_value = side_points
             forward = float(plus_value - x[index])
             backward = float(x[index] - minus_value)
             direction = 1.0 if forward >= backward and forward > 0.0 else -1.0
@@ -214,7 +246,17 @@ class FiniteDifferenceLeastSquares:
             first_step = float(direction * (first[index] - x[index]))
             if first_step <= 0.0:
                 continue
-            r_first = self._call_residual(first)
+            r_first = sample(first)
+            if r_first is None:
+                direction = -direction
+                bound = self._bounds.upper[index] if direction > 0.0 else self._bounds.lower[index]
+                first[index] = plus_value if direction > 0.0 else minus_value
+                first_step = float(direction * (first[index] - x[index]))
+                r_first = sample(first) if first_step > 0.0 else None
+                if r_first is None:
+                    raise EvaluationFailure(
+                        f"No valid finite-difference side for column {index} at requested interval {requested}"
+                    ) from failures[-1]
             slope = (r_first - centre) / first_step
             room = forward_room if direction > 0.0 else backward_room
             if self._options.method != "forward-first" and room >= 2.0 * first_step:
@@ -222,9 +264,10 @@ class FiniteDifferenceLeastSquares:
                 second[index] = self._point(x[index], direction * 2.0 * first_step, bound)
                 second_step = float(direction * (second[index] - x[index]))
                 if second_step > first_step:
-                    r_second = self._call_residual(second)
-                    next_slope = (r_second - r_first) / (second_step - first_step)
-                    slope = slope - (first_step / second_step) * (next_slope - slope)
+                    r_second = sample(second)
+                    if r_second is not None:
+                        next_slope = (r_second - r_first) / (second_step - first_step)
+                        slope = slope - (first_step / second_step) * (next_slope - slope)
             jacobian[:, index] = direction * slope
 
         if not np.all(np.isfinite(jacobian)):
