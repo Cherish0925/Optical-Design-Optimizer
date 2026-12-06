@@ -27,7 +27,7 @@ def main():
     parser.add_argument('--task',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--method',choices=['structured','trf'],default='structured')
-    parser.add_argument('--coordinates',choices=['physical','focal'],default='physical')
+    parser.add_argument('--coordinates',choices=['physical','focal','sag-slope'],default='physical')
     parser.add_argument('--observable-motion',choices=['none','derivative','retract','retract-affine'],default='none',
                         help='Compare actual focal derivatives with optional local soft-observable motion')
     parser.add_argument('--derivative',choices=['fd','forward-ad','reverse-ad'],default='fd')
@@ -93,10 +93,18 @@ def main():
     evaluator.residual=residual
     geometry=None
     numerical=evaluator
+    numerical_x0=evaluator.x0
+    difference_scales=evaluator.step_scale
     if args.coordinates=='focal':
         from optiland_focal import TangentFocalGeometry,FocalResidual
         geometry=TangentFocalGeometry(evaluator)
         numerical=FocalResidual(evaluator,geometry)
+    elif args.coordinates=='sag-slope':
+        from optiland_shape_coordinates import shape_coordinates
+        geometry=shape_coordinates(evaluator)
+        numerical=geometry
+        numerical_x0=geometry.from_native(evaluator.x0)
+        difference_scales=np.ones(evaluator.n_variables)
 
     def native_point(point):
         return geometry.to_native(point) if geometry is not None else np.asarray(point)
@@ -110,7 +118,7 @@ def main():
         difference=FiniteDifferenceLeastSquares(numerical,
             options=FiniteDifferenceOptions(method='forward-first',relative_step=6.055454452393343e-6,
                                             response_scaled=args.method=='structured',domain_contraction=True),
-            step_scale=evaluator.step_scale)
+            step_scale=difference_scales)
     else:
         original_jacobian=evaluator.jacobian
         strategy={'forward-ad':'forward-mode','reverse-ad':'reverse-mode'}[args.derivative]
@@ -152,12 +160,12 @@ def main():
             if geometry is not None:
                 from mapped_composite import MappedHingePenalties
                 penalties=MappedHingePenalties(penalties.groups,geometry)
-            np.testing.assert_allclose(penalties.residual(evaluator.x0,initial),
+            np.testing.assert_allclose(penalties.residual(numerical_x0,initial),
                                        initial[penalties.indices],rtol=1e-13,atol=1e-15)
             def callback(record):
                 accepted.update(x=native_point(record['x']),mf=record['accepted_mf'])
                 save_record(native_record(record))
-            solution=solve(difference,evaluator.x0,[],Options(
+            solution=solve(difference,numerical_x0,[],Options(
                 iterations=100000,evaluations=args.evaluations,damping=.001,
                 jacobian_policy='secant',half_step_trial=True,seconds=args.seconds),
                 callback=callback,penalties=penalties,observables=observables,
@@ -181,7 +189,7 @@ def main():
                              'elapsed_seconds':perf_counter()-started,
                              'residual_evaluations':evaluator.work.residual_evaluations,
                              'jacobian_requests':difference.work.jacobian_requests})
-            solution=least_squares(trf_residual,evaluator.x0,jac=difference.jacobian,
+            solution=least_squares(trf_residual,numerical_x0,jac=difference.jacobian,
                 method='trf',x_scale='jac',ftol=1e-10,xtol=1e-10,gtol=1e-10,
                 max_nfev=args.evaluations,callback=callback)
             accepted.update(x=native_point(solution.x),mf=float(np.linalg.norm(solution.fun)))
@@ -206,6 +214,23 @@ def main():
     verified=original_residual(accepted['x'])
     verification_seconds=perf_counter()-verification_started
     reference=float(np.linalg.norm(initial));final=float(np.linalg.norm(verified))
+    dense_verification=None
+    if task.get('verification_pupil_rings'):
+        begun=perf_counter()
+        finer=OptilandResidualEvaluator({**task,'backend':'numpy',
+            'pupil_rings':int(task['verification_pupil_rings'])})
+        dense_verification={'pupil_rings':int(task['verification_pupil_rings']),
+            'scope':'Finer pupil integration after optimization; no feedback to the solver'}
+        try:
+            fine_initial=finer.residual(finer.x0)
+            fine_final=finer.residual(accepted['x'])
+            dense_verification.update(valid=True,
+                initial_mf=float(np.linalg.norm(fine_initial)),final_mf=float(np.linalg.norm(fine_final)),
+                initial_components=finer.components(finer.x0,fine_initial),
+                final_components=finer.components(accepted['x'],fine_final))
+        except EvaluationFailure as error:
+            dense_verification.update(valid=False,error=str(error))
+        dense_verification.update(calls=finer.work.residual_evaluations,seconds=perf_counter()-begun)
     repository=Path(__file__).resolve().parents[1]
     source=subprocess.run(['git','rev-parse','HEAD'],cwd=repository,text=True,capture_output=True)
     result={'status':status,'method':args.method,'engine':'Optiland','engine_version':evaluator.engine_version,
@@ -217,7 +242,9 @@ def main():
                                 'trial_outcomes':dict(observables.outcomes)}
                                if observables is not None else None),
             'initial_scale':trajectory[0].get('initial_scale') if trajectory else None,
-            'coordinates':args.coordinates,'focal_chart':geometry.description if geometry is not None else None,
+            'coordinates':args.coordinates,
+            'focal_chart':geometry.description if args.coordinates=='focal' else None,
+            'surface_basis':geometry.description if args.coordinates=='sag-slope' else None,
             'derivative_method':args.derivative,
             'source_revision':source.stdout.strip() if source.returncode==0 else None,
             'task':task,'initial_mf':reference,'final_mf':final,'relative_improvement':1-final/reference,
@@ -227,6 +254,7 @@ def main():
             'initial_components':evaluator.components(evaluator.x0,initial),
             'final_components':evaluator.components(accepted['x'],verified),
             'verification':{'calls':1,'seconds':verification_seconds,'mf':final},
+            'quadrature_verification':dense_verification,
             'budget':{'residual_evaluations':args.evaluations,'seconds':args.seconds},
             'trajectory':'trajectory.jsonl','evaluations':'evaluations.jsonl',
             'scope':'This is an open-engine comparison on the stated residual, not a Zemax benchmark.'}

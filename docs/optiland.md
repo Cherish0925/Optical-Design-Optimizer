@@ -159,3 +159,60 @@ actual paraxial focal length must agree with the inferred model; the existing
 chart restrictions in [focal coordinates](focal-coordinates.md) still apply.
 Comparing this option across public families tests the finite-step hypothesis,
 not a change of optical targets or a per-family algorithm choice.
+
+## Explicit aspheric design freedoms
+
+The original classical and extended task files retain their variable sets.
+New tasks can declare a conic and selected even polynomial coefficients:
+
+```json
+"surface_parameters": [
+  {"surface": 1, "conic": true, "asphere_powers": [4, 6, 8, 10, 12],
+   "reference_radius": 10.0}
+]
+```
+
+Optiland's coefficient index `j` multiplies `r**(2*j+2)`. Only listed powers
+become variables; unlisted existing coefficients remain fixed. The quadratic
+coefficient stays fixed. A spherical surface becomes an even asphere with
+zero new coefficients, preserving the nominal sag and rays while declaring
+a larger design space. A conic has scale one, and a coefficient of power `p`
+has physical scale `reference_radius**(1-p)`. The radius is a fixed coordinate
+normalization, not a newly imposed aperture or manufacturing constraint.
+
+`benchmarks/optical/optiland-shape/` contains three starts each for the aspheric
+singlet and generated aspheric Double-Gauss and Tessar variants. The singlet
+uses its existing asphere; the latter variants allow shape changes on their
+first and last curved surfaces. All three retain the original glass, fields,
+wavelengths, focal target and spacing penalties. These are extensions of known
+prescriptions, not three previously unseen lens topologies. Reference radii are
+the largest nominal sampled ray heights over all fields and wavelengths.
+
+The new tasks use twelve pupil rings. A denser twenty-four-ring integration
+evaluates the final lens afterward, with its own calls and time recorded in
+`quadrature_verification`. It supplies no optimization feedback. This matters:
+an exploratory three-ring singlet run reached merit `5.70e-17` on its training
+rays, yet the same lens gave `7.69e-4` at twelve rings and `8.30e-4` at twenty.
+The optimizer had fit too few radial samples. This probe is not a solver win;
+the denser optical problem is fixed before the new matched comparisons.
+
+`--coordinates sag-slope` uses the existing full-dimensional QR map for each
+declared coefficient block. It integrates normalized sag squared plus slope
+squared over a circular pupil, retains conic and other variables, differences
+the mapped optical residual directly, and transforms every original spacing
+penalty with the same map. This deliberately changes the step geometry; it
+does not claim damping invariance or guaranteed improvement. The physical and
+sag/slope methods must be compared on the same expanded task and budget.
+
+```bash
+PYTHONPATH=src python experiments/make_optiland_shape_tasks.py --output /tmp/shape-tasks
+PYTHONPATH=src python experiments/run_optiland.py \
+  --task benchmarks/optical/optiland-shape/aspheric_double_gauss-000.json \
+  --method structured --coordinates sag-slope --evaluations 1500 --output /tmp/shape-result
+```
+
+Native sag differences verify the polynomial power and normalization. Actual
+NumPy ray calculations preserve the nominal prescriptions; reverse AD agrees
+with independent scaled finite differences for the declared shape variables.
+These checks establish the evaluator and coordinate path, not optimizer
+superiority on this expanded design space.
