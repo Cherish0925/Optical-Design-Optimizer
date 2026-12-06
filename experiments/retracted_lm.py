@@ -367,7 +367,7 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         if evaluation_failure is not None:
             record.update(evaluation_failure=evaluation_failure,
                           evaluation_failure_stage=failure_stage,
-                          failed_trial_coordinate_x=trial_x.tolist(), residual=r.tolist())
+                          failed_trial_coordinate_x=trial_x.tolist())
         else:
             record.update(ratio=float(ratio) if np.isfinite(ratio) else None,
                           predicted_reduction=predicted, actual_reduction=actual)

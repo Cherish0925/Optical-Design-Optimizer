@@ -48,7 +48,8 @@ def test_stale_domain_failure_rebuilds_at_retained_point_without_extra_contracti
     assert first['accepted'] and failed['evaluation_failure'] and recovered['accepted']
     assert not failed['jacobian_fresh'] and recovered['jacobian_fresh']
     np.testing.assert_array_equal(failed['x'], first['x'])
-    np.testing.assert_array_equal(failed['residual'], np.arctan(first['x']))
+    assert failed['accepted_mf'] == np.linalg.norm(np.arctan(first['x']))
+    np.testing.assert_array_equal(result['residual'], np.arctan(result['x']))
     np.testing.assert_array_equal(problem.derivative_points, [[2.], first['x']])
     assert failed['failed_trial_coordinate_x'][0] < 0 <= recovered['x'][0] < first['x'][0]
     assert recovered['damping'] == failed['damping']
