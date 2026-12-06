@@ -8,12 +8,35 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 from time import perf_counter
 
 import numpy as np
 
 from optical_design_optimizer.problem import EvaluationFailure
 from inspect_native_rms_decomposition import groups, rows
+
+
+def require_objective_equivalence(native_merit, pairs):
+    """Bound total squared-cost error at the native evaluator's precision.
+
+    A relative test on each tiny RMS is ill conditioned.  Sum absolute group
+    cost differences in units of the complete original objective instead, so
+    opposite group errors cannot cancel.  The existing native residual-norm
+    contract uses rtol=1e-8; 2*rtol-rtol**2 bounds both sides of that norm test.
+    Uniform residual-unit changes cancel before any squares are formed.
+    """
+    if native_merit == 0.:
+        discrepancy = 0. if all(original==0. and not np.any(component)
+                                 for original,component in pairs) else math.inf
+    else:
+        discrepancy = math.fsum(abs(float((component/native_merit)@(component/native_merit))
+                                    -(original/native_merit)**2)
+                                for original,component in pairs)
+    relative_norm_tolerance = 1e-8
+    if not math.isfinite(discrepancy) or discrepancy > 2*relative_norm_tolerance-relative_norm_tolerance**2:
+        raise EvaluationFailure(f'Native component squared-cost discrepancy {discrepancy:.17g} exceeds the original objective precision')
+    return discrepancy
 
 
 def configure_wizard(backend):
@@ -142,18 +165,21 @@ class NativeRWCEComponents:
         self.last_evaluation.update(phase='calculate', merit_evaluations=1)
         _, _, operands = self.auxiliary._calculate(value_source)
         self.last_evaluation['phase'] = 'expand'
+        return self.expand(native_residual, native_merit, operands)
+
+    def expand(self, native_residual, native_merit, operands):
         by_row = {r['row']:r['value'] for r in operands}
         result = np.asarray(native_residual, dtype=float).copy()
-        appended, raw_components = [], []
+        appended, raw_components, pairs = [], [], []
         for group in self.components:
             values = np.array([by_row[row] for row in group['shadow_rows']], dtype=float)
             components = group['factor']*values
-            if not np.isclose(np.linalg.norm(components), abs(result[group['slot']]), rtol=1e-8, atol=1e-12):
-                raise EvaluationFailure(f'Native RWCE component norm differs at original row {group["native_row"]}')
+            pairs.append((float(result[group['slot']]),components))
             result[group['slot']] = components[0]
             appended.extend(components[1:])
             raw_components.append(values)
         result = np.r_[result, appended]
+        self.last_evaluation['relative_squared_cost_discrepancy'] = require_objective_equivalence(native_merit,pairs)
         if not np.isclose(np.linalg.norm(result), native_merit, rtol=1e-8, atol=1e-12):
             raise EvaluationFailure('Native component norm does not reproduce the original merit')
         self.last_evaluation['phase'] = 'finished'
