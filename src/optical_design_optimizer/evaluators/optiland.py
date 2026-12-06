@@ -17,8 +17,8 @@ from ..problem import Bounds, EvaluationFailure, EvaluationWork
 class OptilandResidualEvaluator:
     """Polychromatic spot residuals with focal and thickness soft constraints.
 
-    Coordinates are curvature and positive nominal axial spacings. Refractive
-    indices, surface type, apertures, fields and wavelengths remain fixed. The
+    Coordinates are curvature, positive nominal axial spacings and explicitly
+    declared surface parameters. Refractive indices, apertures, fields and wavelengths remain fixed. The
     centroid for a field includes all wavelengths, retaining lateral colour.
     No failed ray is silently discarded. One instance belongs to one process;
     Optiland's backend selection is process-global.
@@ -40,6 +40,10 @@ class OptilandResidualEvaluator:
         if name not in samples.__all__:
             raise ValueError(f"Unknown public Optiland sample {name!r}")
         self.lens = getattr(samples, name)()
+        # This declares a different public design problem when a spherical
+        # surface receives new aspheric degrees of freedom. Existing tasks
+        # retain their original surface types and variable sets.
+        shape_parameters = self._prepare_shape_parameters(task.get("surface_parameters", []))
         self.engine_version = version("optiland")
         self._work = EvaluationWork()
         self.failures = 0
@@ -100,6 +104,11 @@ class OptilandResidualEvaluator:
                 nominal.append(thickness)
                 scales.append(max(thickness, self.length*.01))
                 power.append(0.)
+        for parameter, value, scale in shape_parameters:
+            self.variables.append(parameter)
+            nominal.append(value)
+            scales.append(scale)
+            power.append(0.)
         self.nominal = np.array(nominal)
         self.step_scale = np.array(scales)
         self._power = np.array(power)
@@ -142,6 +151,52 @@ class OptilandResidualEvaluator:
     def _scalar(self, value):
         return float(np.asarray(self.be.to_numpy(value)).reshape(-1)[0])
 
+    def _prepare_shape_parameters(self, definitions):
+        """Add only explicitly selected conics and even sag coefficients.
+
+        Optiland's coefficient index j multiplies r**(2*j+2). The r**2
+        coefficient remains fixed, so the declared new polynomial variables
+        do not silently change the paraxial curvature definition.
+        """
+        from optiland.geometries.even_asphere import EvenAsphere
+
+        parameters, seen = [], set()
+        for definition in definitions:
+            number = int(definition["surface"])
+            if number in seen or not 0 < number < len(self.lens.surfaces)-1:
+                raise ValueError("Shape variables require distinct internal surfaces")
+            seen.add(number)
+            surface = self.lens.surfaces[number]
+            geometry = surface.geometry
+            if type(geometry).__name__ not in {"StandardGeometry", "EvenAsphere"}:
+                raise ValueError("Shape parameters currently support standard and even-aspheric surfaces")
+            if definition.get("conic", False):
+                parameters.append(({"kind": "conic", "surface": number},
+                                   self._scalar(geometry.k), 1.))
+            powers = definition.get("asphere_powers", [])
+            if len(set(powers)) != len(powers) or any(
+                    not isinstance(p, int) or p < 4 or p % 2 for p in powers):
+                raise ValueError("Asphere powers must be distinct even integers of at least four")
+            if not powers:
+                continue
+            radius = float(definition["reference_radius"])
+            if not np.isfinite(radius) or radius <= 0:
+                raise ValueError("Asphere coordinates need a positive fixed reference radius")
+            coefficients = list(getattr(geometry, "coefficients", []))
+            coefficients += [0.] * max(0, max(powers)//2-len(coefficients))
+            if isinstance(geometry, EvenAsphere):
+                geometry.coefficients = coefficients
+            else:
+                surface.geometry = EvenAsphere(geometry.cs, geometry.radius, geometry.k,
+                                               coefficients=coefficients)
+            for exponent in powers:
+                index = exponent//2-1
+                parameters.append(({"kind": "even_asphere", "surface": number,
+                                    "power": exponent, "coefficient_index": index,
+                                    "reference_radius": radius},
+                                   self._scalar(coefficients[index]), radius**(1-exponent)))
+        return parameters
+
     @property
     def n_variables(self):
         return len(self.variables)
@@ -177,8 +232,13 @@ class OptilandResidualEvaluator:
             if variable["kind"] == "curvature":
                 radius = self.be.inf if value == 0 else 1/value
                 self.lens.updater.set_radius(radius,variable["surface"])
-            else:
+            elif variable["kind"] == "thickness":
                 self.lens.updater.set_thickness(value,variable["surface"])
+            elif variable["kind"] == "conic":
+                self.lens.updater.set_conic(value,variable["surface"])
+            elif variable["kind"] == "even_asphere":
+                self.lens.updater.set_asphere_coeff(value,variable["surface"],
+                                                  variable["coefficient_index"])
         self.lens.updater.update()
 
     def _backend_residual(self, x):

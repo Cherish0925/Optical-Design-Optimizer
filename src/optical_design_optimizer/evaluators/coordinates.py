@@ -113,6 +113,10 @@ class LinearCoordinateResidual:
         native = self._vector(native)
         return self.factor @ ((native - self.offset) / self.scale)
 
+    def to_native_jacobian(self, coordinates: Array) -> Array:
+        self._vector(coordinates)
+        return self.scale[:, None] * np.linalg.solve(self.factor, np.eye(self.n_variables))
+
     def residual(self, coordinates: Array) -> Array:
         return self._evaluator.residual(self.to_native(coordinates))
 
