@@ -58,10 +58,13 @@ the high-level purpose is similar. Cross-engine merit numbers are not treated
 as interchangeable; exported native operands and the actual task conditions
 remain available for direct comparison.
 
-For supported single-configuration LDE variables, the initial clear radius
+For supported LDE variables, the largest initial clear radius across configurations
 `a` gives curvature scale `1/a`, spacing scale `a`, conic scale `1`, and even
 asphere coefficient scale `a**(1-p)` for radial power `p`. Changing length units
-changes these scales with their physical dimensions. Explicit `physical_scales`
+changes these scales with their physical dimensions. An MCE `THIC` variable uses
+its actual operand's surface and configuration aperture for its spacing scale.
+The configuration ownership, cell solves and per-configuration surface geometry
+are saved in `configured-geometry.json`. Explicit `physical_scales`
 in the task can describe other variable families; arbitrary coefficient scales
 are not inferred for unsupported dependencies. These scales choose derivative
 intervals. They do not themselves provide a full-rank asphere basis transform.

@@ -39,3 +39,18 @@ def test_zero_aperture_requires_explicit_physical_information():
     with pytest.raises(ValueError):
         module.physical_scales([{'id':'LDE:0:2','coordinate':'curvature'}],
                                [{'semi_diameter':0.,'type':'Standard'}])
+
+
+def test_shared_shape_and_configuration_owned_spacing_use_their_apertures():
+    configurations = {'mce': [{'type': 'THIC', 'parameters': [0, 0, 0]}],
+                      'configurations': [
+                          {'configuration': 1, 'surfaces': [{'semi_diameter': 7., 'type': 'Standard'}]},
+                          {'configuration': 2, 'surfaces': [{'semi_diameter': 11., 'type': 'Standard'}]}]}
+    variables = [{'id': 'LDE:0:2', 'coordinate': 'curvature'},
+                 {'id': 'MCE:0:1', 'coordinate': 'cell'},
+                 {'id': 'MCE:0:2', 'coordinate': 'cell'}]
+    np.testing.assert_allclose(module.physical_scales(
+        variables, configurations['configurations'][0]['surfaces'], configurations), [1/11., 7., 11.])
+    configurations['mce'][0]['type'] = 'PRAM'
+    with pytest.raises(NotImplementedError):
+        module.physical_scales(variables, configurations['configurations'][0]['surfaces'], configurations)

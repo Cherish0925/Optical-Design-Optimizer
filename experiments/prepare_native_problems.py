@@ -45,15 +45,62 @@ def geometry(system):
     return result
 
 
-def physical_scales(variables, surfaces):
+def configured_geometry(backend):
+    """Read actual configuration ownership and aperture geometry, then restore it."""
+    system = backend.system
+    mce = system.MCE
+    original = int(mce.CurrentConfiguration)
+    owners = []
+    def cell_description(cell, configuration):
+        numeric = cell.IsActive and str(cell.DataType) == 'Double'
+        return {'configuration': configuration,
+                'value': finite(cell.DoubleValue) if numeric else None,
+                'active': bool(cell.IsActive), 'data_type': str(cell.DataType),
+                'solve': str(cell.Solve)}
+    for number in range(int(mce.NumberOfRows)):
+        row = mce.GetOperandAt(number+1)
+        owners.append({'row_index': number, 'type': str(row.Type),
+                       'parameters': [int(getattr(row, f'Param{k}')) for k in (1, 2, 3)],
+                       'configurations': [cell_description(row.GetOperandCell(c), c)
+                           for c in range(1, int(mce.NumberOfConfigurations)+1)]})
+    snapshots = []
+    try:
+        for configuration in range(1, int(mce.NumberOfConfigurations)+1):
+            mce.SetCurrentConfiguration(configuration)
+            status = system.UpdateStatus()
+            snapshots.append({'configuration': configuration,
+                              'native_status': str(status) if status else None,
+                              'surfaces': geometry(system)})
+    finally:
+        mce.SetCurrentConfiguration(original)
+    return {'initial_configuration': original, 'mce': owners, 'configurations': snapshots}
+
+
+def physical_scales(variables, surfaces, configured=None):
     """A unit-consistent edge sag/spacing scale for supported native columns."""
     scales = []
     for variable in variables:
         parts = variable['id'].split(':')
-        if len(parts) != 3 or parts[0] != 'LDE':
+        if len(parts) != 3:
+            raise NotImplementedError('Supply physical scales for '+variable['id'])
+        if parts[0] == 'MCE' and configured is not None:
+            owner = configured['mce'][int(parts[1])]
+            if owner['type'] != 'THIC':
+                raise NotImplementedError('Supply physical scales for '+variable['id'])
+            snapshot = next(c for c in configured['configurations']
+                            if c['configuration'] == int(parts[2]))
+            aperture = snapshot['surfaces'][owner['parameters'][0]]['semi_diameter']
+            if aperture is None or not math.isfinite(aperture) or aperture <= 0:
+                raise ValueError('A positive initial aperture is required for '+variable['id'])
+            scales.append(aperture)
+            continue
+        if parts[0] != 'LDE':
             raise NotImplementedError('Supply physical scales for '+variable['id'])
         surface, column = surfaces[int(parts[1])], int(parts[2])
-        aperture = surface['semi_diameter']
+        apertures = ([c['surfaces'][int(parts[1])]['semi_diameter']
+                      for c in configured['configurations']] if configured is not None
+                     else [surface['semi_diameter']])
+        aperture = max(apertures) if all(a is not None for a in apertures) else None
         if aperture is None or aperture <= 0:
             raise ValueError('A positive initial aperture is required for '+variable['id'])
         if variable['coordinate'] == 'curvature':
@@ -157,12 +204,14 @@ def prepare(backend, task, folder):
     backend.directory = folder
     description = backend.describe()
     state = geometry(system)
-    scales = task.get('physical_scales') or physical_scales(variables, state)
+    configured = configured_geometry(backend)
+    save(folder/'configured-geometry.json', configured)
+    save(folder/'geometry.json', state)
+    save(folder/'problem.json', description)
+    scales = task.get('physical_scales') or physical_scales(variables, state, configured)
     if len(scales) != len(variables) or not all(math.isfinite(s) and s>0 for s in scales):
         raise ValueError('Physical scales must match the original variables')
     save(folder/'physical-scales.json', scales)
-    save(folder/'geometry.json', state)
-    save(folder/'problem.json', description)
     system.MFE.SaveMeritFunction(str(folder/'initial.mf'))
     lens = folder/'initial.zos'
     system.SaveAs(str(lens))
