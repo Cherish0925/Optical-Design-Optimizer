@@ -87,9 +87,9 @@ Implemented:
 - a composite center/edge-thickness model that preserves grouped penalties,
   with one course-sample result below default DLS within the tenfold time allowance;
 - full-dimensional asphere coordinates and sum/maximum boundary models;
-- a first comparison on an unmodified customer lens, with the independent
-  physical-scale baseline still above native DLS. Private inputs and results
-  are kept outside this repository.
+- ongoing original-start comparisons across privately supplied optical
+  structures, with inputs, settings and numerical outcomes kept outside this
+  repository.
 
 Not yet established:
 

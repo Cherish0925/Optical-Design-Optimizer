@@ -123,9 +123,13 @@ native MF. Zero-weight values are checked individually even when a satisfied
 bound hides their changes from the objective.
 The supported primitive types are listed in the exporter. Unsupported operand
 references remain native residuals and appear in `retained_boundary_rows`;
-other residual families are untouched. Configuration and conditional flow
-prevent graph extraction. Initial agreement alone does
-not validate boundary crossings or changes of the maximizing primitive.
+other residual families are untouched. Fixed positive `CONF` blocks retain
+global row references and the configuration under which each existing Value
+cell was calculated. A boundary can reference an earlier configuration's row;
+it must not silently use the current configuration instead. Conditional flow,
+implicit configuration prefixes and other dynamic state need their actual
+semantics before extraction. Initial agreement alone does not validate boundary
+crossings or changes of the maximizing primitive.
 
 A lower bound on a maximum is not the convex maximum-hinge model. `OPVA` is an
 ordinary signed equality residual. Neither is converted into a one-sided
@@ -146,12 +150,12 @@ state as the native starting state.
 
 ## Current limits
 
-The single optical sample now has a completed time-budgeted run with lower MF
-than one native Automatic run and less than ten times its optimizer time.
-This does not establish transfer to customer lenses. Larger independent runs
-still encounter smooth optical-model error and have not converged. The native
-2024 R1 benchmark, multi-configuration extraction, and high-order asphere scaling
-remain to be evaluated on the actual supplied problem definitions.
-The maximum model does not implement FTGT/full-thickness extraction or infer
-multi-configuration observation semantics; those require separate native
-verification of the primitive definitions and aggregation.
+A completed course-sample run illustrates lower MF than one native Automatic
+run within ten times its optimizer time. Broader original-start comparisons
+are private and use the configured 2026 R1 reference. Fixed configuration
+contexts, independent/shared thickness variables and full-dimensional asphere
+coordinates are implemented; performance depends on the actual optical model
+and derivative costs. A single uniformly stronger method is not established.
+The maximum model does not implement FTGT/full-thickness extraction or
+configuration-dependent native edge queries. Their actual primitive geometry
+and aggregation still need to be connected.

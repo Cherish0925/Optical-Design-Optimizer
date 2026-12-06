@@ -31,7 +31,11 @@ on the supplied customer lenses are ongoing.
 
 ## External target
 
-The first optical integration target is the configured Zemax OpticStudio release through ZOS-API on Windows. The Linux research system should call a persistent Windows worker. OptiX or another vendor SDK may be added later behind the same evaluator contract; it is not required for the first Zemax-based comparison.
+The current comparison reference is OpticStudio 2026 R1 through ZOS-API on
+Windows. Linux callers use the persistent worker. Every comparison retains
+the actual engine release and native settings. OptiX or another vendor SDK
+may be added behind the same evaluator contract; it is not a dependency of
+the ongoing Zemax-based research.
 
 ## Unknown
 
