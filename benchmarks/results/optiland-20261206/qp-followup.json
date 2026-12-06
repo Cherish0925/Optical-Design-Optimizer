@@ -1,0 +1,348 @@
+{
+  "campaign": "qp_followup",
+  "public_source_commit": "6e7c6ae38840413fc450a3be4c51fcccce7b335f",
+  "engine": "Optiland",
+  "engine_version": "0.6.3",
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "osqp": "1.1.3",
+  "metric": "Euclidean norm of the task's weighted residual vector",
+  "relative_tie_tolerance": 1e-06,
+  "budget": {
+    "residual_evaluations": 1000000,
+    "seconds": 60.0
+  },
+  "cutoff_rule": "Last owner-confirmed state with solver elapsed <=60s and its most recent matching optical evaluation completed within the CLI 60s clock; setup excluded",
+  "timing": "Single-thread BLAS/OpenMP, shared CPU hosts; each problem's methods use the same compute host. One run per method and start.",
+  "torch": "2.11.0+cu128 (CPU execution)",
+  "original_public_source_commit": "5dbc6434d27fa63a08ec921ef2e9cbea4a2076bf",
+  "change": "Allow solved-inaccurate QP solutions to enter the unchanged nonlinear optical acceptance rule; record solver accuracy. The original cohort is unchanged.",
+  "runs": [
+    {
+      "task_id": "infrared_triplet-000",
+      "method": "structured_fd",
+      "task": {
+        "family": "infrared_triplet",
+        "sample": "InfraredTriplet",
+        "variables": "curvature_and_spacing",
+        "pupil_rings": 3,
+        "focal_weight": 1.0,
+        "spacing_weight": 1.0,
+        "spacing_lower_fraction": 0.2,
+        "spacing_upper_fraction": 3.0,
+        "perturbation": {
+          "seed": 0,
+          "bending": 0.0,
+          "spacing": 0.0
+        },
+        "backend": "numpy",
+        "device": "cpu"
+      },
+      "paired_compute_group": 2,
+      "variables": 12,
+      "residuals": 343,
+      "initial_mf": 0.00012243327925334408,
+      "selected": {
+        "mf": 6.434449294535373e-06,
+        "x": [
+          0.07729674152349014,
+          0.11802263771120565,
+          0.049826148243221735,
+          4.050586572038391,
+          -0.07680392958665853,
+          1.7700000009868277,
+          -0.07233052433242736,
+          6.784138083668684,
+          0.3348791417224468,
+          0.5465451563021834,
+          0.3534795069311794,
+          0.871413363337483
+        ],
+        "solver_seconds": 59.95890833251178,
+        "evaluation_seconds": 59.98811922036111,
+        "calls": 3846,
+        "selection": "accepted_prefix_both_clocks"
+      },
+      "returned_mf": 6.434425350091741e-06,
+      "elapsed_seconds": 60.00468276254833,
+      "cpu_seconds": 59.999093812000005,
+      "setup_seconds": 4.184662957675755,
+      "work": {
+        "residual_evaluations": 3847,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 57,
+        "residual_seconds": 51.060037397779524,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 3848,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 3847
+      },
+      "status": "time_limit",
+      "failed": false,
+      "failure_kind": null,
+      "failure_message": null,
+      "evaluator_failures": 0,
+      "verification_calls_outside_budget": 1,
+      "object_conjugate": "infinite",
+      "image_scale_target": null,
+      "image_scale_normalization": null,
+      "image_scale_weight": null,
+      "original": {
+        "selected": {
+          "mf": 6.8162505159381555e-06,
+          "x": [
+            0.0783721963102663,
+            0.11844415236025864,
+            0.05070387418226436,
+            4.05342407534791,
+            -0.06982797822577128,
+            1.7700000004400234,
+            -0.0656232149442088,
+            6.734316216109276,
+            0.3471526303452961,
+            0.521328195194971,
+            0.36606328294866913,
+            0.8110337082542821
+          ],
+          "solver_seconds": 49.57404069323093,
+          "evaluation_seconds": 49.57125396747142,
+          "calls": 3094,
+          "selection": "accepted_prefix_both_clocks"
+        },
+        "work": {
+          "residual_evaluations": 3107,
+          "jacobian_evaluations": 0,
+          "jacobian_requests": 28,
+          "residual_seconds": 43.32160599902272,
+          "jacobian_seconds": 0.0,
+          "residual_requests": 3107,
+          "automatic_jacobian_forward_evaluations": 0,
+          "residual_only_evaluations": 3107
+        },
+        "status": "failed",
+        "failure_message": "osqp.interface.OSQPException: 2"
+      },
+      "qp_status_counts": {
+        "solved": 3017,
+        "solved inaccurate": 17
+      }
+    },
+    {
+      "task_id": "infrared_triplet-001",
+      "method": "structured_fd",
+      "task": {
+        "family": "infrared_triplet",
+        "sample": "InfraredTriplet",
+        "variables": "curvature_and_spacing",
+        "pupil_rings": 3,
+        "focal_weight": 1.0,
+        "spacing_weight": 1.0,
+        "spacing_lower_fraction": 0.2,
+        "spacing_upper_fraction": 3.0,
+        "perturbation": {
+          "seed": 1,
+          "bending": 0.02,
+          "spacing": 0.02
+        },
+        "backend": "numpy",
+        "device": "cpu"
+      },
+      "paired_compute_group": 3,
+      "variables": 12,
+      "residuals": 343,
+      "initial_mf": 0.008663047188850293,
+      "selected": {
+        "mf": 6.931279568242555e-06,
+        "x": [
+          0.0790339908367538,
+          0.11805053082817267,
+          0.051275890324071274,
+          4.342235236953156,
+          -0.07383280963956912,
+          1.770000000879632,
+          -0.06925120280943395,
+          6.401528326758962,
+          0.35131578924300466,
+          0.5076119875732066,
+          0.3699484538338971,
+          0.8216987370254942
+        ],
+        "solver_seconds": 59.93221187312156,
+        "evaluation_seconds": 59.956175801344216,
+        "calls": 3953,
+        "selection": "accepted_prefix_both_clocks"
+      },
+      "returned_mf": 6.931279568242555e-06,
+      "elapsed_seconds": 59.95648559834808,
+      "cpu_seconds": 59.953899523,
+      "setup_seconds": 3.846159702166915,
+      "work": {
+        "residual_evaluations": 3953,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 69,
+        "residual_seconds": 51.348138214088976,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 3953,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 3953
+      },
+      "status": "time_limit",
+      "failed": false,
+      "failure_kind": null,
+      "failure_message": null,
+      "evaluator_failures": 0,
+      "verification_calls_outside_budget": 1,
+      "object_conjugate": "infinite",
+      "image_scale_target": null,
+      "image_scale_normalization": null,
+      "image_scale_weight": null,
+      "original": {
+        "selected": {
+          "mf": 7.327521209882142e-06,
+          "x": [
+            0.08008272807489077,
+            0.11802,
+            0.05211428892497681,
+            4.347903732581479,
+            -0.06875052849649808,
+            1.7700000007043784,
+            -0.06426392606017751,
+            6.333140978918151,
+            0.3647099698359511,
+            0.4782907016828135,
+            0.38345998742847104,
+            0.7840169711195825
+          ],
+          "solver_seconds": 48.420434176921844,
+          "evaluation_seconds": 48.443722473457456,
+          "calls": 3208,
+          "selection": "accepted_prefix_both_clocks"
+        },
+        "work": {
+          "residual_evaluations": 3208,
+          "jacobian_evaluations": 0,
+          "jacobian_requests": 35,
+          "residual_seconds": 43.438301916234195,
+          "jacobian_seconds": 0.0,
+          "residual_requests": 3208,
+          "automatic_jacobian_forward_evaluations": 0,
+          "residual_only_evaluations": 3208
+        },
+        "status": "failed",
+        "failure_message": "osqp.interface.OSQPException: 2"
+      },
+      "qp_status_counts": {
+        "solved": 2905,
+        "solved inaccurate": 36
+      }
+    },
+    {
+      "task_id": "infrared_triplet-002",
+      "method": "structured_fd",
+      "task": {
+        "family": "infrared_triplet",
+        "sample": "InfraredTriplet",
+        "variables": "curvature_and_spacing",
+        "pupil_rings": 3,
+        "focal_weight": 1.0,
+        "spacing_weight": 1.0,
+        "spacing_lower_fraction": 0.2,
+        "spacing_upper_fraction": 3.0,
+        "perturbation": {
+          "seed": 2,
+          "bending": 0.02,
+          "spacing": 0.02
+        }
+      },
+      "paired_compute_group": 4,
+      "variables": 12,
+      "residuals": 343,
+      "initial_mf": 0.012626898021130952,
+      "selected": {
+        "mf": 6.8047988164963465e-06,
+        "x": [
+          0.07907884000367575,
+          0.11803493646439314,
+          0.051457738423685194,
+          4.270229216416639,
+          -0.06915613287068081,
+          1.7700000008936312,
+          -0.06473862594818859,
+          6.491716501752109,
+          0.3430526844322644,
+          0.5335806085578204,
+          0.36168648109207535,
+          0.8239425015715275
+        ],
+        "solver_seconds": 59.96834245789796,
+        "evaluation_seconds": 59.98940866300836,
+        "calls": 4266,
+        "selection": "accepted_prefix_both_clocks"
+      },
+      "returned_mf": 6.804783878869336e-06,
+      "elapsed_seconds": 60.004865983035415,
+      "cpu_seconds": 60.00122524099999,
+      "setup_seconds": 4.04981132876128,
+      "work": {
+        "residual_evaluations": 4267,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 73,
+        "residual_seconds": 51.03008223744109,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 4268,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 4267
+      },
+      "status": "time_limit",
+      "failed": false,
+      "failure_kind": null,
+      "failure_message": null,
+      "evaluator_failures": 0,
+      "verification_calls_outside_budget": 1,
+      "object_conjugate": "infinite",
+      "image_scale_target": null,
+      "image_scale_normalization": null,
+      "image_scale_weight": null,
+      "original": {
+        "selected": {
+          "mf": 8.351831056399353e-06,
+          "x": [
+            0.08361112474797475,
+            0.6454987917192605,
+            0.057121350274242616,
+            4.450513760160216,
+            -0.06262804222132891,
+            1.7700000007059333,
+            -0.057272250211714136,
+            5.588598492357298,
+            0.38917599431194766,
+            0.41583502721737725,
+            0.40608991915188003,
+            0.8037520759997968
+          ],
+          "solver_seconds": 20.85666736587882,
+          "evaluation_seconds": 20.878003721125424,
+          "calls": 1501,
+          "selection": "accepted_prefix_both_clocks"
+        },
+        "work": {
+          "residual_evaluations": 1501,
+          "jacobian_evaluations": 0,
+          "jacobian_requests": 18,
+          "residual_seconds": 18.730530440807343,
+          "jacobian_seconds": 0.0,
+          "residual_requests": 1501,
+          "automatic_jacobian_forward_evaluations": 0,
+          "residual_only_evaluations": 1501
+        },
+        "status": "failed",
+        "failure_message": "osqp.interface.OSQPException: 2"
+      },
+      "qp_status_counts": {
+        "solved": 3155,
+        "solved inaccurate": 40
+      }
+    }
+  ]
+}
