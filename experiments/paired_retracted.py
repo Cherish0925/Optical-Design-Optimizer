@@ -32,6 +32,8 @@ def main():
                         help="Experimentally shorten intervals using the previous measured primary Jacobian")
     parser.add_argument("--coordinates", type=Path,
                         help="NPZ containing a full-dimensional offset, scale, factor and variable_ids")
+    parser.add_argument("--focal-map", type=Path,
+                        help="JSON containing original variable_ids and independent paraxial maps")
     parser.add_argument("--penalties", "--center-penalties", dest="penalties", type=Path)
     parser.add_argument("--seconds", type=float, help="Optimization time budget; an in-flight evaluation completes")
     parser.add_argument("--cores", type=int, default=1)
@@ -63,7 +65,8 @@ def main():
         try:
             report["opened"] = client.request("open", lens_path=args.lens)
             session = report["opened"]["session"]
-            evaluator = ZemaxResidualEvaluator(client, session, value_source="merit_file")
+            evaluator = ZemaxResidualEvaluator(client, session, value_source="merit_file",
+                                               description=report["opened"].get("description"))
             description = evaluator.description
             (args.output / "problem.json").write_text(json.dumps(description, indent=2))
             x0 = np.array([v["value"] for v in description["variables"]])
@@ -112,14 +115,45 @@ def main():
             # require appropriate physical scales supplied by the experiment.
             scales = (np.array(json.loads(args.step_scale_file.read_text())) if args.step_scale_file
                       else np.maximum(np.abs(x0), 1e-3))
+            focal = None
+            if args.focal_map:
+                from focal_coordinates import ParaxialFocalMap, IndependentFocalMaps, FocalCoordinateResidual
+                definition = json.loads(args.focal_map.read_text())
+                if definition['variable_ids'] != [v['id'] for v in description['variables']]:
+                    raise ValueError('Focal map does not match the native variable order')
+                focal = IndependentFocalMaps([ParaxialFocalMap(
+                    entry['curvatures'], entry['thicknesses'], entry['indices'],
+                    {int(k): v for k,v in entry['curvature_slots'].items()},
+                    {int(k): v for k,v in entry['thickness_slots'].items()}, entry['pivot'])
+                    for entry in definition['maps']])
+                evaluator = FocalCoordinateResidual(evaluator, focal)
+                x0 = focal.from_native(x0)
+                initial_inverse = focal.to_native_jacobian(x0)
+                for pivot in focal.pivots:
+                    scales[pivot] /= abs(initial_inverse[pivot, pivot])
+                report['focal_coordinate'] = definition
             coordinates = None
+            linear_derivative = None
             if args.coordinates:
                 from optical_design_optimizer.evaluators import LinearCoordinateResidual
                 data = np.load(args.coordinates)
                 if data["variable_ids"].tolist() != [v["id"] for v in description["variables"]]:
                     raise ValueError("Coordinate map does not match the native variable order")
-                coordinates = LinearCoordinateResidual(evaluator, data["offset"], data["scale"], data["factor"])
-                if penalties is not None:
+                offset, coordinate_scale = data['offset'].copy(), data['scale'].copy()
+                factor = data['factor']
+                if focal is not None:
+                    offset = focal.from_native(offset)
+                    inverse = focal.to_native_jacobian(offset)
+                    for pivot in focal.pivots:
+                        coordinate_scale[pivot] /= abs(inverse[pivot, pivot])
+                    # Match the complete native tangent basis at the supplied
+                    # offset. Keeping only pivot scales would change cross
+                    # terms in the initial damping metric as well as the path.
+                    factor = ((factor / data['scale']) @ inverse) * coordinate_scale
+                    report['focal_metric'] = 'native tangent basis at coordinate offset'
+                coordinates = LinearCoordinateResidual(evaluator, offset, coordinate_scale, factor)
+                linear_derivative = coordinates.scale[:,None]*np.linalg.solve(coordinates.factor, np.eye(len(x0)))
+                if penalties is not None and focal is None:
                     for group in penalties.groups:
                         if "matrix" in group:
                             matrix = group["matrix"]
@@ -132,11 +166,30 @@ def main():
                 report["coordinates"] = str(args.coordinates)
             report["finite_difference_scales"] = scales.tolist()
 
+            def native_point(point):
+                physical = coordinates.to_native(point) if coordinates is not None else point
+                return focal.to_native(physical) if focal is not None else physical
+
+            def native_derivative(point):
+                if focal is None:
+                    return linear_derivative if coordinates is not None else np.eye(len(point))
+                chart = coordinates.to_native(point) if coordinates is not None else point
+                derivative = focal.to_native_jacobian(chart)
+                return derivative @ linear_derivative if coordinates is not None else derivative
+
+            if penalties is not None and focal is not None:
+                from mapped_composite import MappedHingePenalties
+                class NativeGeometry:
+                    to_native = staticmethod(native_point)
+                    to_native_jacobian = staticmethod(native_derivative)
+                penalties = MappedHingePenalties(penalties.groups, NativeGeometry(),
+                                                penalties.auxiliary_indices)
+
             def native_record(record):
-                if coordinates is None or "x" not in record:
+                if (coordinates is None and focal is None) or "x" not in record:
                     return record
                 return {**record, "coordinate_x": record["x"],
-                        "x": coordinates.to_native(record["x"]).tolist()}
+                        "x": native_point(record["x"]).tolist()}
 
             class Derivatives(FiniteDifferenceLeastSquares):
                 count = 0
@@ -145,7 +198,13 @@ def main():
                     name = "initial-model.npz" if self.count == 0 else "last-model.npz"
                     intervals = {"finite_difference_steps": self.last_requested_steps,
                                  "finite_difference_primary_residual_count": len(active)}
-                    if coordinates is None:
+                    if focal is not None:
+                        derivative = native_derivative(x)
+                        np.savez(args.output/name, x=native_point(x), residual=self._cached_residual,
+                                 jacobian=np.linalg.solve(derivative.T, J.T).T,
+                                 coordinate_x=x, coordinate_jacobian=J,
+                                 coordinate_native_derivative=derivative, **intervals)
+                    elif coordinates is None:
                         np.savez(args.output/name, x=x, residual=self._cached_residual, jacobian=J,
                                  **intervals)
                     else:
@@ -183,7 +242,7 @@ def main():
 
             result = solve(differenced, x0, equalities, options, progress,
                            penalties=penalties, smooth_rows=smooth_rows)
-            if coordinates is not None:
+            if coordinates is not None or focal is not None:
                 result = native_record(result)
                 result["history"] = [native_record(row) for row in result["history"]]
             report["independent"] = result

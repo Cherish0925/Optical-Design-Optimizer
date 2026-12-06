@@ -1,7 +1,10 @@
 """Keep native affine hinges when the solver uses nonlinear coordinates."""
 import numpy as np
 
-from experiments.composite_step import HingePenalties
+if __package__:
+    from .composite_step import HingePenalties
+else:
+    from composite_step import HingePenalties
 
 
 class MappedHingePenalties(HingePenalties):

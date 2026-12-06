@@ -73,6 +73,25 @@ affine in its new focal coordinate; reusing its old coefficient vector in the
 new coordinates changes the modeled constraint. The native evaluator still
 decides whether the complete trial actually improves the original objective.
 
+`paired_retracted.py --focal-map map.json` accepts the original `variable_ids`
+and a `maps` list. Each entry gives `curvatures`, `thicknesses`, `indices`,
+`curvature_slots`, `thickness_slots` and `pivot` as defined by
+`ParaxialFocalMap`. When `--coordinates` is also supplied, its offset and
+full-rank basis are native coordinates. At that offset the command transforms
+the complete basis through the focal chart, retaining the original native
+tangent basis, including shared-variable cross terms. If the old basis is
+`B = diag(s) inv(F)`, the chart factor is
+`F_chart = F diag(1/s) Dphi(z0) diag(s_chart)`. Thus
+`Dphi(z0) diag(s_chart) inv(F_chart) = B`. The initial damping geometry is
+unchanged; finite steps follow the nonlinear chart. This identity does not
+require the local metric to remain identical at later states.
+
+With `--penalties`, native affine primitives are composed with the complete
+map before their local linearization. Observed primitives already have their
+Jacobian in the current coordinates. Final vectors, saved lenses and reported
+physical Jacobians are converted back to the original variable definition;
+the directly measured coordinate Jacobian is retained alongside them.
+
 The present implementation covers fixed refractive indices, ordinary centered
 refraction, and additional variables that do not alter paraxial power. Conics
 and terms of order four or higher have that property at the axis; quadratic
