@@ -53,9 +53,17 @@ def curvature_weights(x, r, objective, equality_indices, multiplier, penalties=N
         for group in penalties.groups:
             if "feature_indices" in group:
                 indices = np.asarray(group["feature_indices"])
-                violated = penalties.violations(group, x, r) > 0
+                violations = penalties.violations(group, x, r)
+                if group["aggregation"] == "max":
+                    largest = violations.max(initial=0.)
+                    active = (violations == largest) & (largest > 0.)
+                    # At a tie no classical Hessian exists. Use the barycentric
+                    # subgradient rather than summing every positive feature.
+                    selected = active / max(1, np.count_nonzero(active))
+                else:
+                    selected = violations > 0
                 # The two signs cancel when differentiating a lower residual.
-                weights[indices] += r[group["residual_index"]] * group["coefficient"] * violated
+                weights[indices] += r[group["residual_index"]] * group["coefficient"] * selected
     return weights
 
 
@@ -127,7 +135,7 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         gradient = tangent.T @ r[obj]
         gradient_norm = float(np.max(np.abs(gradient))) if gradient.size else 0.0
         constraint = float(np.max(np.abs(r[eq]))) if eq.size else 0.0
-        if penalties is None and constraint <= o.constraint_tolerance and gradient_norm <= o.gradient_tolerance:
+        if (penalties is None or not penalties.groups) and constraint <= o.constraint_tolerance and gradient_norm <= o.gradient_tolerance:
             if not fresh:
                 J = evaluator.jacobian(x)
                 fresh = True

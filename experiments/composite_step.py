@@ -1,7 +1,7 @@
-"""Convex local model preserving sums of positive geometric violations.
+"""Convex local models preserving sums or maxima of geometric violations.
 
-For one group, r_g(x) = sign_g * a_g * sum(max(M_g x + b_g, 0)).
-The square is applied after summation, exactly as in the forward objective.
+Each group applies either sum(max(v, 0)) or max(0, v_1, ..., v_k).
+The square is applied after aggregation, exactly as in the forward objective.
 Smooth residuals are linearized. QR compresses their least-squares term;
 auxiliary residuals keep the QP free of explicit normal equations.
 """
@@ -14,12 +14,30 @@ class HingePenalties:
     def __init__(self, groups, auxiliary_indices=()):
         self.groups = []
         for g in groups:
-            self.groups.append({**g, "matrix": np.asarray(g["matrix"], dtype=float),
-                                "offset": np.asarray(g["offset"], dtype=float)}
-                               if "matrix" in g else dict(g))
-        self.indices = np.array([g["residual_index"] for g in groups], dtype=int)
+            group = {**g, "aggregation": g.get("aggregation", "sum")}
+            if group["aggregation"] not in {"sum", "max"}:
+                raise ValueError("aggregation must be sum or max")
+            if not np.isfinite(group["coefficient"]) or group["coefficient"] < 0:
+                raise ValueError("coefficient must be finite and nonnegative")
+            if "matrix" in group:
+                group["matrix"] = np.asarray(group["matrix"], dtype=float)
+                group["offset"] = np.asarray(group["offset"], dtype=float)
+                count = len(group["offset"])
+            else:
+                count = len(group["feature_indices"])
+            # An empty primitive set supplies no geometric model. Leave its
+            # native residual in the ordinary objective, including its weight.
+            # JSON cannot retain the column dimension of an empty matrix.
+            if count:
+                self.groups.append(group)
+        self.indices = np.array([g["residual_index"] for g in self.groups], dtype=int)
         observed = set(auxiliary_indices) | {i for g in groups for i in g.get("feature_indices", [])}
         self.auxiliary_indices = np.array(sorted(observed), dtype=int)
+
+    @staticmethod
+    def aggregate(g, violations):
+        positive = np.maximum(violations, 0.)
+        return positive.sum() if g["aggregation"] == "sum" else positive.max(initial=0.)
 
     def violations(self, g, x, r):
         return (g["matrix"] @ x + g["offset"] if "matrix" in g else
@@ -27,7 +45,7 @@ class HingePenalties:
 
     def residual(self, x, r=None):
         return np.array([g["residual_sign"] * g["coefficient"] *
-                         np.maximum(self.violations(g, x, r), 0).sum() for g in self.groups])
+                         self.aggregate(g, self.violations(g, x, r)) for g in self.groups])
 
     def linearized_violations(self, g, x, r, J):
         matrix = g["matrix"] if "matrix" in g else g["residual_sign"] * J[g["feature_indices"]]
@@ -37,7 +55,7 @@ class HingePenalties:
         result = r + J @ step
         for g in self.groups:
             matrix, offset = self.linearized_violations(g, x, r, J)
-            result[g["residual_index"]] = g["residual_sign"] * g["coefficient"] * np.maximum(offset + matrix @ step, 0).sum()
+            result[g["residual_index"]] = g["residual_sign"] * g["coefficient"] * self.aggregate(g, offset + matrix @ step)
         return result
 
     def step(self, x, r, J, equality_indices, scale, damping, curvature_factor=None):
@@ -58,22 +76,31 @@ class HingePenalties:
         linearized = [self.linearized_violations(g, x, r, J) for g in self.groups]
         counts = [len(offset) for matrix, offset in linearized]
         k, g = sum(counts), len(self.groups)
-        sy, su, sz, sv = slice(0, n), slice(n, n+m), slice(n+m, n+m+k), slice(n+m+k, n+m+k+g)
+        sy, su, sz = slice(0, n), slice(n, n+m), slice(n+m, n+m+k)
         size = n+m+k+g
         rows, lower, upper = [], [], []
         block = np.zeros((m, size))
         block[:, sy] = -R
         block[:, su] = np.eye(m)
         rows.append(block); lower.extend(rhs); upper.extend(rhs)
-        block = np.zeros((g, size))
-        block[:, sv] = np.eye(g)
         cursor = n+m
         for i, group in enumerate(self.groups):
-            block[i, cursor:cursor+counts[i]] = -group["coefficient"]
+            count = counts[i]
+            if group["aggregation"] == "sum":
+                block = np.zeros((1, size))
+                block[0, n+m+k+i] = 1.
+                block[0, cursor:cursor+count] = -group["coefficient"]
+                rows.append(block); lower.append(0.); upper.append(0.)
+            else:
+                # z_j >= max(v_j, 0), v_g >= a_g*z_j. Minimizing v_g^2
+                # therefore gives v_g = a_g*max(0, v_1, ..., v_k).
+                block = np.zeros((count, size))
+                block[:, n+m+k+i] = 1.
+                block[:, cursor:cursor+count] = -group["coefficient"] * np.eye(count)
+                rows.append(block); lower.extend(np.zeros(count)); upper.extend(np.full(count, np.inf))
             cursor += counts[i]
-        rows.append(block); lower.extend(np.zeros(g)); upper.extend(np.zeros(g))
-        matrix = np.vstack([matrix for matrix, offset in linearized])
-        offsets = np.concatenate([offset for matrix, offset in linearized])
+        matrix = np.vstack([matrix for matrix, offset in linearized]) if linearized else np.empty((0, n))
+        offsets = np.concatenate([offset for matrix, offset in linearized]) if linearized else np.empty(0)
         block = np.zeros((k, size))
         block[:, sy] = -matrix / scale
         block[:, sz] = np.eye(k)

@@ -42,6 +42,21 @@ The implementation uses [OSQP](https://osqp.org/docs/interfaces/python.html).
 Nonlinear equality correction and secant reuse remain in `retracted_lm.py`.
 This is a composite Gauss–Newton construction, not a claim of a new general theory.
 
+Each group may set `aggregation="max"` to model
+`r_b = s_b*a_b*max(0, v_b1, ..., v_bk)` instead. The default remains `"sum"`.
+For a maximum, the QP bounds a group variable below by every nonnegative
+primitive violation times `a_b`, and minimizes half its square. This preserves
+the maximum even when several primitives tie; replacing it with a sum would
+change the native objective. Both affine and observed primitives use the same
+aggregation in the local model. Native residuals still determine acceptance.
+
+An empty primitive group leaves its native residual in the ordinary
+least-squares block. An empty group list is an ordinary local model, retaining
+any observation exclusions and equality constraints. Neither case removes a
+native residual or changes its weight normalization. The optional curvature
+experiment uses the winning primitive for a maximum; at positive ties it uses
+a barycentric subgradient, since no classical Hessian exists there.
+
 ## Reproduction
 
 Install the optional numerical tools with `pip install -e '.[experiments]'`.
@@ -73,3 +88,6 @@ This does not establish transfer to customer lenses. Larger independent runs
 still encounter smooth optical-model error and have not converged. The native
 2024 R1 benchmark, multi-configuration extraction, and high-order asphere scaling
 remain to be evaluated on the actual supplied problem definitions.
+The maximum model does not implement FTGT/full-thickness extraction or infer
+multi-configuration observation semantics; those require separate native
+verification of the primitive definitions and aggregation.
