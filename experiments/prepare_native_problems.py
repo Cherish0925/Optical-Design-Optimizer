@@ -48,7 +48,7 @@ def geometry(system):
                 'outer_normalization_radius': finite(surface.GetCellAt(15).DoubleValue),
                 'inner_diffraction_order': finite(surface.GetCellAt(16).DoubleValue),
                 'outer_diffraction_order': finite(surface.GetCellAt(17).DoubleValue),
-                'break_at_boundary': finite(surface.GetCellAt(19).DoubleValue),
+                'break_at_boundary': int(surface.GetCellAt(19).IntegerValue),
             }
         result.append(entry)
     return result
