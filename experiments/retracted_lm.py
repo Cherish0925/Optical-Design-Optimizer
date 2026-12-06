@@ -22,7 +22,7 @@ class ResidualCurvature:
         self.scale = None
         self.matrix = None
 
-    def factor(self, scale):
+    def set_scale(self, scale):
         scale = np.asarray(scale)
         if self.matrix is None:
             self.matrix = np.zeros((len(scale), len(scale)))
@@ -30,6 +30,9 @@ class ResidualCurvature:
             ratio = self.scale / scale
             self.matrix *= ratio[:, None] * ratio[None, :]
         self.scale = scale.copy()
+
+    def factor(self, scale):
+        self.set_scale(scale)
         eigenvalues, vectors = np.linalg.eigh(self.matrix)
         positive = eigenvalues > 0
         return np.sqrt(eigenvalues[positive])[:, None] * vectors[:, positive].T * scale
@@ -41,6 +44,42 @@ class ResidualCurvature:
             return
         error = target - float(y @ self.matrix @ y)
         self.matrix += error * np.outer(y / norm2, y / norm2)
+
+
+class DerivativeCurvature(ResidualCurvature):
+    """Structured PSB updates from successive measured Jacobians.
+
+    S approximates the residual/Lagrangian Hessian omitted by Gauss--Newton.
+    Only independently measured derivatives provide a secant observation;
+    residual secant updates must never masquerade as new derivative data.
+    The symmetric interpolant retains its negative eigenvalues, while the
+    convex step uses its positive part, as in ResidualCurvature.
+    """
+    def __init__(self):
+        super().__init__()
+        self.previous_x = self.previous_jacobian = None
+
+    def observe(self, x, J, weights, scale):
+        self.set_scale(scale)
+        information = {"status": "initial"}
+        if self.previous_x is not None:
+            displacement = self.scale * (x-self.previous_x)
+            length = float(np.linalg.norm(displacement))
+            if length > 0:
+                # Normalize the secant vector before forming the rank-two
+                # update, avoiding squared tiny/large physical displacements.
+                direction = displacement / length
+                target = ((J-self.previous_jacobian).T @ weights) / self.scale / length
+                error = target-self.matrix @ direction
+                self.matrix += (np.outer(error, direction)+np.outer(direction, error)
+                                -float(error @ direction)*np.outer(direction, direction))
+                information = {"status": "updated", "metric_displacement": length,
+                               "target_norm": float(np.linalg.norm(target)),
+                               "secant_error": float(np.linalg.norm(self.matrix@direction-target))}
+            else:
+                information = {"status": "same_point"}
+        self.previous_x, self.previous_jacobian = x.copy(), J.copy()
+        return information
 
 
 def curvature_weights(x, r, objective, equality_indices, multiplier, penalties=None):
@@ -160,6 +199,7 @@ class Options:
     jacobian_policy: str = "exact"
     seconds: float | None = None
     residual_curvature: bool = False
+    derivative_curvature: bool = False
     primitive_curvature: bool = False
     half_step_trial: bool = False
     nonmonotone_memory: float = 0.0
@@ -220,16 +260,18 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         raise ValueError("nonmonotone_memory must lie in [0, 1)")
     if continuation is not None and continuation.nonmonotone_memory != o.nonmonotone_memory:
         raise ValueError("Continuation must retain the same nonmonotone memory")
-    if o.nonmonotone_memory and (len(equality_indices) or o.residual_curvature or o.primitive_curvature):
+    if o.derivative_curvature and (o.residual_curvature or o.primitive_curvature):
+        raise ValueError("Derivative secants, scalar interpolation and primitive probes are separate curvature experiments")
+    if o.nonmonotone_memory and (len(equality_indices) or o.residual_curvature or o.derivative_curvature or o.primitive_curvature):
         raise NotImplementedError("Reference-merit motion currently compares ordinary/composite least squares without equality retraction or curvature corrections")
     if retract_observables and observables is None:
         raise ValueError("Soft-observable motion requires its value and derivative model")
-    if observables is not None and (len(equality_indices) or o.primitive_curvature or o.residual_curvature):
+    if observables is not None and (len(equality_indices) or o.primitive_curvature or o.residual_curvature or o.derivative_curvature):
         raise NotImplementedError("Soft-observable comparisons currently use ordinary/composite residuals without other curvature corrections")
     if o.half_step_trial and (o.residual_curvature or o.primitive_curvature):
         raise NotImplementedError("The half-step experiment requires ordinary/composite least squares without curvature corrections")
     if (continuation is not None or state_callback is not None) and (
-            o.residual_curvature or o.primitive_curvature or observables is not None):
+            o.residual_curvature or o.derivative_curvature or o.primitive_curvature or observables is not None):
         raise NotImplementedError("Continuation currently captures ordinary/composite LM without additional stateful models")
     if o.primitive_curvature:
         if len(equality_indices):
@@ -293,6 +335,8 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
     curvature = None
     if o.residual_curvature:
         curvature = ResidualCurvature()
+    elif o.derivative_curvature:
+        curvature = DerivativeCurvature()
     if continuation is None or refresh_initial_jacobian:
         jacobian_started = perf_counter()
         J = evaluator.jacobian(x)
@@ -351,6 +395,14 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             status = "stationary"
             break
         normal = -inverse @ r[eq]
+        curvature_information = None
+        if o.derivative_curvature:
+            if fresh:
+                current_multiplier = np.linalg.lstsq(A.T, -(B.T @ r[obj]), rcond=None)[0]
+                weights = curvature_weights(x, r, obj, eq, current_multiplier, penalties)
+                curvature_information = curvature.observe(x, J, weights, scale)
+            else:
+                curvature_information = {"status": "reused_without_observation"}
         factor = curvature.factor(scale) if curvature is not None else None
         step_info = {}
         if penalties is None:
@@ -485,6 +537,8 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                         half_linear = (r+J@half_model_step if penalties is None else
                                        penalties.model(x, r, J, half_model_step))[obj]
                         half_predicted = cost-.5*float(half_linear@half_linear)
+                        if factor is not None:
+                            half_predicted -= .5*float(np.linalg.norm(factor@half_model_step)**2)
                         half_actual = cost-.5*float(half_r[obj]@half_r[obj])
                         if eq.size:
                             half_predicted -= float(multiplier @ (J[eq] @ half_model_step))
@@ -528,6 +582,8 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                           predicted_reduction=predicted, actual_reduction=actual)
         if primitive_info is not None:
             record["primitive_curvature"] = primitive_info
+        if curvature_information is not None:
+            record["derivative_curvature"] = curvature_information
         if half_info is not None:
             record["half_step_trial"] = half_info
         if observable_info is not None:
@@ -556,7 +612,7 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         poor_model_motion = bool(o.nonmonotone_memory and accepted
                                  and not (actual > 0 and ratio > 1e-4))
         refresh = bool((shortened or poor_model_motion) and not fresh)
-        if curvature is not None and evaluation_failure is None:
+        if o.residual_curvature and evaluation_failure is None:
             weights = curvature_weights(x, r, obj, eq, multiplier, penalties)
             target = 2 * float(weights @ (trial_r-r-J @ (trial_x-x)))
             curvature.update(trial_x-x, target)

@@ -68,6 +68,8 @@ def argument_parser():
                         help="Reuse a completed native_reference.py result for the identical source and engine")
     parser.add_argument("--residual-curvature", action="store_true",
                         help="Learn a quadratic correction from already evaluated steps")
+    parser.add_argument("--derivative-curvature", action="store_true",
+                        help="Fit omitted residual curvature from successive measured Jacobians")
     parser.add_argument("--half-step-trial", action="store_true",
                         help="Test one half step after a finite full-step rejection before rebuilding derivatives")
     parser.add_argument("--primitive-curvature", type=Path, metavar="MASK_JSON",
@@ -283,6 +285,7 @@ def run(args, client, *, keep_application=False):
         options = Options(iterations=args.iterations, evaluations=args.evaluations, damping=args.damping,
                           jacobian_policy=args.jacobian_policy, seconds=seconds,
                           residual_curvature=args.residual_curvature,
+                          derivative_curvature=args.derivative_curvature,
                           primitive_curvature=args.primitive_curvature is not None,
                           half_step_trial=args.half_step_trial)
         smooth_rows = None
