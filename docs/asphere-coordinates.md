@@ -54,6 +54,31 @@ for the actual allowed columns. High-order orthogonal modes can require large,
 cancelling monomial coefficients; external coordinate changes cannot remove
 rounding error inside an engine that evaluates the original representation.
 
+The QR metric controls sag and slope on the reference interval `0 <= rho <= 1`.
+It does not bound either quantity outside that interval. If an automatic clear
+aperture later grows beyond `R0`, a fixed coordinate map still preserves the
+variable space, but its physical conditioning can change substantially. A
+high-order coordinate is an entire cancelling polynomial,
+
+\[
+\phi_j(\rho)=\sum_{p\in P}(T^{-1})_{pj}\rho^p,
+\]
+
+so its extrapolation gain is not just the radius ratio raised to the highest
+power. Evaluate the actual dense column and its derivative over the enlarged
+domain. Use sufficient arithmetic precision to resolve cancellations when
+comparing the reference and current apertures. A small dimensionless coordinate
+step can then explain a large physical sag change or a ray-trace failure.
+
+Physical unit scaling alone cannot correct that changed response. A residual
+response interval based on the previous measured Jacobian can shorten the
+difference step, while keeping the original coordinates, variables and native
+objective. Its reliability still requires native checks: compare directional
+derivatives at two nearby intervals, distinguish truncation from numerical
+noise, and retain failed evaluations in the work count. An available opposite
+side resolves a one-sided evaluation domain failure; it does not establish that
+a large surviving interval gives an accurate derivative.
+
 ## Surface definitions determine the map
 
 An [Extended Asphere](https://ansyshelp.ansys.com/public/Views/Secured/Zemax/v251/en/OpticStudio_User_Guide/OpticStudio_Help/topics/Extended_Asphere.html)
