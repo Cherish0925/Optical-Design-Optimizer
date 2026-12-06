@@ -206,6 +206,8 @@ an exploratory three-ring singlet run reached merit `5.70e-17` on its training
 rays, yet the same lens gave `7.69e-4` at twelve rings and `8.30e-4` at twenty.
 The optimizer had fit too few radial samples. This probe is not a solver win;
 the denser optical problem is fixed before the new matched comparisons.
+The [probe task, physical endpoint and integration values](data/optiland-shape-20261206/quadrature-probe.json)
+are available for reproduction.
 
 `--coordinates sag-slope` uses the existing full-dimensional QR map for each
 declared coefficient block. It integrates normalized sag squared plus slope
