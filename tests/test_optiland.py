@@ -99,3 +99,46 @@ def test_hybrid_preserves_numpy_state_and_differentiates_same_residual():
     assert evaluator.work.jacobian_evaluations == 1
     assert evaluator.work.residual_seconds > 0
     assert evaluator.work.jacobian_seconds > 0
+
+
+def test_finite_conjugate_target_is_fixed_before_physical_perturbation():
+    task={'sample':'UVProjectionLens','pupil_rings':1,
+          'perturbation':{'seed':1,'bending':.02,'spacing':.02},
+          'image_scale':{'type':'transverse_magnification','target':'nominal','weight':1.}}
+    evaluator=OptilandResidualEvaluator(task)
+    target=evaluator.magnification_target
+    initial=evaluator.residual(evaluator.x0)
+    nominal=evaluator.residual(evaluator.nominal)
+    assert nominal[evaluator.n_image_residuals+1] == pytest.approx(0.,abs=1e-14)
+    assert abs(initial[evaluator.n_image_residuals+1]) > 1e-6
+    # Independently trace a paraxial marginal ray from the finite object.
+    evaluator.residual(evaluator.x0)
+    y,u=evaluator.object_distance,1.
+    wave=evaluator.lens.wavelengths.primary_wavelength.value
+    n_object=evaluator._scalar(evaluator.lens.surfaces[1].material_pre.n(wave))
+    for surface in evaluator.lens.surfaces.surfaces[1:-1]:
+        before=evaluator._scalar(surface.material_pre.n(wave))
+        after=evaluator._scalar(surface.material_post.n(wave))
+        radius=evaluator._scalar(surface.geometry.radius)
+        u=before/after*u-(after-before)/(after*radius)*y
+        index=evaluator.lens.surfaces.surfaces.index(surface)
+        y+=evaluator._scalar(evaluator.lens.surfaces.get_thickness(index))*u
+    expected=n_object/(after*u)
+    actual=evaluator.components(evaluator.x0,initial)
+    assert actual['transverse_magnification'] == pytest.approx(expected,rel=1e-11)
+    assert actual['normalized_magnification_error'] == pytest.approx((expected-target)/abs(target),rel=1e-10)
+    for group in evaluator.penalty_groups():
+        assert group['residual_index'] >= evaluator.n_image_residuals+2
+
+
+def test_magnification_automatic_derivative_includes_target_row():
+    pytest.importorskip('torch')
+    evaluator=HybridOptilandResidualEvaluator({'sample':'UVProjectionLens','pupil_rings':1,
+        'image_scale':{'type':'transverse_magnification','target':'nominal','weight':1.}})
+    point=evaluator.x0
+    derivative=evaluator.jacobian(point)
+    direction=np.random.default_rng(8).normal(size=len(point))*evaluator.step_scale
+    h=1e-5
+    expected=(evaluator.residual(point+h*direction)-evaluator.residual(point-h*direction))/(2*h)
+    row=evaluator.n_image_residuals+1
+    np.testing.assert_allclose(derivative[row]@direction,expected[row],rtol=2e-6,atol=1e-8)

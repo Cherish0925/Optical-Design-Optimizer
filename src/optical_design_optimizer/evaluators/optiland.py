@@ -50,6 +50,27 @@ class OptilandResidualEvaluator:
             raise ValueError("The current problem requires finite nonzero focal length")
         if self.lens.pickups.pickups or self.lens.solves.solves:
             raise ValueError("Dependent variables require an explicit dependency map")
+        self.object_distance = self._scalar(self.lens.surfaces.get_thickness(0))
+        self.nominal_magnification = (self._scalar(self.lens.paraxial.magnification())
+                                      if np.isfinite(self.object_distance) else None)
+        self.magnification_target = None
+        self.magnification_scale = self.magnification_weight = None
+        image_scale = task.get("image_scale")
+        if image_scale is not None:
+            if image_scale.get("type") != "transverse_magnification":
+                raise ValueError("image_scale.type must be transverse_magnification")
+            if self.nominal_magnification is None:
+                raise ValueError("Transverse magnification requires a finite object conjugate")
+            target = image_scale.get("target", "nominal")
+            self.magnification_target = (self.nominal_magnification if target == "nominal"
+                                         else float(target))
+            self.magnification_scale = float(image_scale.get("scale", abs(self.magnification_target)))
+            self.magnification_weight = float(image_scale.get("weight", 1.))
+            if (not np.isfinite(self.magnification_target)
+                or not np.isfinite(self.magnification_scale) or self.magnification_scale <= 0
+                or not np.isfinite(self.magnification_weight) or self.magnification_weight <= 0):
+                raise ValueError("Magnification target must be finite, with positive finite scale and weight")
+        self.n_target_residuals = 1+int(self.magnification_target is not None)
 
         self.variables = []
         nominal, scales, power = [], [], []
@@ -179,10 +200,14 @@ class OptilandResidualEvaluator:
         rx=be.ravel((xs-cx)*self._image_weights/self.length)
         ry=be.ravel((ys-cy)*self._image_weights/self.length)
         focal=be.reshape((self.lens.paraxial.f2()-self._focal_reference)*self.focal_weight/self.length,(1,))
+        targets=[focal]
+        if self.magnification_target is not None:
+            magnification=(self.lens.paraxial.magnification()-self.magnification_target)
+            targets.append(be.reshape(magnification*self.magnification_weight/self.magnification_scale,(1,)))
         gaps=be.stack([x[int(i)] for i in self._thickness_indices]) if len(self._thickness_indices) else be.array([])
         lower=be.maximum(be.array(self.thickness_lower)-gaps,0.)*self.spacing_weight/self.length
         upper=be.maximum(gaps-be.array(self.thickness_upper),0.)*self.spacing_weight/self.length
-        return be.concatenate((rx,ry,focal,lower,upper))
+        return be.concatenate((rx,ry,*targets,lower,upper))
 
     def residual(self, x):
         x=np.asarray(x,dtype=float)
@@ -250,7 +275,7 @@ class OptilandResidualEvaluator:
                 groups.append({"matrix":[row.tolist()],"offset":[-sign*float(threshold)],
                                "coefficient":self.spacing_weight/self.length,
                                "residual_sign":1.,"aggregation":"sum",
-                               "residual_index":self.n_image_residuals+1+offset+j})
+                               "residual_index":self.n_image_residuals+self.n_target_residuals+offset+j})
         return groups
 
     def components(self, x, residual):
@@ -261,7 +286,8 @@ class OptilandResidualEvaluator:
         upper = np.maximum(gap-self.thickness_upper, 0.)
         focal = float(residual[self.n_image_residuals])
         spot = float(np.linalg.norm(residual[:self.n_image_residuals]))
-        return {
+        spacing = residual[self.n_image_residuals+self.n_target_residuals:]
+        result = {
             "polychromatic_spot_rms_mm": spot*self.length,
             "relative_focal_error": focal/self.focal_weight if self.focal_weight else None,
             "maximum_lower_spacing_violation_mm": float(lower.max(initial=0.)),
@@ -269,10 +295,17 @@ class OptilandResidualEvaluator:
             "squared_objective": {
                 "spot": spot**2,
                 "focal": focal**2,
-                "spacing": float(np.dot(residual[self.n_image_residuals+1:],
-                                         residual[self.n_image_residuals+1:])),
+                "spacing": float(np.dot(spacing,spacing)),
             },
         }
+        if self.magnification_target is not None:
+            value = float(residual[self.n_image_residuals+1])
+            error = value/self.magnification_weight*self.magnification_scale
+            result.update(transverse_magnification=self.magnification_target+error,
+                          magnification_error=error,
+                          normalized_magnification_error=error/self.magnification_scale)
+            result['squared_objective']['magnification'] = value**2
+        return result
 
     def describe(self):
         return {"engine":"Optiland","version":self.engine_version,"task":self.task,
@@ -282,7 +315,15 @@ class OptilandResidualEvaluator:
                 "pupil_coordinates":self._pupil.tolist(),"field_weights":self._field_weights.tolist(),
                 "wavelength_weights":self._wave_weights.tolist(),
                 "spacing_lower":self.thickness_lower.tolist(),"spacing_upper":self.thickness_upper.tolist(),
-                "residual_definition":"Polychromatic spot RMS / nominal |f|, focal error / nominal |f|, individual positive-part spacing penalties / nominal |f|",
+                "object_conjugate":"finite" if np.isfinite(self.object_distance) else "infinite",
+                "object_distance_mm":self.object_distance if np.isfinite(self.object_distance) else None,
+                "original_fields":self.lens.fields.to_dict(),
+                "nominal_magnification":self.nominal_magnification,
+                "image_scale_target":self.magnification_target,
+                "image_scale_normalization":self.magnification_scale,
+                "image_scale_weight":self.magnification_weight,
+                "finite_conjugate_image_scale_constrained":self.magnification_target is not None,
+                "residual_definition":"Polychromatic spot RMS / nominal |f|, focal error / nominal |f|, optional declared transverse magnification error / its fixed scale, individual positive-part spacing penalties / nominal |f|",
                 "focal_weight":self.focal_weight,"spacing_weight":self.spacing_weight,
                 "n_rays":len(self._waves)*len(self._fields)*self._rays_per_field,
                 "original_aperture":self.lens.aperture.to_dict(),

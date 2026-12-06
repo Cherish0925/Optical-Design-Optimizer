@@ -97,6 +97,51 @@ response-scaled difference policy; TRF uses fixed geometric intervals. Both
 settings are fixed across the task set. More evaluations and lower merit on
 this set alone do not establish superiority over Zemax.
 
+## Finite conjugates and the extended set
+
+An object at a finite distance needs an image-scale target in addition to spot
+size and effective focal length. The explicit task contract is:
+
+```json
+"image_scale": {
+  "type": "transverse_magnification",
+  "target": "nominal",
+  "weight": 1.0
+}
+```
+
+`target` can instead be a stated numeric design requirement. `"nominal"` reads
+the bundled prescription before perturbing its start, so all starts share the
+same target. The residual is `weight * (M - target) / scale`, where `scale`
+defaults to `abs(target)` and can be provided explicitly. Optiland's
+`lens.paraxial.magnification()` computes the transverse paraxial magnification
+from the marginal-ray angular ratio with refractive indices. It is checked
+against an independent surface-by-surface paraxial calculation and a directional
+derivative. The result exposes magnification and its remaining error separately.
+This is a soft target with a stated weight, not an assertion of exact equality.
+
+The UV projection prescription has a finite object distance and nominal
+magnification approximately -0.249982. The earlier spot/focal/spacing-only UV
+runs are computational probes on that stated objective: they allowed image
+scale to drift and cannot establish a complete projection-design improvement.
+The Optiland samples named Microscope20x and Objective60x use an infinite object
+and angular fields in their actual forward prescription; their names do not
+justify inserting literal 20x or 60x magnification targets.
+
+`benchmarks/optical/optiland-extended/` adds microscope, UV projection, infrared,
+wide-angle eye and telescope-doublet tasks. Its finite-conjugate tasks explicitly
+declare image scale. Generate additional deterministic starts with:
+
+```bash
+python experiments/make_optiland_tasks.py --collection extended --starts 3 \
+  --output /tmp/optiland-extended
+```
+
+The original 24 classical task files and their residual meanings are unchanged.
+These task definitions retain the stated fields, apertures and wavelengths;
+manufacturing specifications, distortion, telecentricity tolerances and other
+requirements beyond their explicit residuals remain outside this experiment.
+
 `--coordinates focal` uses the same paraxial focal map on every supported
 centered prescription. Its pivot is chosen from the largest initial
 `abs(df/dx) * physical_scale`, before optimization. If `z = f_chart(x)` and
