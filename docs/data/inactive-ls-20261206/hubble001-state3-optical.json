@@ -1,0 +1,195 @@
+{
+  "task": {
+    "family": "hubble_two_mirror",
+    "sample": "HubbleTelescope",
+    "variables": "curvature_and_spacing",
+    "axial_path": "signed",
+    "curvature_surfaces": [
+      2,
+      3
+    ],
+    "spacing_surfaces": [
+      2,
+      3
+    ],
+    "pupil_inner_radius": 0.14816695833333335,
+    "pupil_rings": 12,
+    "verification_pupil_rings": 24,
+    "focal_definition": "vertex_curvature",
+    "focal_weight": 1.0,
+    "spacing_weight": 1.0,
+    "spacing_lower_fraction": 0.2,
+    "spacing_upper_fraction": 3.0,
+    "surface_parameters": [
+      {
+        "surface": 2,
+        "conic": true
+      },
+      {
+        "surface": 3,
+        "conic": true
+      }
+    ],
+    "perturbation": {
+      "seed": 1,
+      "bending": 0.02,
+      "spacing": 0.02
+    }
+  },
+  "source_model_mf": 4.89075741860025e-07,
+  "proposals": [
+    {
+      "proposal": "saved_state",
+      "x": [
+        -9.143302733465272e-05,
+        -4929.844089892124,
+        -0.0008401364545999952,
+        5672.21624302245,
+        -1.0011080430887018,
+        -1.478834775914246
+      ],
+      "predicted_reduction": 0.0,
+      "valid": true,
+      "mf": 4.89075741860025e-07,
+      "actual_reduction": 0.0,
+      "actual_predicted_ratio": null,
+      "components": {
+        "polychromatic_spot_rms_mm": 0.02817080234549177,
+        "relative_focal_error": 0.0,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 2.391950812759339e-13,
+          "focal": 0.0,
+          "spacing": 0.0
+        }
+      },
+      "saved_residual_max_absolute_error": 0.0,
+      "seconds": 0.19823396624997258,
+      "cumulative_forward_calls": 1
+    },
+    {
+      "proposal": "current_qp",
+      "x": [
+        -9.143302714925615e-05,
+        -4929.844084456255,
+        -0.0008401364286479027,
+        5672.216405907673,
+        -1.0011080432774344,
+        -1.4788347792109162
+      ],
+      "predicted_reduction": 3.382645199574694e-20,
+      "valid": true,
+      "mf": 4.890756726802205e-07,
+      "actual_reduction": 3.383416182998537e-20,
+      "actual_predicted_ratio": 1.000227923231186,
+      "components": {
+        "polychromatic_spot_rms_mm": 0.02817079836072931,
+        "relative_focal_error": 4.3706211707883505e-14,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 2.3919501360760825e-13,
+          "focal": 1.9102329418543332e-27,
+          "spacing": 0.0
+        }
+      },
+      "seconds": 0.00877540884539485,
+      "cumulative_forward_calls": 2
+    },
+    {
+      "proposal": "current_damping_spectral",
+      "x": [
+        -9.066460616148137e-05,
+        -4906.309126194653,
+        -0.0007310048863598595,
+        6357.955235143878,
+        -1.0019003638300277,
+        -1.4926111689490351
+      ],
+      "predicted_reduction": 7.223449235440217e-14,
+      "valid": true,
+      "mf": 0.13224593950270824,
+      "actual_reduction": -0.008744494257357386,
+      "actual_predicted_ratio": -121057045911.73016,
+      "components": {
+        "polychromatic_spot_rms_mm": 14.183260509418893,
+        "relative_focal_error": -0.13224571026080478,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.063256923772796e-08,
+          "focal": 0.01748892788238473,
+          "spacing": 0.0
+        }
+      },
+      "seconds": 0.008354846388101578,
+      "cumulative_forward_calls": 3
+    },
+    {
+      "proposal": "zero_damping_spectral",
+      "x": [
+        -9.065060752832399e-05,
+        -4905.885805600429,
+        -0.0007290252538440607,
+        6370.3902514142865,
+        -1.0019147418316676,
+        -1.4928615152276048
+      ],
+      "predicted_reduction": 7.225745898234506e-14,
+      "valid": true,
+      "mf": 0.13641963636615112,
+      "actual_reduction": -0.009305158593016855,
+      "actual_predicted_ratio": -128777827563.6626,
+      "components": {
+        "polychromatic_spot_rms_mm": 14.73044532126237,
+        "relative_focal_error": -0.13641939666006397,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 6.540117702993462e-08,
+          "focal": 0.018610251785095875,
+          "spacing": 0.0
+        }
+      },
+      "seconds": 0.008225496858358383,
+      "cumulative_forward_calls": 4
+    },
+    {
+      "proposal": "half_current_damping_spectral",
+      "x": [
+        -9.104881674806705e-05,
+        -4918.076608043389,
+        -0.0007855706704799274,
+        6015.085739083164,
+        -1.0015042034593646,
+        -1.4857229724316405
+      ],
+      "predicted_reduction": 5.3543259205052937e-14,
+      "valid": true,
+      "mf": 0.036753803028600714,
+      "actual_reduction": -0.0006754210184129919,
+      "actual_predicted_ratio": -12614492065.68381,
+      "components": {
+        "polychromatic_spot_rms_mm": 3.358998696596707,
+        "relative_focal_error": -0.036753756764782104,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 3.4007404126134936e-09,
+          "focal": 0.0013508386363247664,
+          "spacing": 0.0
+        }
+      },
+      "seconds": 0.008383218664675951,
+      "cumulative_forward_calls": 5
+    }
+  ],
+  "work": {
+    "residual_evaluations": 5,
+    "jacobian_evaluations": 0,
+    "jacobian_requests": 0,
+    "residual_seconds": 0.23138146148994565,
+    "jacobian_seconds": 0.0
+  }
+}
