@@ -68,3 +68,38 @@ Before a lens experiment, obtain the surface definition, normalization radius,
 enabled terms, variable mask, solve/configuration relationships, aperture and
 coefficient constraints. This note defines a candidate representation; it has
 not established an improvement on the supplied customer lenses.
+
+## Residual-coordinate prototype
+
+`evaluators.sag_slope_factor(powers, slope_weight=1)` constructs the QR factor
+for the exact circular-area integral of normalized sag squared plus slope
+squared. Gauss quadrature with `max(powers)+1` nodes integrates the polynomial
+products exactly in real arithmetic. The supplied power list is the entire
+allowed coefficient span; no missing term is added and no direction is removed.
+`slope_weight=0` selects the sag metric alone. These are explicit metric choices.
+
+`LinearCoordinateResidual` evaluates
+
+```
+x = x0 + physical_scales * solve(factor, y)
+```
+
+where `factor` is identity outside the chosen coefficient blocks. It solves
+with the factor directly instead of forming its inverse. For example:
+
+```python
+factor = np.eye(len(x0))
+factor[np.ix_(coefficient_indices, coefficient_indices)] = sag_slope_factor(powers)
+coordinates = LinearCoordinateResidual(native, x0, physical_scales, factor)
+differenced = FiniteDifferenceLeastSquares(coordinates, step_scale=np.ones(len(x0)))
+# Optimize from np.zeros(len(x0)); convert every saved result back with
+# coordinates.to_native(result.x) before sending it to the optical engine.
+```
+
+The wrapper forwards the original residual and primitive work counts. It
+supports exact box transformation for diagonal factors and rejects coupled
+maps when the underlying evaluator has finite box bounds: this interface
+cannot represent the resulting coupled inequalities. Merit constraints remain
+inside the original residual. Analytic checks establish unit consistency,
+allowed-span preservation and direct directional derivatives; they do not
+establish native optical derivative fidelity or optimizer performance.
