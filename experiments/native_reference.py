@@ -32,7 +32,9 @@ def main():
             report["opened"] = opened
             report["stage"] = "describing"
             save("result.json", report)
-            description = client.request("describe", session=session)
+            description = opened.get("description")
+            if description is None:
+                description = client.request("describe", session=session)
             save("problem.json", description)
             report.update(initial_mf=description["merit"], variables=len(description["variables"]),
                           residuals=description["n_residuals"], stage="native_optimization")

@@ -23,7 +23,7 @@ def compare(client, lens_path, output: Path, *, cores=None, options=None,
     session = opened["session"]
     try:
         _write(output / "session.json", opened)
-        evaluator = ZemaxResidualEvaluator(client, session)
+        evaluator = ZemaxResidualEvaluator(client, session, description=opened.get("description"))
         description = evaluator.description
         _write(output / "problem.json", description)
         if not description["capabilities"]["unconstrained_baseline_comparable"]:
@@ -40,7 +40,7 @@ def compare(client, lens_path, output: Path, *, cores=None, options=None,
         restored = client.request("reset", session=session)
         if restored["snapshot_sha256"] != opened["snapshot_sha256"] or not np.array_equal(restored["x"], x0):
             raise ValueError("Reference and baseline initial states differ")
-        evaluator = ZemaxResidualEvaluator(client, session)
+        evaluator = ZemaxResidualEvaluator(client, session, description=description)
         differenced = FiniteDifferenceLeastSquares(evaluator, difference_options, step_scale)
         settings = options or DLSOptions()
         _write(output / "baseline-settings.json", {"dls": asdict(settings),

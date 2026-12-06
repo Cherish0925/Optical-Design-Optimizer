@@ -41,6 +41,12 @@ Output:
 
 The worker fills the dimensions from the loaded lens; the example contains no lens-specific values.
 
+`open` also returns `description`, the full initial description already computed
+while loading that snapshot. Clients can pass it to `ZemaxResidualEvaluator`
+without recalculating the merit or reading all operand values again. For older
+workers that omit it, request `describe` once. The returned description remains
+an initial-state record; later evaluations do not refresh it.
+
 ### Describe
 
 Return variable identifiers, current values, lower and upper bounds, natural units or scale hints when available, and enough merit-operand metadata to explain how the residual vector is formed.
@@ -78,6 +84,12 @@ Output:
 ```
 
 The residual must already include the intended operand weights. Its norm must have a documented relation to the engine merit value. If exact equality to $F=\tfrac12\|r\|^2$ is impossible, the adapter must state and preserve the transformation.
+
+`value_source` selects residual operand values: `api` reads native doubles,
+while `merit_file` reads the bulk export's 13 significant decimal digits.
+Both return the same full-precision native `CalculateMeritFunction` scalar in
+`merit`; selecting bulk residuals does not round that scalar. Record the
+residual source when comparing residual vectors or objective decompositions.
 
 A Jacobian may be omitted. The Linux side can use the repository's bounds-aware finite-difference evaluator if residual vectors are available.
 

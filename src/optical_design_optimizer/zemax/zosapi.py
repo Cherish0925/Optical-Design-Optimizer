@@ -129,6 +129,7 @@ class ZOSAPIBackend:
         return {**self.info(), "n_variables": len(self.variables),
                 "n_residuals": description["n_residuals"],
                 "capabilities": description["capabilities"],
+                "description": description,
                 "source_sha256": self.source_sha256, "snapshot_sha256": self.initial_sha256,
                 "workspace": str(directory)}
 
