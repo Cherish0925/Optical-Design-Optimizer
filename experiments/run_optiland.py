@@ -28,7 +28,7 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--method',choices=['structured','trf'],default='structured')
     parser.add_argument('--coordinates',choices=['physical','focal'],default='physical')
-    parser.add_argument('--observable-motion',choices=['none','derivative','retract'],default='none',
+    parser.add_argument('--observable-motion',choices=['none','derivative','retract','retract-affine'],default='none',
                         help='Compare actual focal derivatives with optional local soft-observable motion')
     parser.add_argument('--derivative',choices=['fd','forward-ad','reverse-ad'],default='fd')
     parser.add_argument('--backend',choices=['numpy','torch','hybrid'])
@@ -146,6 +146,9 @@ def main():
             from composite_step import HingePenalties
             from retracted_lm import Options,solve
             penalties=HingePenalties(evaluator.penalty_groups())
+            if args.observable_motion=='retract-affine':
+                from observable_retraction import affine_primitive_matrix
+                observables.affine_primitives=affine_primitive_matrix(penalties.groups,evaluator.n_variables)
             if geometry is not None:
                 from mapped_composite import MappedHingePenalties
                 penalties=MappedHingePenalties(penalties.groups,geometry)
@@ -158,7 +161,7 @@ def main():
                 iterations=100000,evaluations=args.evaluations,damping=.001,
                 jacobian_policy='secant',half_step_trial=True,seconds=args.seconds),
                 callback=callback,penalties=penalties,observables=observables,
-                retract_observables=args.observable_motion=='retract')
+                retract_observables=args.observable_motion in {'retract','retract-affine'})
             accepted.update(x=native_point(solution['x']),mf=solution['mf'])
             status=solution['status']
         else:

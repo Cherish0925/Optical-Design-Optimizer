@@ -153,3 +153,54 @@ the analytic Phi oracle without more ray tracing.
 `experiments/analytic_observable_retraction.py --output DIR` reproduces the
 coupled example. All public results use the stated Optiland objective, with no
 claim of equivalence to Zemax merit.
+
+## Preserve affine primitives during normal correction
+
+Let `v(x)=P x+b` collect every constant-matrix primitive already supplied to
+the composite merit model, irrespective of current activity. Require
+
+\[
+P(R_x(p)-x-p)=0.
+\]
+
+Only the normal correction is restricted. The optimizer's original proposal
+`p` retains all variables and all soft penalties. If `Z` spans
+`null(P D^-1)` and `K=Phi'(x) D^-1 Z` has full row rank, use
+
+\[
+B=D^{-1}ZK^+,\qquad \Phi'(x)B=I,\qquad PB=0.
+\]
+
+Each correction `-B[Phi(y)-Phi(x)-Phi'(x)p]` preserves every affine primitive
+at `x+p`, and therefore its positive-part sum or maximum. The identity tangent
+and local implicit-function argument still apply. Reduced rank loss means this
+restricted chart is unavailable and produces a failed trial. Nonlinear observed
+primitives are outside this affine preservation statement.
+
+A same-state counterfactual replayed the saved telephoto 000 iteration 67
+proposal with exactly equal state, tangent proposal and current physical scale.
+Replay used 301 forward calls and 14.38 seconds. Each candidate below then used
+one complete forward call. All three remain rejected against the original
+merit 5.83702131e-5.
+
+| Motion | Actual MF | Spacing squared contribution | Spot squared contribution |
+| --- | ---: | ---: | ---: |
+| Original tangent proposal | 7.92175814e-3 | 6.47810e-17 | 4.92184e-8 |
+| Free normal correction | 3.88315840e-4 | 7.05824e-8 | 8.02068e-8 |
+| Affine-preserving normal correction | 1.88083343e-4 | 6.47810e-17 | 3.53753e-8 |
+
+The affine-preserving correction has `max(abs(P q))=1.78e-15`; it keeps the
+same focal linear prediction within the stated tolerance. It removes the
+measured hinge mismatch and reduces this trial's total error, while the
+remaining spot error still prevents acceptance. This separates a confirmed
+consistency repair from an unproved optimizer benefit.
+
+The original three modes were compared against source `92fc898` on the coupled
+problem: all 63/76/33 numerical iteration records, endpoints and call counts
+remain exactly equal. The optical counterfactual also reproduces the archived
+proposal exactly. A new `retract-affine` arm uses the same nine public tasks and
+1,500-forward allowance; the frozen 27 controls remain unchanged.
+
+[Counterfactual data](data/observable-retraction-20261206/affine-counterfactual.json)
+include all candidates and replay costs. Reproduce with
+`experiments/observable_retraction_counterfactual.py --run RUN_DIR --iteration 67 --output DIR`.

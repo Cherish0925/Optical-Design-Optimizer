@@ -27,12 +27,15 @@ class SoftObservableGeometry:
     """
 
     def __init__(self, indices, oracle, *, max_corrections=6,
-                 relative_tolerance=1e-8, absolute_tolerance=1e-12):
+                 relative_tolerance=1e-8, absolute_tolerance=1e-12,
+                 affine_primitives=None):
         self.indices = np.asarray(indices, dtype=int)
         self.oracle = oracle
         self.max_corrections = max_corrections
         self.relative_tolerance = relative_tolerance
         self.absolute_tolerance = absolute_tolerance
+        self.affine_primitives = (None if affine_primitives is None else
+                                  np.asarray(affine_primitives, dtype=float))
         self.calls = 0
         self.seconds = 0.
         self.trial_requests = self.residual_requests = self.inner_oracle_requests = 0
@@ -66,10 +69,25 @@ class SoftObservableGeometry:
         value, derivative = self.at(x)
         target = value+derivative@tangent_step
         A = derivative/scale
+        basis = None
+        affine_rank = 0
+        if self.affine_primitives is not None and len(self.affine_primitives):
+            if self.affine_primitives.ndim != 2 or self.affine_primitives.shape[1] != len(x):
+                raise ValueError("Affine primitive matrix must have one column per variable")
+            scaled = self.affine_primitives/scale
+            row_norms = np.linalg.norm(scaled, axis=1)
+            scaled = scaled[row_norms > 0]/row_norms[row_norms > 0,None]
+            _, values, vectors = np.linalg.svd(scaled, full_matrices=True)
+            threshold = (values[0]*max(scaled.shape)*np.finfo(float).eps if len(values) else 0.)
+            affine_rank = int(np.sum(values > threshold))
+            basis = vectors[affine_rank:].T
+            A = A@basis
         u, singular, vt = np.linalg.svd(A, full_matrices=False)
         threshold = (singular[0]*max(A.shape)*np.finfo(float).eps if len(singular) else 0.)
         rank = int(np.sum(singular > threshold))
         info = {"rank":rank, "observables":len(value), "corrections":0,
+                "affine_primitive_rank":affine_rank,
+                "correction_dimension":len(x)-affine_rank,
                 "residual_evaluations":0, "oracle_evaluations":0, "initial_phi":value.tolist(),
                 "target_phi":target.tolist(), "status":"correcting"}
 
@@ -81,7 +99,8 @@ class SoftObservableGeometry:
         if rank != len(value):
             fail("Soft-observable derivative is not full row rank", "rank_failure")
         info["condition"] = float(singular[0]/singular[-1])
-        correction_map = ((vt.T/singular)@u.T)/scale[:,None]
+        inverse = (vt.T/singular)@u.T
+        correction_map = (inverse if basis is None else basis@inverse)/scale[:,None]
         y = np.asarray(x)+tangent_step
         tolerance = self.absolute_tolerance+self.relative_tolerance*max(
             np.linalg.norm(value, np.inf), np.linalg.norm(target, np.inf),
@@ -99,6 +118,9 @@ class SoftObservableGeometry:
             error = trial_value-target
             info.update(error_inf=float(np.linalg.norm(error,np.inf)),
                         scaled_correction_norm=float(np.linalg.norm(scale*(y-x-tangent_step))))
+            if self.affine_primitives is not None and len(self.affine_primitives):
+                info["affine_correction_error_inf"] = float(np.linalg.norm(
+                    self.affine_primitives@(y-x-tangent_step),np.inf))
             if info["error_inf"] <= tolerance:
                 if not can_evaluate():
                     fail("Soft-observable endpoint exhausted the evaluation allowance", "budget")
@@ -137,3 +159,14 @@ def optiland_focal_geometry(evaluator):
         return np.array([(focal-evaluator._focal_reference)*coefficient]), gradient[None,:]*coefficient
 
     return SoftObservableGeometry([evaluator.n_image_residuals], oracle)
+
+
+def affine_primitive_matrix(groups, n_variables):
+    """Preserve all supplied affine primitives, independently of activity.
+
+    Observed nonlinear primitives have no constant matrix and are not included.
+    Offsets, aggregation and weights remain owned by the original merit model.
+    """
+    matrices = [np.asarray(group['matrix'], dtype=float) for group in groups
+                if 'matrix' in group and len(group['matrix'])]
+    return np.vstack(matrices) if matrices else np.empty((0,n_variables))

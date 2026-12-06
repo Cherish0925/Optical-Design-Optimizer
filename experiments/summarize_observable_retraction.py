@@ -31,7 +31,7 @@ def model_errors(directory, result, geometry):
             call = row['residual_evaluations']
             if half is not None and not half['accepted']:
                 call -= (half.get('soft_observable', {}).get('residual_evaluations', 0)
-                         if result['observable_motion'] == 'retract' else 1)
+                         if result['observable_motion'].startswith('retract') else 1)
             evaluated = evaluations[call]
             assert evaluated['valid']
             point = np.array(evaluated['x'])
@@ -41,7 +41,7 @@ def model_errors(directory, result, geometry):
                 np.testing.assert_array_equal(point, row['x'])
             value, derivative = geometry.at(base)
             observed, _ = geometry.at(point)
-            step = (np.array(row['tangent_step']) if result['observable_motion'] == 'retract'
+            step = (np.array(row['tangent_step']) if result['observable_motion'].startswith('retract')
                     else point-base)
             predicted = value+derivative@step
             total_cost_error = row['predicted_reduction']-row['actual_reduction']
@@ -66,11 +66,12 @@ def model_errors(directory, result, geometry):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--campaign', type=Path, required=True)
+    parser.add_argument('--campaign', type=Path, required=True, action='append')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     rows, tasks, oracles = [], {}, {}
-    for path in sorted(args.campaign.glob('runs/*/experiment/result.json')):
+    paths = [path for root in args.campaign for path in root.glob('runs/*/experiment/result.json')]
+    for path in sorted(paths):
         result = json.loads(path.read_text())
         task = result['task']
         task_id = f"{task['family']}-{task['perturbation']['seed']:03d}"
@@ -115,10 +116,13 @@ def main():
     paired = []
     for task_id in sorted(tasks):
         results = {row['observable_motion']:row for row in rows if row['task_id'] == task_id}
-        if len(results) != 3:
+        if not {'none','derivative','retract'} <= results.keys():
             continue
         row = {'task_id':task_id}
-        for candidate, reference in [('derivative','none'), ('retract','derivative'), ('retract','none')]:
+        comparisons = [('derivative','none'), ('retract','derivative'), ('retract','none')]
+        if 'retract-affine' in results:
+            comparisons += [('retract-affine','none'),('retract-affine','derivative'),('retract-affine','retract')]
+        for candidate, reference in comparisons:
             relative = results[candidate]['final_mf']/results[reference]['final_mf']-1
             row[candidate+'_vs_'+reference] = {
                 'relative_mf_change':relative,

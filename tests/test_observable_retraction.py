@@ -6,7 +6,8 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"experiments"))
-from observable_retraction import SoftObservableGeometry, RetractionFailure, optiland_focal_geometry
+from observable_retraction import (SoftObservableGeometry, RetractionFailure,
+                                  optiland_focal_geometry, affine_primitive_matrix)
 from retracted_lm import Options, solve
 from optical_design_optimizer.evaluators import AnalyticLeastSquares
 
@@ -102,6 +103,33 @@ def test_half_trial_retracts_half_tangent_instead_of_halving_corrected_displacem
     np.testing.assert_allclose(value(np.asarray(result['x']))[:1],info['target_phi'],atol=1e-12)
     np.testing.assert_allclose(info['target_phi'],value(x)[:1]+jacobian(x)[:1]@row['tangent_step'],atol=1e-15)
     assert result['work']['residual_evaluations']==1+row['soft_observable']['residual_evaluations']+info['residual_evaluations']
+
+
+def test_affine_primitives_are_preserved_at_free_proposal_and_reduced_rank_is_explicit():
+    from composite_step import HingePenalties
+    value = lambda x: np.array([x[0]+x[1]**2+x[2]**2, x[0]-.2])
+    jacobian = lambda x: np.array([[1.,2*x[1],2*x[2]],[1.,0.,0.]])
+    groups=[{'matrix':[[0.,1.,0.],[0.,1.,1.]],'offset':[-.5,-.4],
+             'coefficient':.7,'residual_sign':1.,'residual_index':0,'aggregation':'sum'},
+            {'matrix':[[0.,-1.,0.],[0.,-1.,-1.]],'offset':[.2,.7],
+             'coefficient':.3,'residual_sign':1.,'residual_index':1,'aggregation':'max'}]
+    penalties=HingePenalties(groups)
+    matrix=affine_primitive_matrix(groups,3)
+    x=np.array([.2,.4,.3]);p=np.array([.01,.2,-.1])
+    geometry=SoftObservableGeometry([0],lambda z:(value(z)[:1],jacobian(z)[:1]),
+                                    affine_primitives=matrix)
+    evaluator=AnalyticLeastSquares(value,jacobian,3)
+    y,r,info=geometry.trial(evaluator,x,value(x),p,np.array([2.,.7,3.]),lambda:True)
+    assert info['affine_primitive_rank']==2 and info['rank']==1
+    np.testing.assert_allclose(matrix@(y-x-p),0.,atol=2e-16)
+    np.testing.assert_allclose(penalties.residual(y),penalties.residual(x+p),atol=2e-16)
+    assert np.linalg.norm(matrix@p)>.1
+    np.testing.assert_allclose(r[:1],value(x)[:1]+jacobian(x)[:1]@p,atol=1e-12)
+    geometry.affine_primitives=np.eye(3)
+    with pytest.raises(RetractionFailure) as failed:
+        geometry.trial(evaluator,x,value(x),p,np.ones(3),lambda:True)
+    assert failed.value.information['status']=='rank_failure'
+    assert evaluator.work.residual_evaluations==1
 
 
 @pytest.mark.parametrize('sample',['DoubleGauss','Telephoto','ReverseTelephoto'])
