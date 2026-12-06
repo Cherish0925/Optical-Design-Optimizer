@@ -226,8 +226,8 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         raise ValueError("Soft-observable motion requires its value and derivative model")
     if observables is not None and (len(equality_indices) or o.primitive_curvature or o.residual_curvature):
         raise NotImplementedError("Soft-observable comparisons currently use ordinary/composite residuals without other curvature corrections")
-    if o.half_step_trial and (len(equality_indices) or o.residual_curvature or o.primitive_curvature):
-        raise NotImplementedError("The half-step experiment requires ordinary/composite least squares without equality retraction or curvature corrections")
+    if o.half_step_trial and (o.residual_curvature or o.primitive_curvature):
+        raise NotImplementedError("The half-step experiment requires ordinary/composite least squares without curvature corrections")
     if (continuation is not None or state_callback is not None) and (
             o.residual_curvature or o.primitive_curvature or observables is not None):
         raise NotImplementedError("Continuation currently captures ordinary/composite LM without additional stateful models")
@@ -464,6 +464,18 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                             half_info["soft_observable"] = half_observable
                         else:
                             half_r = evaluator.residual(half_x)
+                        half_corrections = 0
+                        for _ in range(o.retraction_iterations):
+                            if not eq.size or np.max(np.abs(half_r[eq])) <= target_feasibility:
+                                break
+                            if not can_evaluate():
+                                break
+                            half_x += -(inverse @ half_r[eq])/scale
+                            corrections += 1
+                            half_corrections += 1
+                            half_r = evaluator.residual(half_x)
+                        if eq.size:
+                            half_info['retraction_evaluations'] = half_corrections
                     except EvaluationFailure as error:
                         half_info["evaluation_failure"] = str(error)
                         if hasattr(error, "information"):
@@ -474,8 +486,12 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                                        penalties.model(x, r, J, half_model_step))[obj]
                         half_predicted = cost-.5*float(half_linear@half_linear)
                         half_actual = cost-.5*float(half_r[obj]@half_r[obj])
+                        if eq.size:
+                            half_predicted -= float(multiplier @ (J[eq] @ half_model_step))
+                            half_actual += float(multiplier @ (r[eq]-half_r[eq]))
                         half_ratio = half_actual/half_predicted if half_predicted > 0 else -np.inf
-                        shortened = bool(half_actual > 0 and half_ratio > 1e-4)
+                        half_feasible = not eq.size or np.max(np.abs(half_r[eq])) <= target_feasibility
+                        shortened = bool(half_feasible and half_actual > 0 and half_ratio > 1e-4)
                         if o.nonmonotone_memory:
                             half_reference_actual = reference_cost-.5*float(half_r[obj]@half_r[obj])
                             half_reference_ratio = (half_reference_actual/half_predicted

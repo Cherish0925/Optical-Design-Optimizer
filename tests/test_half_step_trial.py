@@ -42,6 +42,38 @@ def test_successful_full_step_has_no_extra_call():
     assert 'half_step_trial' not in candidate['history'][0]
 
 
+@pytest.mark.parametrize('budget,accepted', [(100, True), (10, False)])
+def test_half_step_retracts_nonlinear_equality_before_accepting_descent(budget, accepted):
+    calls = []
+    def residual(x):
+        calls.append(x.copy())
+        return np.array([x[0]-1+x[1]+10*x[1]**2-.2, x@x-1.])
+    problem = AnalyticLeastSquares(
+        residual, lambda x: np.array([[1., 1+20*x[1]], 2*x]), 2)
+    result = solve(problem, [1., 0.], [1], options(
+        half_step_trial=True, evaluations=budget))
+    row = result['history'][0]
+    assert row['accepted'] is accepted
+    assert row['half_step_trial']['accepted'] is accepted
+    assert result['work']['residual_evaluations'] == len(calls)
+    assert result['work']['residual_evaluations'] <= budget
+    assert result['work']['jacobian_requests'] == 1
+    if accepted:
+        # The full y=.2 trial raises the objective. A contracted point alone
+        # is off the circle; its retraction reaches this feasible descent.
+        np.testing.assert_allclose(result['x'], [np.sqrt(.99), .1], atol=1e-10)
+        assert abs(np.dot(result['x'], result['x'])-1.) <= 1e-10
+        assert result['mf'] < .006
+        assert row['half_step_trial']['retraction_evaluations'] > 0
+        assert len(calls) == 3+row['retraction_evaluations']
+    else:
+        # A lower objective with unfinished feasibility correction cannot be
+        # accepted merely because the evaluation allowance has run out.
+        assert result['x'] == [1., 0.]
+        assert row['half_step_trial']['actual_reduction'] > 0
+        assert abs(calls[-1]@calls[-1]-1.) > 1e-10
+
+
 def test_shorter_descent_with_a_reused_model_rebuilds_at_the_accepted_point():
     derivative_points = []
     def jacobian(x):

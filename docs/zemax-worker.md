@@ -115,6 +115,12 @@ subsequent intervals using the current native residual norm and the previous
 measured Jacobian's column norms. Appended observations are excluded. The first
 Jacobian and default behavior are unchanged; see the [formula and limitations](experiment-design.md#experimental-local-response-intervals).
 
+The optional contracted trial also retains nonlinear equality constraints.
+After halving a rejected step, the solver applies the same equality correction
+as for the full step, counts those forward calls, and accepts only after the
+original feasibility tolerance and corrected objective decrease hold. Running
+out of evaluation budget during correction leaves the previous accepted state.
+
 ## Variable assignment and timing
 
 Each evaluation reads the actual current coordinates before applying the
