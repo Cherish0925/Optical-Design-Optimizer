@@ -141,15 +141,21 @@ residual and the composite model at `p/2`. Hinge activity is recomputed at that
 point. Only an actual decrease with positive predicted decrease and their
 existing minimum ratio is accepted. Acceptance of a contracted point retains
 the full-step rejection's damping contraction, rather than enlarging the next
-step from the short-point ratio. A failed half trial leaves the ordinary
-Jacobian-refresh/damping path intact. A successful full trial adds no calls.
+step from the short-point ratio. If the rejected full step used a reused
+Jacobian, the ordinary derivative refresh is retained at the accepted shorter
+point. A fresh-Jacobian rejection does not itself demand another derivative
+sweep. A failed half trial leaves the ordinary refresh/damping path intact.
+A successful full trial adds no calls. The trace records whether each step's
+Jacobian was freshly evaluated, so accepted short steps cannot hide long reuse.
 
 The experiment is off by default, uses at most one additional forward call per
 finite rejected trial, and respects the existing evaluation/time allowance.
 Failed forward calls count. It currently applies to ordinary/composite least
 squares without equality retraction or the separate curvature experiments.
-Complete original-start optical comparisons must determine whether the extra
-trial saves enough derivative work to improve final MF at matched cost.
+If insufficient time remains for the refresh, the accepted shorter point is
+retained as the result. Complete original-start optical comparisons must
+determine whether this use of already evaluated descent improves final MF at
+matched cost.
 
 ## Public problems
 

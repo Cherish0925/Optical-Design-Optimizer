@@ -362,7 +362,7 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                         trial_x, trial_r, linear = half_x, half_r, half_linear
                         actual, predicted, ratio = half_actual, half_predicted, half_ratio
                         accepted = True
-        record = {"iteration": iteration, "mf": merit(r),
+        record = {"iteration": iteration, "mf": merit(r), "jacobian_fresh": fresh,
                   "constraint": constraint, "tangent_gradient": gradient_norm,
                   "damping": damping, "ratio": float(ratio) if np.isfinite(ratio) else None,
                   "accepted": accepted, "retraction_evaluations": corrections,
@@ -382,7 +382,10 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                  "model": float(linear[i]), "cost_error": float(model_cost_error[i])}
                 for i in np.argsort(np.abs(model_cost_error))[-5:][::-1]
             ]
-        refresh = False
+        # A useful shorter point does not establish that a reused derivative
+        # model is accurate. Preserve the original full-failure refresh rule,
+        # but rebuild at the accepted point rather than discarding its descent.
+        refresh = bool(shortened and not fresh)
         if curvature is not None:
             weights = curvature_weights(x, r, obj, eq, multiplier, penalties)
             target = 2 * float(weights @ (trial_r-r-J @ (trial_x-x)))

@@ -42,6 +42,26 @@ def test_successful_full_step_has_no_extra_call():
     assert 'half_step_trial' not in candidate['history'][0]
 
 
+def test_shorter_descent_with_a_reused_model_rebuilds_at_the_accepted_point():
+    derivative_points = []
+    def jacobian(x):
+        derivative_points.append(x.copy())
+        return np.array([[-20*x[0], 10.], [-1., 0.]])
+    problem = AnalyticLeastSquares(
+        lambda x: np.array([10*(x[1]-x[0]**2), 1-x[0]]), jacobian, 2)
+    result = solve(problem, [-1.2, 1.], [], Options(
+        iterations=40, damping=.001, jacobian_policy='secant', half_step_trial=True))
+    contracted = [row for row in result['history']
+                  if not row['jacobian_fresh']
+                  and row.get('half_step_trial', {}).get('accepted')]
+    assert contracted
+    for row in contracted:
+        assert any(np.array_equal(point, row['x']) for point in derivative_points)
+        assert row['accepted_mf'] < row['mf']
+    assert result['mf'] < 1e-7
+    assert np.allclose(result['x'], [1., 1.], atol=1e-7)
+
+
 @pytest.mark.parametrize('auxiliary_scale', [1e-8, 1., 1e8])
 def test_contracted_composite_model_preserves_hinge_and_excludes_observation(auxiliary_scale):
     problem = AnalyticLeastSquares(
