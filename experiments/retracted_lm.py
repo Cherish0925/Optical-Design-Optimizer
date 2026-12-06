@@ -265,116 +265,117 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         trial_x = x + step
         corrections = 0
         target_feasibility = max(o.constraint_tolerance, 0.1*constraint)
+        evaluation_failure = None
+        failure_stage = "trial"
         try:
             trial_r = evaluator.residual(trial_x)
             for _ in range(o.retraction_iterations):
                 if not eq.size or np.max(np.abs(trial_r[eq])) <= target_feasibility:
                     break
-                if o.seconds is not None and perf_counter()-started >= o.seconds:
+                if not can_evaluate():
                     break
                 correction = -(inverse @ trial_r[eq])/scale
                 trial_x += correction
-                trial_r = evaluator.residual(trial_x)
+                failure_stage = "retraction"
                 corrections += 1
+                trial_r = evaluator.residual(trial_x)
         except EvaluationFailure as error:
-            record = {"iteration": iteration, "mf": merit(r),
-                      "accepted_mf": merit(r), "constraint": constraint,
-                      "tangent_gradient": gradient_norm, "damping": damping,
-                      "accepted": False, "evaluation_failure": str(error),
-                      "residual_evaluations": evaluator.work.residual_evaluations-work0.residual_evaluations,
-                      "elapsed_seconds": perf_counter()-started}
-            history.append(record)
-            if callback is not None:
-                callback(record)
-            damping = damping*4 if damping > 0 else 1e-3*float(np.linalg.norm(tangent, 2))**2
-            continue
-        primitive_info = None
-        model_offset = np.zeros_like(r)
-        if o.primitive_curvature and fresh:
-            trials, primitive_info = primitive_curvature_trials(
-                evaluator, x, r, J, trial_x-x, trial_r, scale, damping,
-                smooth_rows, penalties, can_evaluate)
-            old_cost = .5*float(r[obj]@r[obj])
-            eligible = []
-            summaries = []
-            for trial in trials:
-                shifted = r+trial["offset"]
-                modeled = (shifted+J@trial["step"] if penalties is None else
-                           penalties.model(x, shifted, J, trial["step"]))[obj]
-                observed = trial["residual"][obj]
-                predicted_trial = old_cost-.5*float(modeled@modeled)
-                actual_trial = old_cost-.5*float(observed@observed)
-                ratio_trial = actual_trial/predicted_trial if predicted_trial > 0 else -np.inf
-                admissible = actual_trial > 0 and ratio_trial > 1e-4
-                summaries.append({"name": trial["name"], "fraction": trial["fraction"],
-                                  "mf": merit(trial["residual"]),
-                                  "predicted_reduction": predicted_trial,
-                                  "actual_reduction": actual_trial,
-                                  "ratio": float(ratio_trial) if np.isfinite(ratio_trial) else None,
-                                  "admissible": bool(admissible)})
-                if admissible:
-                    eligible.append(trial)
-            chosen = min(eligible, key=lambda trial: np.linalg.norm(trial["residual"][obj])) if eligible else trials[0]
-            trial_x, trial_r = x+chosen["step"], chosen["residual"]
-            model_offset = chosen["offset"]
-            primitive_info.update(selected=chosen["name"], trials=summaries)
-        elif o.primitive_curvature:
-            primitive_info = {"status": "skipped_secant_jacobian", "additional_residual_evaluations": 0}
-        feasible = not eq.size or np.max(np.abs(trial_r[eq])) <= target_feasibility
-        cost = 0.5 * float(r[obj] @ r[obj])
-        trial_cost = 0.5 * float(trial_r[obj] @ trial_r[obj])
-        linear = (r + model_offset + J @ (trial_x-x) if penalties is None
-                  else penalties.model(x, r+model_offset, J, trial_x-x))[obj]
-        # Retraction has finite accuracy. Compare the first-order corrected
-        # constrained objective so a tiny feasibility defect cannot masquerade
-        # as progress or prevent a later tangential improvement.
-        multiplier = np.linalg.lstsq(A.T, -(B.T @ r[obj]), rcond=None)[0]
-        predicted = cost-0.5*float(linear @ linear) - float(multiplier @ (J[eq] @ (trial_x-x)))
-        if factor is not None:
-            predicted -= .5 * float(np.linalg.norm(factor @ (trial_x-x))**2)
-        actual = cost-trial_cost + float(multiplier @ (r[eq]-trial_r[eq]))
-        ratio = actual/predicted if predicted > 0 else -np.inf
-        accepted = bool(feasible and actual > 0 and ratio > 1e-4)
-        half_info = None
-        shortened = False
-        if o.half_step_trial and not accepted and can_evaluate():
-            # A short optical trial can be much cheaper than a new Jacobian.
-            # Retain the original positive-part model at the contracted point.
-            half_x = x + .5*(trial_x-x)
-            if not np.array_equal(half_x, x):
-                half_info = {"fraction": .5, "accepted": False,
-                             "full_ratio": float(ratio) if np.isfinite(ratio) else None}
-                try:
-                    half_r = evaluator.residual(half_x)
-                except EvaluationFailure as error:
-                    half_info["evaluation_failure"] = str(error)
-                else:
-                    half_linear = (r+J@(half_x-x) if penalties is None else
-                                   penalties.model(x, r, J, half_x-x))[obj]
-                    half_predicted = cost-.5*float(half_linear@half_linear)
-                    half_actual = cost-.5*float(half_r[obj]@half_r[obj])
-                    half_ratio = half_actual/half_predicted if half_predicted > 0 else -np.inf
-                    shortened = bool(half_actual > 0 and half_ratio > 1e-4)
-                    half_info.update(accepted=shortened, mf=merit(half_r),
-                                     actual_reduction=half_actual, predicted_reduction=half_predicted,
-                                     ratio=float(half_ratio) if np.isfinite(half_ratio) else None)
-                    if shortened:
-                        trial_x, trial_r, linear = half_x, half_r, half_linear
-                        actual, predicted, ratio = half_actual, half_predicted, half_ratio
-                        accepted = True
+            evaluation_failure = str(error)
+        primitive_info = half_info = None
+        accepted = shortened = False
+        if evaluation_failure is None:
+            model_offset = np.zeros_like(r)
+            if o.primitive_curvature and fresh:
+                trials, primitive_info = primitive_curvature_trials(
+                    evaluator, x, r, J, trial_x-x, trial_r, scale, damping,
+                    smooth_rows, penalties, can_evaluate)
+                old_cost = .5*float(r[obj]@r[obj])
+                eligible = []
+                summaries = []
+                for trial in trials:
+                    shifted = r+trial["offset"]
+                    modeled = (shifted+J@trial["step"] if penalties is None else
+                               penalties.model(x, shifted, J, trial["step"]))[obj]
+                    observed = trial["residual"][obj]
+                    predicted_trial = old_cost-.5*float(modeled@modeled)
+                    actual_trial = old_cost-.5*float(observed@observed)
+                    ratio_trial = actual_trial/predicted_trial if predicted_trial > 0 else -np.inf
+                    admissible = actual_trial > 0 and ratio_trial > 1e-4
+                    summaries.append({"name": trial["name"], "fraction": trial["fraction"],
+                                      "mf": merit(trial["residual"]),
+                                      "predicted_reduction": predicted_trial,
+                                      "actual_reduction": actual_trial,
+                                      "ratio": float(ratio_trial) if np.isfinite(ratio_trial) else None,
+                                      "admissible": bool(admissible)})
+                    if admissible:
+                        eligible.append(trial)
+                chosen = min(eligible, key=lambda trial: np.linalg.norm(trial["residual"][obj])) if eligible else trials[0]
+                trial_x, trial_r = x+chosen["step"], chosen["residual"]
+                model_offset = chosen["offset"]
+                primitive_info.update(selected=chosen["name"], trials=summaries)
+            elif o.primitive_curvature:
+                primitive_info = {"status": "skipped_secant_jacobian", "additional_residual_evaluations": 0}
+            feasible = not eq.size or np.max(np.abs(trial_r[eq])) <= target_feasibility
+            cost = 0.5 * float(r[obj] @ r[obj])
+            trial_cost = 0.5 * float(trial_r[obj] @ trial_r[obj])
+            linear = (r + model_offset + J @ (trial_x-x) if penalties is None
+                      else penalties.model(x, r+model_offset, J, trial_x-x))[obj]
+            # Retraction has finite accuracy. Compare the first-order corrected
+            # constrained objective so a tiny feasibility defect cannot masquerade
+            # as progress or prevent a later tangential improvement.
+            multiplier = np.linalg.lstsq(A.T, -(B.T @ r[obj]), rcond=None)[0]
+            predicted = cost-0.5*float(linear @ linear) - float(multiplier @ (J[eq] @ (trial_x-x)))
+            if factor is not None:
+                predicted -= .5 * float(np.linalg.norm(factor @ (trial_x-x))**2)
+            actual = cost-trial_cost + float(multiplier @ (r[eq]-trial_r[eq]))
+            ratio = actual/predicted if predicted > 0 else -np.inf
+            accepted = bool(feasible and actual > 0 and ratio > 1e-4)
+            half_info = None
+            shortened = False
+            if o.half_step_trial and not accepted and can_evaluate():
+                # A short optical trial can be much cheaper than a new Jacobian.
+                # Retain the original positive-part model at the contracted point.
+                half_x = x + .5*(trial_x-x)
+                if not np.array_equal(half_x, x):
+                    half_info = {"fraction": .5, "accepted": False,
+                                 "full_ratio": float(ratio) if np.isfinite(ratio) else None}
+                    try:
+                        half_r = evaluator.residual(half_x)
+                    except EvaluationFailure as error:
+                        half_info["evaluation_failure"] = str(error)
+                    else:
+                        half_linear = (r+J@(half_x-x) if penalties is None else
+                                       penalties.model(x, r, J, half_x-x))[obj]
+                        half_predicted = cost-.5*float(half_linear@half_linear)
+                        half_actual = cost-.5*float(half_r[obj]@half_r[obj])
+                        half_ratio = half_actual/half_predicted if half_predicted > 0 else -np.inf
+                        shortened = bool(half_actual > 0 and half_ratio > 1e-4)
+                        half_info.update(accepted=shortened, mf=merit(half_r),
+                                         actual_reduction=half_actual, predicted_reduction=half_predicted,
+                                         ratio=float(half_ratio) if np.isfinite(half_ratio) else None)
+                        if shortened:
+                            trial_x, trial_r, linear = half_x, half_r, half_linear
+                            actual, predicted, ratio = half_actual, half_predicted, half_ratio
+                            accepted = True
         record = {"iteration": iteration, "mf": merit(r), "jacobian_fresh": fresh,
                   "constraint": constraint, "tangent_gradient": gradient_norm,
-                  "damping": damping, "ratio": float(ratio) if np.isfinite(ratio) else None,
-                  "accepted": accepted, "retraction_evaluations": corrections,
-                  "predicted_reduction": predicted, "actual_reduction": actual,
+                  "damping": damping, "accepted": accepted,
+                  "retraction_evaluations": corrections,
                   **step_info,
                   "residual_evaluations": evaluator.work.residual_evaluations-work0.residual_evaluations,
                   "elapsed_seconds": perf_counter()-started}
+        if evaluation_failure is not None:
+            record.update(evaluation_failure=evaluation_failure,
+                          evaluation_failure_stage=failure_stage,
+                          failed_trial_coordinate_x=trial_x.tolist(), residual=r.tolist())
+        else:
+            record.update(ratio=float(ratio) if np.isfinite(ratio) else None,
+                          predicted_reduction=predicted, actual_reduction=actual)
         if primitive_info is not None:
             record["primitive_curvature"] = primitive_info
         if half_info is not None:
             record["half_step_trial"] = half_info
-        if not accepted:
+        if not accepted and evaluation_failure is None:
             model_cost_error = 0.5*(trial_r[obj]**2-linear**2)
             indices = np.flatnonzero(obj)
             record["largest_model_cost_errors"] = [
@@ -386,7 +387,7 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         # model is accurate. Preserve the original full-failure refresh rule,
         # but rebuild at the accepted point rather than discarding its descent.
         refresh = bool(shortened and not fresh)
-        if curvature is not None:
+        if curvature is not None and evaluation_failure is None:
             weights = curvature_weights(x, r, obj, eq, multiplier, penalties)
             target = 2 * float(weights @ (trial_r-r-J @ (trial_x-x)))
             curvature.update(trial_x-x, target)
@@ -421,13 +422,17 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         history.append(record)
         if callback is not None:
             callback(record)
+        if damping > 1e15:
+            status = "damping_limit"
+            break
+        # Every rejected trial, including a domain failure, passes through
+        # the same work/termination gates before requesting another model.
+        if iteration+1 >= o.iterations:
+            break
+        if not can_evaluate():
+            status = "evaluation_limit" if evaluator.work.residual_evaluations-work0.residual_evaluations >= o.evaluations else "time_limit"
+            break
         if refresh:
-            if o.primitive_curvature:
-                if iteration+1 >= o.iterations:
-                    break
-                if not can_evaluate():
-                    status = "evaluation_limit" if evaluator.work.residual_evaluations-work0.residual_evaluations >= o.evaluations else "time_limit"
-                    break
             # A derivative sweep is indivisible at this layer. Do not begin
             # one when its last measured cost exceeds the remaining time.
             if o.seconds is not None and perf_counter()-started+jacobian_seconds >= o.seconds:
@@ -437,9 +442,6 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             J = evaluator.jacobian(x)
             jacobian_seconds = perf_counter()-jacobian_started
             fresh = True
-        if damping > 1e15:
-            status = "damping_limit"
-            break
     from dataclasses import asdict
     return {"x": x.tolist(), "residual": r.tolist(), "mf": merit(r),
             "constraint_inf": float(np.max(np.abs(r[eq]))) if eq.size else 0.0,
