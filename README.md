@@ -66,43 +66,30 @@ A public nonlinear least-squares result is useful when it isolates a mathematica
 
 ## Current state
 
-The [public optical report](docs/optiland-results-20261206.md) records 126
-comparisons across 42 fixed starts in 14 Optiland prescriptions. At 1,500
-forward calls, the structured method obtains 18 lower merits and six practical
-ties against SciPy TRF on the first 24 starts. The additional time-limited
-comparisons expose regressions and numerical failures. Focal coordinates,
-hybrid derivatives and a learned initial choice have mixed or negative transfer;
-the report retains those outcomes and their costs.
+Completed public comparisons contain **261 algorithm runs and 312,107
+optimization forward evaluations**. Repeated methods and starts are distinct
+from independent optical designs. The experiments retain failures, regressions,
+actual computation and separate denser-pupil checks where specified.
 
-Two later experiments add 36 [soft-observable runs](docs/observable-retraction.md)
-and 27 [aspheric-variable runs](docs/asphere-comparison-20261206.md). The latter
-uses 12 pupil rings and separate 24-ring verification: physical structured LM
-wins six starts and loses three against TRF, while sag/slope coordinates win
-four and lose five against physical coordinates. The three losses have very
-small absolute singlet errors but materially higher computation cost. The
-first 189 processes use 226,594 optimization forward evaluations. A further
-[six reflected-path runs](docs/reflected-path-comparison.md) add one two-mirror
-family: structured LM loses all three starts to TRF, including a 29.8% merit
-regression with 28.17 versus 21.70 micrometres RMS spot. The 195 completed
-processes use 235,594 optimization forwards. Repeated methods and starts are
-distinct from independent designs; general superiority over Zemax remains
-unestablished.
+| Comparison | Runs | Main result |
+| --- | ---: | --- |
+| [Classical and extended optics](docs/optiland-results-20261206.md) | 126 | Structured LM beats SciPy TRF on 18 of the first 24 starts, with six practical ties; extended tasks expose regressions and numerical failures. |
+| [Soft-observable motion](docs/observable-retraction.md) | 36 | Preserving affine primitives repairs a measured model error; the final candidate still gives four wins and five losses. |
+| [Aspheric variables](docs/asphere-comparison-20261206.md) | 27 | Physical structured LM beats TRF on six starts and loses three; sag/slope coordinates give four wins and five losses against physical coordinates. |
+| [Reflected paths](docs/reflected-path-comparison.md) | 6 | Structured LM loses all three two-mirror starts to TRF; the largest RMS spot gap is 28.17 versus 21.70 micrometres. |
+| [Nonmonotone motion](docs/nonmonotone-motion.md) | 66 | Nine wins, six losses and 18 ties over 33 matched starts, with 11.6% more forward work. The default remains monotone. |
 
-A further 66 [averaged-reference runs](docs/nonmonotone-motion.md) permit
-bounded temporary merit increases while retaining the best lens. Across 33
-matched starts they give nine wins, six losses and 18 ties against the original
-method, with 11.6% more forward work. The best variable-Tessar gain is 10.24%;
-all three retrofocus starts regress. The default remains monotone. These
-completed comparison campaigns total 261 processes and 312,107 optimization
-forwards; the separate learning and same-state probes are counted in their
-own reports.
+Two learned decisions have also been tested. The [initial coordinate choice](docs/coordinate-policy.md)
+does not improve on a fixed choice after charging feature acquisition. The
+[Jacobian refresh choice](docs/jacobian-refresh-choice.md) retains 56 paired
+labels from 60 requested state slots and charges 25,018 optical forwards;
+family-excluded learning and frozen reflected-family transfer both fail to
+improve on reuse. Exact solver continuation is verified. These one-action
+supervised experiments do not establish a learned multi-step optimizer.
 
-A second [learned decision experiment](docs/jacobian-refresh-choice.md) forks
-the exact solver state to compare Jacobian refresh with reuse. It acquires 56
-paired labels from 60 requested state slots, charging 25,018 optical forwards.
-The family-excluded predictor and its frozen reflected-family transfer do not
-improve on reuse. Exact continuation is verified; this one-action supervised
-experiment does not establish a learned multi-step optimizer.
+The public optical results compare with numerical references in an open engine.
+Native OpticStudio comparisons remain separate, with private inputs and results
+outside the repository. General superiority over Zemax is not established.
 
 Implemented:
 
