@@ -51,11 +51,22 @@ counted as a win.
 
 `retracted_lm.solve` has an optional iteration-boundary continuation interface;
 ordinary calls use their existing path. It currently covers ordinary/composite
-LM without the additional curvature or soft-observable memories. Nonmonotone
-reference averages and incumbents must also be retained before that separate
-extension can use this interface. Analytic and actual Cooke optical-prefix
-checks establish identical resumed variables, merits, acceptance decisions,
-damping and forward counts. A forced refresh consumes the continuation work.
+LM without the additional curvature or soft-observable memories. Snapshots also
+retain the optional nonmonotone reference `C`, weight `Q`, current point and
+residual, best incumbent and its residual/cost/iteration, and the next absolute
+iteration index. Resume uses the saved current point even when its merit is
+worse than the incumbent; resetting the reference at that point would change
+the accepted path. The memory parameter must retain its saved value.
+
+Analytic and actual Cooke optical-prefix checks establish identical resumed
+variables, merits, acceptance decisions, damping and forward counts. Additional
+Rosenbrock and 32-iteration Cooke checks split after an actually accepted uphill
+move and reproduce the reference sequence, incumbent and full later trajectory
+exactly. Prefix plus continuation forward and Jacobian counts equal those of the
+uninterrupted run. Each invocation's work limits remain local to its continuation;
+the caller retains the evaluator and finite-difference state separately. Measured
+wall time is not replayed. A forced refresh consumes the continuation work.
+This compatibility update does not change the completed monotone experiment.
 
 Run a fixed task with:
 

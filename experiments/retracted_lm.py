@@ -170,9 +170,10 @@ class ContinuationState:
     """Numerical state at an iteration boundary of ordinary/composite LM.
 
     The caller separately preserves the evaluator and finite-difference state.
-    Stateful curvature/observable extensions are deliberately outside this
-    snapshot. A nonmonotone extension must also save its reference average and
-    best incumbent before it can use this continuation interface.
+    Stateful curvature/observable extensions are outside this snapshot.
+    Reference-merit motion keeps its current point, reference average and best
+    incumbent separately. ``iteration`` is the next absolute iteration index;
+    the new solve's limits and work counts apply only to its continuation.
     """
 
     x: np.ndarray
@@ -183,6 +184,14 @@ class ContinuationState:
     damping: float
     jacobian_fresh: bool
     jacobian_seconds: float
+    iteration: int = 0
+    nonmonotone_memory: float = 0.0
+    reference_cost: float | None = None
+    reference_weight: float | None = None
+    best_cost: float | None = None
+    best_x: np.ndarray | None = None
+    best_residual: np.ndarray | None = None
+    best_iteration: int | None = None
 
     def copy(self):
         return ContinuationState(
@@ -190,6 +199,12 @@ class ContinuationState:
             None if self.scale is None else self.scale.copy(),
             None if self.initial_scale is None else self.initial_scale.copy(),
             self.damping, self.jacobian_fresh, self.jacobian_seconds,
+            iteration=self.iteration, nonmonotone_memory=self.nonmonotone_memory,
+            reference_cost=self.reference_cost, reference_weight=self.reference_weight,
+            best_cost=self.best_cost,
+            best_x=None if self.best_x is None else self.best_x.copy(),
+            best_residual=None if self.best_residual is None else self.best_residual.copy(),
+            best_iteration=self.best_iteration,
         )
 
 
@@ -203,6 +218,8 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         raise ValueError("seconds must be positive")
     if not 0 <= o.nonmonotone_memory < 1:
         raise ValueError("nonmonotone_memory must lie in [0, 1)")
+    if continuation is not None and continuation.nonmonotone_memory != o.nonmonotone_memory:
+        raise ValueError("Continuation must retain the same nonmonotone memory")
     if o.nonmonotone_memory and (len(equality_indices) or o.residual_curvature or o.primitive_curvature):
         raise NotImplementedError("Reference-merit motion currently compares ordinary/composite least squares without equality retraction or curvature corrections")
     if retract_observables and observables is None:
@@ -255,11 +272,18 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         return (evaluator.work.residual_evaluations-work0.residual_evaluations < o.evaluations
                 and (o.seconds is None or perf_counter()-started < o.seconds))
     if o.nonmonotone_memory:
-        reference_cost = 0.5 * float(r[obj] @ r[obj])
-        reference_weight = 1.0
-        best_cost = reference_cost
-        best_x, best_r = x.copy(), r.copy()
-        best_iteration = -1
+        if continuation is None:
+            reference_cost = 0.5 * float(r[obj] @ r[obj])
+            reference_weight = 1.0
+            best_cost = reference_cost
+            best_x, best_r = x.copy(), r.copy()
+            best_iteration = -1
+        else:
+            reference_cost = continuation.reference_cost
+            reference_weight = continuation.reference_weight
+            best_cost = continuation.best_cost
+            best_x, best_r = continuation.best_x.copy(), continuation.best_residual.copy()
+            best_iteration = continuation.best_iteration
     damping = o.damping if continuation is None else continuation.damping
     history = []
     status = "iteration_limit"
@@ -279,7 +303,9 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         jacobian_seconds = continuation.jacobian_seconds
         fresh = continuation.jacobian_fresh
 
-    for iteration in range(o.iterations):
+    iteration_offset = 0 if continuation is None else continuation.iteration
+    for local_iteration in range(o.iterations):
+        iteration = iteration_offset + local_iteration
         if o.seconds is not None and perf_counter()-started >= o.seconds:
             status = "time_limit"
             break
@@ -287,8 +313,16 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             status = "evaluation_limit"
             break
         if state_callback is not None:
-            state_callback(ContinuationState(x, r, J, scale, initial_scale,
-                                             damping, fresh, jacobian_seconds).copy(), iteration)
+            state = ContinuationState(x, r, J, scale, initial_scale, damping, fresh,
+                                      jacobian_seconds, iteration=iteration,
+                                      nonmonotone_memory=o.nonmonotone_memory)
+            if o.nonmonotone_memory:
+                state.reference_cost = reference_cost
+                state.reference_weight = reference_weight
+                state.best_cost = best_cost
+                state.best_x, state.best_residual = best_x, best_r
+                state.best_iteration = best_iteration
+            state_callback(state.copy(), iteration)
         norms = np.linalg.norm(J[obj], axis=0)
         norms = np.where(norms > np.finfo(float).eps, norms, 1.0)
         scale = norms if scale is None else np.maximum(scale, norms)
@@ -558,7 +592,7 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             break
         # Every rejected trial, including a domain failure, passes through
         # the same work/termination gates before requesting another model.
-        if iteration+1 >= o.iterations:
+        if local_iteration+1 >= o.iterations:
             break
         if not can_evaluate():
             status = "evaluation_limit" if evaluator.work.residual_evaluations-work0.residual_evaluations >= o.evaluations else "time_limit"
