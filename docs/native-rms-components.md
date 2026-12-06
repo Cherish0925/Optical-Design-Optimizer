@@ -46,7 +46,7 @@ An absent template is not replaced by a different pupil grid. OPDX must be
 calculated as a complete native group because its mean/tilt reference depends
 on the group.
 
-The worker reports the original scalar MF at every evaluation. Its virtual
+The two-system worker reports the original scalar MF at every evaluation. Its virtual
 operand description corresponds to the expanded residual vector; the original
 MFE remains separately available as `native_operands`. A component norm that
 disagrees with the original native residual fails evaluation. It is never
@@ -59,6 +59,27 @@ shadow MFE calculations. The frozen numerical solver counts one vector request
 per call; backend work fields alone do not change that counter. Shadow attempts,
 including failed merit evaluations or norm mismatches, are recorded separately.
 Cold application creation and component preparation are additional setup time.
+
+`experiments/native_rms_augmented_worker.py` is a separate one-calculation
+candidate. Its auxiliary editor retains every original row at its original
+index, then appends complete native OPDX groups. The original weighted rows
+give the iterative original-objective MF; the augmented editor's own scalar
+has a different normalization and is recorded separately. Iteration and time
+prefix records therefore identify `original_operand_mf` explicitly. Final
+evaluation uses the untouched primary editor's native scalar, and saving
+retains that original editor. Both final primary and auxiliary calculations
+are counted outside the timed optimization result. The numerical optimizer is
+unchanged. Zero appended weights were rejected by a native 61-state probe:
+the original scalar stayed unchanged but the OPDX constituents no longer
+reproduced the RWCE groups. The native mean/tilt removal requires the group's
+actual quadrature weights, so this candidate retains them.
+
+Component equivalence uses the complete original objective's numerical scale:
+the sum of absolute group squared-cost errors divided by the original MF
+squared must satisfy the existing native residual-norm precision contract.
+Opposite group errors cannot cancel. This avoids rejecting valid low-aberration
+groups merely because their own near-zero squared costs make a relative test
+ill conditioned; no component is fitted or rescaled to the observed scalar.
 
 The comparison must use a fresh native reference on the original merit editor,
 the same starting lens and original variables, and a shared measured time

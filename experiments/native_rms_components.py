@@ -159,6 +159,47 @@ class NativeRWCEComponents:
         editor.SaveMeritFunction(str(auxiliary.directory/'components.mf'))
         (auxiliary.directory/'definition.json').write_text(json.dumps(self.metadata,indent=2)+'\n')
 
+    def augment_original(self, primary):
+        """Retain every original row and append separate native ray groups."""
+        auxiliary=self.auxiliary
+        auxiliary.system.LoadFile(str(primary.initial),False)
+        auxiliary.variables=auxiliary._discover_variables()
+        editor=auxiliary.system.MFE
+        self.original_count=int(editor.NumberOfOperands)
+        if rows(editor)!=self.original_definition:
+            raise ValueError('The auxiliary original definition differs')
+        for group in self.components:
+            append_operand(editor,primary.api,'CONF',[group['key'][0]])
+            group['shadow_rows']=[append_operand(editor,primary.api,'OPDX',p,0.,w)
+                for p,w in zip(group['parameters'],group['weight_fractions'])]
+        if rows(editor)[:self.original_count]!=self.original_definition:
+            raise ValueError('Appending components changed the original definition')
+        active=[o for o in self.native_description['operands'] if o['active'] and o['weight']!=0]
+        weights=np.abs(np.array([o['weight'] for o in active]));weights/=weights.max();weights/=weights.sum()
+        self.original_scales=np.sqrt(weights)
+        self.original_targets=np.array([o['target'] for o in active])
+        self.original_positions=np.array([o['row']-1 for o in active],dtype=int)
+        auxiliary.expected_merit=None;auxiliary._merit_rows=None
+        self.metadata.update(evaluation_system='augmented_shadow',zero_component_weights=False,
+            original_operand_rows=self.original_count,
+            groups=[{k:v for k,v in g.items() if k!='factor'} for g in self.components])
+        editor.SaveMeritFunction(str(auxiliary.directory/'augmented.mf'))
+        (auxiliary.directory/'definition.json').write_text(json.dumps(self.metadata,indent=2)+'\n')
+
+    def evaluate_augmented(self, x, value_source):
+        self.last_evaluation={'phase':'apply','merit_evaluations':0}
+        self.auxiliary._apply(x)
+        self.last_evaluation.update(phase='calculate',merit_evaluations=1)
+        augmented_merit,_,operands=self.auxiliary._calculate(value_source)
+        # Keep the original-row scalar in full native precision even when
+        # the longer component vector uses the existing bulk export path.
+        values=np.array([float(self.auxiliary.system.MFE.GetOperandAt(int(i)+1).Value)
+                         for i in self.original_positions])
+        original=self.original_scales*(values-self.original_targets)
+        merit=float(np.linalg.norm(original))
+        residual,raw=self.expand(original,merit,operands)
+        return merit,residual,raw,augmented_merit,operands
+
     def evaluate(self, x, native_residual, native_merit, value_source):
         self.last_evaluation = {'phase':'apply', 'merit_evaluations':0}
         self.auxiliary._apply(x)

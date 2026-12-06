@@ -15,15 +15,20 @@ from optical_design_optimizer.zemax.client import WorkerClient, ZemaxResidualEva
 from retracted_lm import Options, solve
 
 
-def accepted_prefixes(initial_mf, initial_x, history, native_seconds):
-    """Read actual accepted native merits at fixed fractions of reference time."""
+def accepted_prefixes(initial_mf, initial_x, history, native_seconds,
+                      merit_source="untouched_primary_native_scalar"):
+    """Read accepted original-objective merits without new optical calls."""
+    reconstructed = merit_source == "original_operand_values_in_augmented_system"
+    history_key = "original_operand_accepted_mf" if reconstructed else "native_accepted_mf"
+    result_key = "original_operand_mf" if reconstructed else "native_mf"
     prefixes = []
     for multiplier in (1., 2., 5., 10.):
         budget = multiplier * native_seconds
         available = [row for row in history if row['elapsed_seconds'] <= budget]
         last = available[-1] if available else None
         prefixes.append({'reference_time_multiplier':multiplier, 'seconds':budget,
-                         'native_mf':last['native_accepted_mf'] if last else initial_mf,
+                         result_key:last[history_key] if last else initial_mf,
+                         'merit_source':merit_source,
                          'x':last['x'] if last else list(initial_x),
                          'recorded_at_seconds':last['elapsed_seconds'] if last else 0.,
                          'residual_evaluations':last['residual_evaluations'] if last else 0})
@@ -107,6 +112,8 @@ def run(args, client, *, keep_application=False):
         evaluator = ZemaxResidualEvaluator(client, session, value_source="merit_file",
                                            description=initial_description)
         description = evaluator.description
+        merit_source = description.get("iterative_merit_source", "untouched_primary_native_scalar")
+        report["iterative_merit_source"] = merit_source
         (args.output / "problem.json").write_text(json.dumps(description, indent=2))
         x0 = np.array([v["value"] for v in description["variables"]])
         native_initial_x = x0.copy()
@@ -299,7 +306,11 @@ def run(args, client, *, keep_application=False):
         def progress(record):
             point = native_point(record['x'])
             native_merit = measured_merits[tuple(point)]
-            record['native_accepted_mf'] = native_merit
+            key = ('original_operand_accepted_mf'
+                   if merit_source == 'original_operand_values_in_augmented_system'
+                   else 'native_accepted_mf')
+            record[key] = native_merit
+            record['merit_source'] = merit_source
             # Retain only the current incumbent between iteration boundaries;
             # all trial/derivative native merits remain in the worker trace.
             measured_merits.clear()
@@ -318,11 +329,13 @@ def run(args, client, *, keep_application=False):
         report["independent"] = result
         report['accepted_prefixes'] = accepted_prefixes(
             report['initial_mf'], native_initial_x, result['history'],
-            report['reference']['elapsed_seconds'])
+            report['reference']['elapsed_seconds'], merit_source)
         report["final_residual_value_source"] = args.final_value_source
         exact = client.request("evaluate", session=session, x=result["x"],
                                value_source=args.final_value_source)
         report["full_precision_final_mf"] = exact["merit"]
+        report["final_merit_source"] = exact.get("merit_source", "untouched_primary_native_scalar")
+        report["final_verification_work"] = exact.get("work", {})
         weights = np.sqrt(np.abs([v["weight"] for v in active])); weights /= np.linalg.norm(weights)
         report["final_constraints"] = [
             {**active[i], "value": active[i]["target"]+exact["residual"][i]/weights[i]}
