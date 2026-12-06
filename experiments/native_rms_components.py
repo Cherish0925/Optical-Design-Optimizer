@@ -137,8 +137,11 @@ class NativeRWCEComponents:
         (auxiliary.directory/'definition.json').write_text(json.dumps(self.metadata,indent=2)+'\n')
 
     def evaluate(self, x, native_residual, native_merit, value_source):
+        self.last_evaluation = {'phase':'apply', 'merit_evaluations':0}
         self.auxiliary._apply(x)
+        self.last_evaluation.update(phase='calculate', merit_evaluations=1)
         _, _, operands = self.auxiliary._calculate(value_source)
+        self.last_evaluation['phase'] = 'expand'
         by_row = {r['row']:r['value'] for r in operands}
         result = np.asarray(native_residual, dtype=float).copy()
         appended, raw_components = [], []
@@ -153,6 +156,7 @@ class NativeRWCEComponents:
         result = np.r_[result, appended]
         if not np.isclose(np.linalg.norm(result), native_merit, rtol=1e-8, atol=1e-12):
             raise EvaluationFailure('Native component norm does not reproduce the original merit')
+        self.last_evaluation['phase'] = 'finished'
         return result, raw_components
 
     def description(self, native, values):
@@ -207,9 +211,22 @@ def component_backend(base):
             # observations and original scalar merit unchanged.
             original = super().evaluate(x, **{**kwargs, 'want_residual':True})
             shadow_started = perf_counter()
-            residual, _ = self.components.evaluate(x, original['residual'], original['merit'],
-                                                    kwargs.get('value_source', 'api'))
-            shadow_seconds = perf_counter()-shadow_started
+            self.components.last_evaluation = {'phase':'primary_readback', 'merit_evaluations':0}
+            residual, error = None, None
+            try:
+                actual_x = self._x()
+                residual, _ = self.components.evaluate(actual_x, original['residual'], original['merit'],
+                                                       kwargs.get('value_source', 'api'))
+            except Exception as exception:
+                error = str(exception)
+                raise
+            finally:
+                shadow_seconds = perf_counter()-shadow_started
+                self._record({'operation':'rwce_component_evaluation', 'x':list(x),
+                              'merit':original['merit'],
+                              'component_norm':float(np.linalg.norm(residual)) if residual is not None else None,
+                              'seconds':shadow_seconds, 'error':error,
+                              **self.components.last_evaluation})
             original['residual'] = residual.tolist() if kwargs.get('want_residual', True) else None
             original['objective'] = float(.5*(residual@residual))
             original['timing']['original_total_seconds'] = original['timing']['total_seconds']
@@ -219,9 +236,6 @@ def component_backend(base):
             original['work']['residual_evaluations'] += 1
             original['work']['native_merit_evaluations'] = 2
             original['work']['component_merit_evaluations'] = 1
-            self._record({'operation':'rwce_component_evaluation', 'x':list(x),
-                          'merit':original['merit'], 'component_norm':float(np.linalg.norm(residual)),
-                          'seconds':shadow_seconds})
             return original
 
     return ComponentBackend
