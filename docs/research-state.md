@@ -38,6 +38,16 @@ states. The complete public set now contains 189 algorithm processes and
 from independent optical designs. None of these counts establishes a commercial
 optimizer win.
 
+Six [centered reflected-path runs](reflected-path-comparison.md) extend the
+open problems beyond refraction. At the same 1,500-forward cap, structured LM
+loses three telescope starts to TRF, with a finer-grid geometric MF ratio of
+1.09779. The largest gap is 28.17 versus 21.70 micrometres RMS spot. One or two
+fresh Jacobians and many accepted secant moves do not deliver a better lens
+or lower elapsed cost here. The cumulative 195 processes use 235,594 optimization
+forwards; these counts include repeated methods and starts. The new adapter
+retains signed return-leg spacings and fixed annular pupil samples, verified
+against real rays, affine penalties and automatic derivatives.
+
 ## Established
 
 - The target is optical local optimization, expressed as weighted nonlinear least squares with bounds.

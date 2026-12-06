@@ -80,9 +80,13 @@ uses 12 pupil rings and separate 24-ring verification: physical structured LM
 wins six starts and loses three against TRF, while sag/slope coordinates win
 four and lose five against physical coordinates. The three losses have very
 small absolute singlet errors but materially higher computation cost. The
-complete 189 processes use 226,594 optimization forward evaluations; repeated
-methods and starts do not represent 189 independent designs. No general
-superiority over Zemax has been established.
+first 189 processes use 226,594 optimization forward evaluations. A further
+[six reflected-path runs](docs/reflected-path-comparison.md) add one two-mirror
+family: structured LM loses all three starts to TRF, including a 29.8% merit
+regression with 28.17 versus 21.70 micrometres RMS spot. The 195 completed
+processes use 235,594 optimization forwards. Repeated methods and starts are
+distinct from independent designs; general superiority over Zemax remains
+unestablished.
 
 Implemented:
 

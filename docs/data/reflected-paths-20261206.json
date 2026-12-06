@@ -1,0 +1,847 @@
+{
+  "executed_source": "25403ccb32c9538d49b9842431cbca20e93f4328",
+  "public_reproduction_source": "d11bee97c0a0258e0c9df5694fd40f29f4570bf9",
+  "relative_tie_tolerance": 1e-06,
+  "scope": "Six matched runs from three starts of one new centered reflective topology, with original apertures and six selected physical variables",
+  "optimization_forwards": 9000,
+  "verification_forwards": 18,
+  "geometric_mean_fine_ratio": 1.0977863245676613,
+  "pairs": [
+    {
+      "seed": 0,
+      "coarse_ratio": 1.0000222956753677,
+      "fine_ratio": 1.0000222998553963,
+      "time_ratio": 1.2101238316409964
+    },
+    {
+      "seed": 1,
+      "coarse_ratio": 1.2978312972147648,
+      "fine_ratio": 1.2978439806087503,
+      "time_ratio": 1.23736612551034
+    },
+    {
+      "seed": 2,
+      "coarse_ratio": 1.0193436463572645,
+      "fine_ratio": 1.019345188379532,
+      "time_ratio": 1.2389059993283822
+    }
+  ],
+  "runs": [
+    {
+      "id": "hubble_two_mirror-000-structured",
+      "status": "evaluation_limit",
+      "method": "structured",
+      "engine": "Optiland",
+      "engine_version": "0.6.3",
+      "source_revision": "25403ccb32c9538d49b9842431cbca20e93f4328",
+      "task": {
+        "family": "hubble_two_mirror",
+        "sample": "HubbleTelescope",
+        "variables": "curvature_and_spacing",
+        "axial_path": "signed",
+        "curvature_surfaces": [
+          2,
+          3
+        ],
+        "spacing_surfaces": [
+          2,
+          3
+        ],
+        "pupil_inner_radius": 0.14816695833333335,
+        "pupil_rings": 12,
+        "verification_pupil_rings": 24,
+        "focal_definition": "vertex_curvature",
+        "focal_weight": 1.0,
+        "spacing_weight": 1.0,
+        "spacing_lower_fraction": 0.2,
+        "spacing_upper_fraction": 3.0,
+        "surface_parameters": [
+          {
+            "surface": 2,
+            "conic": true
+          },
+          {
+            "surface": 3,
+            "conic": true
+          }
+        ],
+        "perturbation": {
+          "seed": 0,
+          "bending": 0.0,
+          "spacing": 0.0
+        }
+      },
+      "initial_mf": 3.159100260489591e-07,
+      "final_mf": 3.100769072871363e-07,
+      "x": [
+        -9.057950274186104e-05,
+        -4910.008479410731,
+        -0.0007411150951044372,
+        6365.217463774519,
+        -1.0019910816281106,
+        -1.4933315291083988
+      ],
+      "variables": 6,
+      "residuals": 3461,
+      "elapsed_seconds": 15.622453772928566,
+      "cpu_seconds": 15.621382518,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 1,
+        "residual_seconds": 12.674546686001122,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "failure": null,
+      "initial_components": {
+        "polychromatic_spot_rms_mm": 0.018196443088627834,
+        "relative_focal_error": 0.0,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 9.979914455825402e-14,
+          "focal": 0.0,
+          "spacing": 0.0
+        }
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.01786045497547352,
+        "relative_focal_error": 1.2505534563816378e-14,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 9.614768843275517e-14,
+          "focal": 1.5638839472680608e-28,
+          "spacing": 0.0
+        }
+      },
+      "verification": {
+        "calls": 1,
+        "seconds": 0.008372286334633827,
+        "mf": 3.100769072871363e-07
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 3.159471782557947e-07,
+        "final_mf": 3.1007994389594226e-07,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.01819858305875083,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 9.98226194477989e-14,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.017860629884386706,
+          "relative_focal_error": 1.2505534563816378e-14,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 9.614957160651056e-14,
+            "focal": 1.5638839472680608e-28,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.03338994970545173
+      },
+      "budget": {
+        "residual_evaluations": 1500,
+        "seconds": null
+      },
+      "trajectory_summary": {
+        "iterations": 1493,
+        "accepted_steps": 1493,
+        "last_damping": 1e-15,
+        "last_scaled_gradient": 6.284979658174452e-15
+      }
+    },
+    {
+      "id": "hubble_two_mirror-000-trf",
+      "status": "evaluation_limit",
+      "method": "trf",
+      "engine": "Optiland",
+      "engine_version": "0.6.3",
+      "source_revision": "25403ccb32c9538d49b9842431cbca20e93f4328",
+      "task": {
+        "family": "hubble_two_mirror",
+        "sample": "HubbleTelescope",
+        "variables": "curvature_and_spacing",
+        "axial_path": "signed",
+        "curvature_surfaces": [
+          2,
+          3
+        ],
+        "spacing_surfaces": [
+          2,
+          3
+        ],
+        "pupil_inner_radius": 0.14816695833333335,
+        "pupil_rings": 12,
+        "verification_pupil_rings": 24,
+        "focal_definition": "vertex_curvature",
+        "focal_weight": 1.0,
+        "spacing_weight": 1.0,
+        "spacing_lower_fraction": 0.2,
+        "spacing_upper_fraction": 3.0,
+        "surface_parameters": [
+          {
+            "surface": 2,
+            "conic": true
+          },
+          {
+            "surface": 3,
+            "conic": true
+          }
+        ],
+        "perturbation": {
+          "seed": 0,
+          "bending": 0.0,
+          "spacing": 0.0
+        }
+      },
+      "initial_mf": 3.159100260489591e-07,
+      "final_mf": 3.100699940672073e-07,
+      "x": [
+        -9.05794201331759e-05,
+        -4910.001449845408,
+        -0.0007411003669886854,
+        6365.337732103471,
+        -1.0019912251911949,
+        -1.4933333692774162
+      ],
+      "variables": 6,
+      "residuals": 3461,
+      "elapsed_seconds": 12.909797629341483,
+      "cpu_seconds": 12.908282402000001,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 212,
+        "residual_seconds": 12.575188004411757,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 2,
+      "failure": null,
+      "initial_components": {
+        "polychromatic_spot_rms_mm": 0.018196443088627834,
+        "relative_focal_error": 0.0,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 9.979914455825402e-14,
+          "focal": 0.0,
+          "spacing": 0.0
+        }
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.017860056721041236,
+        "relative_focal_error": -2.375293655939426e-11,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 9.614340065663599e-14,
+          "focal": 5.6420199519460845e-22,
+          "spacing": 0.0
+        }
+      },
+      "verification": {
+        "calls": 1,
+        "seconds": 0.008873325772583485,
+        "mf": 3.100699940672073e-07
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 3.159471782557947e-07,
+        "final_mf": 3.1007302931222635e-07,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 0.01819858305875083,
+          "relative_focal_error": 0.0,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 9.98226194477989e-14,
+            "focal": 0.0,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.017860231551400697,
+          "relative_focal_error": -2.375293655939426e-11,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 9.61452829426588e-14,
+            "focal": 5.6420199519460845e-22,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.034026913810521364
+      },
+      "budget": {
+        "residual_evaluations": 1500,
+        "seconds": null
+      }
+    },
+    {
+      "id": "hubble_two_mirror-001-structured",
+      "status": "evaluation_limit",
+      "method": "structured",
+      "engine": "Optiland",
+      "engine_version": "0.6.3",
+      "source_revision": "25403ccb32c9538d49b9842431cbca20e93f4328",
+      "task": {
+        "family": "hubble_two_mirror",
+        "sample": "HubbleTelescope",
+        "variables": "curvature_and_spacing",
+        "axial_path": "signed",
+        "curvature_surfaces": [
+          2,
+          3
+        ],
+        "spacing_surfaces": [
+          2,
+          3
+        ],
+        "pupil_inner_radius": 0.14816695833333335,
+        "pupil_rings": 12,
+        "verification_pupil_rings": 24,
+        "focal_definition": "vertex_curvature",
+        "focal_weight": 1.0,
+        "spacing_weight": 1.0,
+        "spacing_lower_fraction": 0.2,
+        "spacing_upper_fraction": 3.0,
+        "surface_parameters": [
+          {
+            "surface": 2,
+            "conic": true
+          },
+          {
+            "surface": 3,
+            "conic": true
+          }
+        ],
+        "perturbation": {
+          "seed": 1,
+          "bending": 0.02,
+          "spacing": 0.02
+        }
+      },
+      "initial_mf": 0.7473347429934176,
+      "final_mf": 4.890074090122645e-07,
+      "x": [
+        -9.143284416816429e-05,
+        -4929.838719467658,
+        -0.0008401108155082204,
+        5672.377167734851,
+        -1.0011082294585214,
+        -1.4788380319513672
+      ],
+      "variables": 6,
+      "residuals": 3461,
+      "elapsed_seconds": 15.743657045066357,
+      "cpu_seconds": 15.742939102000001,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 2,
+        "residual_seconds": 12.757515712175518,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 5,
+      "failure": null,
+      "initial_components": {
+        "polychromatic_spot_rms_mm": 293.64526857022895,
+        "relative_focal_error": -0.7473173545898613,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 2.59896138491049e-05,
+          "focal": 0.5584832284711885,
+          "spacing": 0.0
+        }
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.028166866367925904,
+        "relative_focal_error": 6.3159265473820096e-15,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 2.39128246068888e-13,
+          "focal": 3.989092815192483e-29,
+          "spacing": 0.0
+        }
+      },
+      "verification": {
+        "calls": 1,
+        "seconds": 0.008387377019971609,
+        "mf": 4.890074090122645e-07
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.7473347416917099,
+        "final_mf": 4.890243300813421e-07,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 293.6342769940911,
+          "relative_focal_error": -0.7473173545898613,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 2.598766822624953e-05,
+            "focal": 0.5584832284711885,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.02816784102287536,
+          "relative_focal_error": 6.3159265473820096e-15,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 2.391447954115054e-13,
+            "focal": 3.989092815192483e-29,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.03357835207134485
+      },
+      "budget": {
+        "residual_evaluations": 1500,
+        "seconds": null
+      },
+      "trajectory_summary": {
+        "iterations": 1483,
+        "accepted_steps": 1476,
+        "last_damping": 1e-15,
+        "last_scaled_gradient": 6.291460042632133e-14
+      }
+    },
+    {
+      "id": "hubble_two_mirror-001-trf",
+      "status": "evaluation_limit",
+      "method": "trf",
+      "engine": "Optiland",
+      "engine_version": "0.6.3",
+      "source_revision": "25403ccb32c9538d49b9842431cbca20e93f4328",
+      "task": {
+        "family": "hubble_two_mirror",
+        "sample": "HubbleTelescope",
+        "variables": "curvature_and_spacing",
+        "axial_path": "signed",
+        "curvature_surfaces": [
+          2,
+          3
+        ],
+        "spacing_surfaces": [
+          2,
+          3
+        ],
+        "pupil_inner_radius": 0.14816695833333335,
+        "pupil_rings": 12,
+        "verification_pupil_rings": 24,
+        "focal_definition": "vertex_curvature",
+        "focal_weight": 1.0,
+        "spacing_weight": 1.0,
+        "spacing_lower_fraction": 0.2,
+        "spacing_upper_fraction": 3.0,
+        "surface_parameters": [
+          {
+            "surface": 2,
+            "conic": true
+          },
+          {
+            "surface": 3,
+            "conic": true
+          }
+        ],
+        "perturbation": {
+          "seed": 1,
+          "bending": 0.02,
+          "spacing": 0.02
+        }
+      },
+      "initial_mf": 0.7473347429934176,
+      "final_mf": 3.7678811572945426e-07,
+      "x": [
+        -9.107048237558054e-05,
+        -4919.663215010205,
+        -0.000792761343754742,
+        5985.539460478079,
+        -1.001515076520936,
+        -1.485582586809166
+      ],
+      "variables": 6,
+      "residuals": 3461,
+      "elapsed_seconds": 12.723523555789143,
+      "cpu_seconds": 12.715869869999999,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 211,
+        "residual_seconds": 12.41927496669814,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 2,
+      "failure": null,
+      "initial_components": {
+        "polychromatic_spot_rms_mm": 293.64526857022895,
+        "relative_focal_error": -0.7473173545898613,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 2.59896138491049e-05,
+          "focal": 0.5584832284711885,
+          "spacing": 0.0
+        }
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.021703025179787307,
+        "relative_focal_error": -1.0265389104137832e-10,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 1.4196927361713126e-13,
+          "focal": 1.0537821345935173e-20,
+          "spacing": 0.0
+        }
+      },
+      "verification": {
+        "calls": 1,
+        "seconds": 0.008360330015420914,
+        "mf": 3.7678811572945426e-07
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 0.7473347416917099,
+        "final_mf": 3.767974713354733e-07,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 293.6342769940911,
+          "relative_focal_error": -0.7473173545898613,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 2.598766822624953e-05,
+            "focal": 0.5584832284711885,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.021703564063471792,
+          "relative_focal_error": -1.0265389104137832e-10,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 1.4197632386698545e-13,
+            "focal": 1.0537821345935173e-20,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.03160204365849495
+      },
+      "budget": {
+        "residual_evaluations": 1500,
+        "seconds": null
+      }
+    },
+    {
+      "id": "hubble_two_mirror-002-structured",
+      "status": "evaluation_limit",
+      "method": "structured",
+      "engine": "Optiland",
+      "engine_version": "0.6.3",
+      "source_revision": "25403ccb32c9538d49b9842431cbca20e93f4328",
+      "task": {
+        "family": "hubble_two_mirror",
+        "sample": "HubbleTelescope",
+        "variables": "curvature_and_spacing",
+        "axial_path": "signed",
+        "curvature_surfaces": [
+          2,
+          3
+        ],
+        "spacing_surfaces": [
+          2,
+          3
+        ],
+        "pupil_inner_radius": 0.14816695833333335,
+        "pupil_rings": 12,
+        "verification_pupil_rings": 24,
+        "focal_definition": "vertex_curvature",
+        "focal_weight": 1.0,
+        "spacing_weight": 1.0,
+        "spacing_lower_fraction": 0.2,
+        "spacing_upper_fraction": 3.0,
+        "surface_parameters": [
+          {
+            "surface": 2,
+            "conic": true
+          },
+          {
+            "surface": 3,
+            "conic": true
+          }
+        ],
+        "perturbation": {
+          "seed": 2,
+          "bending": 0.02,
+          "spacing": 0.02
+        }
+      },
+      "initial_mf": 1.271301395478632,
+      "final_mf": 3.1147020903312623e-07,
+      "x": [
+        -8.897597183106702e-05,
+        -5000.179052360478,
+        -0.0007285779909554736,
+        6348.095061801386,
+        -1.002100583573862,
+        -1.5051735074814596
+      ],
+      "variables": 6,
+      "residuals": 3461,
+      "elapsed_seconds": 15.834348091855645,
+      "cpu_seconds": 15.833527953,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 2,
+        "residual_seconds": 12.827703000511974,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1500,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 0,
+      "failure": null,
+      "initial_components": {
+        "polychromatic_spot_rms_mm": 55.868728655161355,
+        "relative_focal_error": 1.2713010254690824,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 9.407871766003537e-07,
+          "focal": 1.6162062973587406,
+          "spacing": 0.0
+        }
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.017940709268897702,
+        "relative_focal_error": 2.6526891499004438e-14,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 9.701369111513862e-14,
+          "focal": 7.036759725999539e-28,
+          "spacing": 0.0
+        }
+      },
+      "verification": {
+        "calls": 1,
+        "seconds": 0.008742036763578653,
+        "mf": 3.1147020903312623e-07
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 1.2713013954649852,
+        "final_mf": 3.1147275448266e-07,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 55.867698351163796,
+          "relative_focal_error": 1.2713010254690824,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 9.407524778386461e-07,
+            "focal": 1.6162062973587406,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.017940855886997027,
+          "relative_focal_error": 2.6526891499004438e-14,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 9.701527678501469e-14,
+            "focal": 7.036759725999539e-28,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.03291573980823159
+      },
+      "budget": {
+        "residual_evaluations": 1500,
+        "seconds": null
+      },
+      "trajectory_summary": {
+        "iterations": 1485,
+        "accepted_steps": 1484,
+        "last_damping": 1e-15,
+        "last_scaled_gradient": 4.441745552143781e-15
+      }
+    },
+    {
+      "id": "hubble_two_mirror-002-trf",
+      "status": "evaluation_limit",
+      "method": "trf",
+      "engine": "Optiland",
+      "engine_version": "0.6.3",
+      "source_revision": "25403ccb32c9538d49b9842431cbca20e93f4328",
+      "task": {
+        "family": "hubble_two_mirror",
+        "sample": "HubbleTelescope",
+        "variables": "curvature_and_spacing",
+        "axial_path": "signed",
+        "curvature_surfaces": [
+          2,
+          3
+        ],
+        "spacing_surfaces": [
+          2,
+          3
+        ],
+        "pupil_inner_radius": 0.14816695833333335,
+        "pupil_rings": 12,
+        "verification_pupil_rings": 24,
+        "focal_definition": "vertex_curvature",
+        "focal_weight": 1.0,
+        "spacing_weight": 1.0,
+        "spacing_lower_fraction": 0.2,
+        "spacing_upper_fraction": 3.0,
+        "surface_parameters": [
+          {
+            "surface": 2,
+            "conic": true
+          },
+          {
+            "surface": 3,
+            "conic": true
+          }
+        ],
+        "perturbation": {
+          "seed": 2,
+          "bending": 0.02,
+          "spacing": 0.02
+        }
+      },
+      "initial_mf": 1.271301395478632,
+      "final_mf": 3.0555957271740395e-07,
+      "x": [
+        -9.11627545590115e-05,
+        -4865.453497500587,
+        -0.000730553569090762,
+        6503.383683534382,
+        -1.0020983849427207,
+        -1.4904170591453951
+      ],
+      "variables": 6,
+      "residuals": 3461,
+      "elapsed_seconds": 12.780911627225578,
+      "cpu_seconds": 12.723578961,
+      "work": {
+        "residual_evaluations": 1500,
+        "jacobian_evaluations": 0,
+        "jacobian_requests": 211,
+        "residual_seconds": 12.46893493551761,
+        "jacobian_seconds": 0.0,
+        "residual_requests": 1501,
+        "automatic_jacobian_forward_evaluations": 0,
+        "residual_only_evaluations": 1500
+      },
+      "evaluator_failures": 2,
+      "failure": null,
+      "initial_components": {
+        "polychromatic_spot_rms_mm": 55.868728655161355,
+        "relative_focal_error": 1.2713010254690824,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 9.407871766003537e-07,
+          "focal": 1.6162062973587406,
+          "spacing": 0.0
+        }
+      },
+      "final_components": {
+        "polychromatic_spot_rms_mm": 0.017600256125055103,
+        "relative_focal_error": 1.1881142065342193e-11,
+        "maximum_lower_spacing_violation_mm": 0.0,
+        "maximum_upper_spacing_violation_mm": 0.0,
+        "squared_objective": {
+          "spot": 9.336665233808096e-14,
+          "focal": 1.4116153677684373e-22,
+          "spacing": 0.0
+        }
+      },
+      "verification": {
+        "calls": 1,
+        "seconds": 0.008819757029414177,
+        "mf": 3.0555957271740395e-07
+      },
+      "quadrature_verification": {
+        "pupil_rings": 24,
+        "scope": "Finer pupil integration after optimization; no feedback to the solver",
+        "valid": true,
+        "initial_mf": 1.2713013954649852,
+        "final_mf": 3.055616076216662e-07,
+        "initial_components": {
+          "polychromatic_spot_rms_mm": 55.867698351163796,
+          "relative_focal_error": 1.2713010254690824,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 9.407524778386461e-07,
+            "focal": 1.6162062973587406,
+            "spacing": 0.0
+          }
+        },
+        "final_components": {
+          "polychromatic_spot_rms_mm": 0.017600373335705518,
+          "relative_focal_error": 1.1881142065342193e-11,
+          "maximum_lower_spacing_violation_mm": 0.0,
+          "maximum_upper_spacing_violation_mm": 0.0,
+          "squared_objective": {
+            "spot": 9.336789591117556e-14,
+            "focal": 1.4116153677684373e-22,
+            "spacing": 0.0
+          }
+        },
+        "calls": 2,
+        "seconds": 0.03191006323322654
+      },
+      "budget": {
+        "residual_evaluations": 1500,
+        "seconds": null
+      }
+    }
+  ]
+}
