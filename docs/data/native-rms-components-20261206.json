@@ -551,5 +551,536 @@
       }
     },
     "interpretation": "The four-arm original comparison reused the reference in all arms. Its API-original component and bulk aggregate paths differ in retained-row precision, so full-run differences cannot be assigned solely to component representation. The later bulk component path and aggregate path have identical initial retained-row residuals and Jacobians."
+  },
+  "original_opdx_transfer": {
+    "numeric_source": "051e119",
+    "adapter_runner_source": "804dfc8",
+    "derivative_policy": "secant",
+    "same_original_native_mfe_variables_weights_and_starts": true,
+    "reference_cores": 16,
+    "budget": "10 times each same-node original native reference",
+    "initial_precision": "Both arms reopen the original copied source and reuse the identical reference; first center and all side evaluations use the existing bulk source.",
+    "failed_adapter_attempt": "Earlier compressed arms failed before optical optimization because the wrapper omitted n_variables/bounds. Those records and the earlier fresh-reset original arms remain separately archived.",
+    "cases": [
+      {
+        "sample": "Sequential/Miscellaneous/Doubly telecentric system.zmx",
+        "variables": 5,
+        "residuals": 30,
+        "surface_types": {
+          "Standard": 7
+        },
+        "field_type": "ObjectHeight",
+        "fields": 3,
+        "wavelengths": 1,
+        "opdx_groups": 3,
+        "grouping": "original configuration, wavelength, Hx, Hy; all other native residuals retained",
+        "initial_native_mf": 0.0001102417318208153,
+        "native_dls_mf": 0.00011024171673262094,
+        "native_dls_seconds": 0.5047184600000492,
+        "initial_match": {
+          "x_bitwise_equal": true,
+          "fd_steps_bitwise_equal": true,
+          "compressed_center_matches_components_exactly": true
+        },
+        "arms": {
+          "original_components": {
+            "full_native_final_mf": 0.00011024172776334358,
+            "optimization_seconds": 2.0487091429531574,
+            "termination": "damping_limit",
+            "work": {
+              "residual_evaluations": 70,
+              "jacobian_evaluations": 0,
+              "jacobian_requests": 4,
+              "residual_seconds": 2.00733254943043,
+              "jacobian_seconds": 0.0
+            },
+            "trace_evaluate_requests": 71,
+            "final_verification_work": {
+              "residual_evaluations": 1,
+              "native_jacobian_evaluations": 0,
+              "native_operand_evaluations": 0
+            },
+            "lens_open_seconds": 48.84180382359773,
+            "accepted_prefixes": [
+              {
+                "reference_time_multiplier": 1.0,
+                "seconds": 0.5047184600000492,
+                "native_mf": 0.0001102417318208153,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.47963594272732735,
+                "residual_evaluations": 16
+              },
+              {
+                "reference_time_multiplier": 2.0,
+                "seconds": 1.0094369200000983,
+                "native_mf": 0.00011024172781707292,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.962965072132647,
+                "residual_evaluations": 32
+              },
+              {
+                "reference_time_multiplier": 5.0,
+                "seconds": 2.523592300000246,
+                "native_mf": 0.00011024172776334358,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 2.0481591830030084,
+                "residual_evaluations": 70
+              },
+              {
+                "reference_time_multiplier": 10.0,
+                "seconds": 5.047184600000492,
+                "native_mf": 0.00011024172776334358,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 2.0481591830030084,
+                "residual_evaluations": 70
+              }
+            ]
+          },
+          "norm_compressed_control": {
+            "full_native_final_mf": 0.00011024173181133315,
+            "optimization_seconds": 2.139511462301016,
+            "termination": "damping_limit",
+            "work": {
+              "residual_evaluations": 79,
+              "jacobian_evaluations": 0,
+              "jacobian_requests": 4,
+              "residual_seconds": 2.0907013043761253,
+              "jacobian_seconds": 0.0
+            },
+            "trace_evaluate_requests": 80,
+            "final_verification_work": {
+              "residual_evaluations": 1,
+              "native_jacobian_evaluations": 0,
+              "native_operand_evaluations": 0
+            },
+            "lens_open_seconds": 39.876297815702856,
+            "accepted_prefixes": [
+              {
+                "reference_time_multiplier": 1.0,
+                "seconds": 0.5047184600000492,
+                "native_mf": 0.0001102417318208153,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.47563224751502275,
+                "residual_evaluations": 18
+              },
+              {
+                "reference_time_multiplier": 2.0,
+                "seconds": 1.0094369200000983,
+                "native_mf": 0.00011024173182007073,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.9333000462502241,
+                "residual_evaluations": 35
+              },
+              {
+                "reference_time_multiplier": 5.0,
+                "seconds": 2.523592300000246,
+                "native_mf": 0.00011024173181133315,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 2.138891216367483,
+                "residual_evaluations": 79
+              },
+              {
+                "reference_time_multiplier": 10.0,
+                "seconds": 5.047184600000492,
+                "native_mf": 0.00011024173181133315,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 2.138891216367483,
+                "residual_evaluations": 79
+              }
+            ]
+          }
+        }
+      },
+      {
+        "sample": "Sequential/Afocal/Binocular_System.ZMX",
+        "variables": 4,
+        "residuals": 92,
+        "surface_types": {
+          "Standard": 14,
+          "NonSequential": 1
+        },
+        "field_type": "Angle",
+        "fields": 5,
+        "wavelengths": 3,
+        "opdx_groups": 12,
+        "grouping": "original configuration, wavelength, Hx, Hy; all other native residuals retained",
+        "initial_native_mf": 0.0002303830594234858,
+        "native_dls_mf": 0.00021317256784033725,
+        "native_dls_seconds": 0.5065853499997957,
+        "initial_match": {
+          "x_bitwise_equal": true,
+          "fd_steps_bitwise_equal": true,
+          "compressed_center_matches_components_exactly": true
+        },
+        "arms": {
+          "original_components": {
+            "full_native_final_mf": 0.00021317256856495897,
+            "optimization_seconds": 0.80500010214746,
+            "termination": "stationary",
+            "work": {
+              "residual_evaluations": 25,
+              "jacobian_evaluations": 0,
+              "jacobian_requests": 3,
+              "residual_seconds": 0.7898338362574577,
+              "jacobian_seconds": 0.0
+            },
+            "trace_evaluate_requests": 26,
+            "final_verification_work": {
+              "residual_evaluations": 1,
+              "native_jacobian_evaluations": 0,
+              "native_operand_evaluations": 0
+            },
+            "lens_open_seconds": 41.412903159856796,
+            "accepted_prefixes": [
+              {
+                "reference_time_multiplier": 1.0,
+                "seconds": 0.5065853499997957,
+                "native_mf": 0.00021317258257645553,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.4748317366465926,
+                "residual_evaluations": 14
+              },
+              {
+                "reference_time_multiplier": 2.0,
+                "seconds": 1.0131706999995913,
+                "native_mf": 0.00021317256856495897,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.6879634754732251,
+                "residual_evaluations": 21
+              },
+              {
+                "reference_time_multiplier": 5.0,
+                "seconds": 2.5329267499989783,
+                "native_mf": 0.00021317256856495897,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.6879634754732251,
+                "residual_evaluations": 21
+              },
+              {
+                "reference_time_multiplier": 10.0,
+                "seconds": 5.0658534999979565,
+                "native_mf": 0.00021317256856495897,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.6879634754732251,
+                "residual_evaluations": 21
+              }
+            ]
+          },
+          "norm_compressed_control": {
+            "full_native_final_mf": 0.00021317257055905524,
+            "optimization_seconds": 2.477257871069014,
+            "termination": "stationary",
+            "work": {
+              "residual_evaluations": 82,
+              "jacobian_evaluations": 0,
+              "jacobian_requests": 10,
+              "residual_seconds": 2.4282142464071512,
+              "jacobian_seconds": 0.0
+            },
+            "trace_evaluate_requests": 83,
+            "final_verification_work": {
+              "residual_evaluations": 1,
+              "native_jacobian_evaluations": 0,
+              "native_operand_evaluations": 0
+            },
+            "lens_open_seconds": 41.34195246268064,
+            "accepted_prefixes": [
+              {
+                "reference_time_multiplier": 1.0,
+                "seconds": 0.5065853499997957,
+                "native_mf": 0.0002135081595858732,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.47739182226359844,
+                "residual_evaluations": 16
+              },
+              {
+                "reference_time_multiplier": 2.0,
+                "seconds": 1.0131706999995913,
+                "native_mf": 0.00021322019586037482,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 1.012897408567369,
+                "residual_evaluations": 34
+              },
+              {
+                "reference_time_multiplier": 5.0,
+                "seconds": 2.5329267499989783,
+                "native_mf": 0.00021317257055905524,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 2.332749530673027,
+                "residual_evaluations": 77
+              },
+              {
+                "reference_time_multiplier": 10.0,
+                "seconds": 5.0658534999979565,
+                "native_mf": 0.00021317257055905524,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 2.332749530673027,
+                "residual_evaluations": 77
+              }
+            ]
+          }
+        }
+      },
+      {
+        "sample": "Short course/Archive/sc_maksutov2.zmx",
+        "variables": 3,
+        "residuals": 63,
+        "surface_types": {
+          "Standard": 8
+        },
+        "field_type": "ParaxialImageHeight",
+        "fields": 3,
+        "wavelengths": 3,
+        "opdx_groups": 9,
+        "grouping": "original configuration, wavelength, Hx, Hy; all other native residuals retained",
+        "initial_native_mf": 0.034190350727612444,
+        "native_dls_mf": 0.034190350198503104,
+        "native_dls_seconds": 0.5099823499999729,
+        "initial_match": {
+          "x_bitwise_equal": true,
+          "fd_steps_bitwise_equal": true,
+          "compressed_center_matches_components_exactly": true
+        },
+        "arms": {
+          "original_components": {
+            "full_native_final_mf": 0.03419035031766835,
+            "optimization_seconds": 1.7192852469161153,
+            "termination": "damping_limit",
+            "work": {
+              "residual_evaluations": 69,
+              "jacobian_evaluations": 0,
+              "jacobian_requests": 3,
+              "residual_seconds": 1.6754567241296172,
+              "jacobian_seconds": 0.0
+            },
+            "trace_evaluate_requests": 70,
+            "final_verification_work": {
+              "residual_evaluations": 1,
+              "native_jacobian_evaluations": 0
+            },
+            "lens_open_seconds": 49.54703285545111,
+            "accepted_prefixes": [
+              {
+                "reference_time_multiplier": 1.0,
+                "seconds": 0.5099823499999729,
+                "native_mf": 0.03419035042081703,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.48108378890901804,
+                "residual_evaluations": 19
+              },
+              {
+                "reference_time_multiplier": 2.0,
+                "seconds": 1.0199646999999459,
+                "native_mf": 0.03419035031766835,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.9210117710754275,
+                "residual_evaluations": 37
+              },
+              {
+                "reference_time_multiplier": 5.0,
+                "seconds": 2.5499117499998647,
+                "native_mf": 0.03419035031766835,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 1.7186463354155421,
+                "residual_evaluations": 69
+              },
+              {
+                "reference_time_multiplier": 10.0,
+                "seconds": 5.099823499999729,
+                "native_mf": 0.03419035031766835,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 1.7186463354155421,
+                "residual_evaluations": 69
+              }
+            ]
+          },
+          "norm_compressed_control": {
+            "full_native_final_mf": 0.03419035036506982,
+            "optimization_seconds": 1.4825266171246767,
+            "termination": "damping_limit",
+            "work": {
+              "residual_evaluations": 60,
+              "jacobian_evaluations": 0,
+              "jacobian_requests": 2,
+              "residual_seconds": 1.445803445763886,
+              "jacobian_seconds": 0.0
+            },
+            "trace_evaluate_requests": 61,
+            "final_verification_work": {
+              "residual_evaluations": 1,
+              "native_jacobian_evaluations": 0
+            },
+            "lens_open_seconds": 40.213002539239824,
+            "accepted_prefixes": [
+              {
+                "reference_time_multiplier": 1.0,
+                "seconds": 0.5099823499999729,
+                "native_mf": 0.034190350714721346,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.48280093539506197,
+                "residual_evaluations": 20
+              },
+              {
+                "reference_time_multiplier": 2.0,
+                "seconds": 1.0199646999999459,
+                "native_mf": 0.03419035036506982,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.981272492557764,
+                "residual_evaluations": 41
+              },
+              {
+                "reference_time_multiplier": 5.0,
+                "seconds": 2.5499117499998647,
+                "native_mf": 0.03419035036506982,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 1.4818476643413305,
+                "residual_evaluations": 60
+              },
+              {
+                "reference_time_multiplier": 10.0,
+                "seconds": 5.099823499999729,
+                "native_mf": 0.03419035036506982,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 1.4818476643413305,
+                "residual_evaluations": 60
+              }
+            ]
+          }
+        }
+      },
+      {
+        "sample": "Short course/Archive/sc_schmidt2.ZMX",
+        "variables": 2,
+        "residuals": 126,
+        "surface_types": {
+          "Standard": 6
+        },
+        "field_type": "Angle",
+        "fields": 3,
+        "wavelengths": 3,
+        "opdx_groups": 9,
+        "grouping": "original configuration, wavelength, Hx, Hy; all other native residuals retained",
+        "initial_native_mf": 3.2140200338173,
+        "native_dls_mf": 3.2140200139107966,
+        "native_dls_seconds": 0.51062907000005,
+        "initial_match": {
+          "x_bitwise_equal": true,
+          "fd_steps_bitwise_equal": true,
+          "compressed_center_matches_components_exactly": true
+        },
+        "arms": {
+          "original_components": {
+            "full_native_final_mf": 3.2140200138477826,
+            "optimization_seconds": 1.9125970033928752,
+            "termination": "damping_limit",
+            "work": {
+              "residual_evaluations": 78,
+              "jacobian_evaluations": 0,
+              "jacobian_requests": 7,
+              "residual_seconds": 1.8666077554225922,
+              "jacobian_seconds": 0.0
+            },
+            "trace_evaluate_requests": 79,
+            "final_verification_work": {
+              "residual_evaluations": 1,
+              "native_jacobian_evaluations": 0
+            },
+            "lens_open_seconds": 40.46037696208805,
+            "accepted_prefixes": [
+              {
+                "reference_time_multiplier": 1.0,
+                "seconds": 0.51062907000005,
+                "native_mf": 3.2140200139852726,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.45237424969673157,
+                "residual_evaluations": 18
+              },
+              {
+                "reference_time_multiplier": 2.0,
+                "seconds": 1.0212581400001,
+                "native_mf": 3.2140200139112944,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.9731462495401502,
+                "residual_evaluations": 39
+              },
+              {
+                "reference_time_multiplier": 5.0,
+                "seconds": 2.55314535000025,
+                "native_mf": 3.2140200138477826,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 1.9119602078571916,
+                "residual_evaluations": 78
+              },
+              {
+                "reference_time_multiplier": 10.0,
+                "seconds": 5.1062907000005,
+                "native_mf": 3.2140200138477826,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 1.9119602078571916,
+                "residual_evaluations": 78
+              }
+            ]
+          },
+          "norm_compressed_control": {
+            "full_native_final_mf": 3.2140200157843943,
+            "optimization_seconds": 1.6521557597443461,
+            "termination": "damping_limit",
+            "work": {
+              "residual_evaluations": 66,
+              "jacobian_evaluations": 0,
+              "jacobian_requests": 4,
+              "residual_seconds": 1.603050253354013,
+              "jacobian_seconds": 0.0
+            },
+            "trace_evaluate_requests": 67,
+            "final_verification_work": {
+              "residual_evaluations": 1,
+              "native_jacobian_evaluations": 0
+            },
+            "lens_open_seconds": 40.43355908803642,
+            "accepted_prefixes": [
+              {
+                "reference_time_multiplier": 1.0,
+                "seconds": 0.51062907000005,
+                "native_mf": 3.214020033816514,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.4895281810313463,
+                "residual_evaluations": 19
+              },
+              {
+                "reference_time_multiplier": 2.0,
+                "seconds": 1.0212581400001,
+                "native_mf": 3.2140200158014225,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 0.9636486638337374,
+                "residual_evaluations": 38
+              },
+              {
+                "reference_time_multiplier": 5.0,
+                "seconds": 2.55314535000025,
+                "native_mf": 3.2140200157843943,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 1.6513164807111025,
+                "residual_evaluations": 66
+              },
+              {
+                "reference_time_multiplier": 10.0,
+                "seconds": 5.1062907000005,
+                "native_mf": 3.2140200157843943,
+                "merit_source": "untouched_primary_native_scalar",
+                "recorded_at_seconds": 1.6513164807111025,
+                "residual_evaluations": 66
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "conclusion": "All four original-component final merits are practical ties with native DLS. Three shipped starts leave almost no measurable descent. Binocular lowers its original MF by about 7.47%; components require 25 calls and 0.805 s versus 82 calls and 2.477 s for deliberate compression, while native DLS takes 0.507 s. The compression control provides mechanism evidence, not a new win over native DLS.",
+    "zero_variable_exclusions": [
+      "DoubleGauss 5 degree",
+      "Aspherical wedge",
+      "Polychromatic Cooke"
+    ]
   }
 }
