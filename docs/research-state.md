@@ -15,9 +15,11 @@
 - Native measurements identify lost boundary curvature when an aggregate thickness residual is centrally differenced at simultaneous active bounds. A composite step preserving the original sum of violations improves the measured trajectory. Individual edge-thickness observations address a second, dominant source of rejected steps.
 - On this one twenty-variable sample, a completed five-second-budget run returned lower native MF than one Automatic DLS run within the tenfold time allowance. It stopped on its time budget, not a stationarity claim. Repeated and continuous native runs are recorded as separate comparisons.
 - Later native evaluations identify non-negligible smooth residual curvature in weak tangent directions. A directly measured six-dimensional correction makes an uphill full step descend. A cheaper scalar-memory approximation did not improve the five-second or longer comparison; it remains an optional experiment. See [residual curvature](residual-curvature.md).
-- Supplied customer lenses are now available privately. A first completed comparison preserves the original variable set and merit function; the independent physical-scale baseline has not beaten native DLS. Customer files, settings and numerical results remain outside this public repository.
+- Supplied customer lenses are available privately, and original-start comparisons are ongoing across different optical structures. Each comparison preserves the original variable set and merit function. Customer files, settings and numerical outcomes remain outside this public repository; the public methods and tests do not establish the formal customer benchmark.
 - Inactive one-sided operands can have a zero residual Jacobian while a trial crosses their threshold. The composite interface can instead linearize the underlying smooth observation and retain the positive-part operation. Sum, maximum and single-primitive penalties have distinct models with the original native merit deciding acceptance.
 - A full-dimensional sag/slope coordinate wrapper preserves every allowed coefficient direction. Direct finite differences in the new coordinates are implemented; changing the damping metric is an explicit algorithm choice, not a coordinate-invariance claim. See [asphere coordinates](asphere-coordinates.md).
+- A full-dimensional focal-length coordinate is implemented for centered systems with fixed refractive indices. It substitutes one free curvature with a free focal length and retains all variable directions. Its analytic scope and inverse map are described in [focal coordinates](focal-coordinates.md).
+- The optional conic-bound exporter retains COGT/COLT as affine soft penalties, including activation from a previously satisfied bound. Native edge observations retain the configured aperture mode; a matching initial value alone cannot validate their derivatives. See [the native observation model](native-observation-models.md).
 - An optional primitive-curvature experiment uses two directional probes and a shifted composite subproblem, retaining the original native objective for acceptance. Analytic tests establish geodesic equivalence for ordinary least squares, changing hinge activity and exact evaluation accounting. The option is off by default, and complete optical optimizer performance remains unestablished; see [residual curvature](residual-curvature.md).
 - No general superiority over Zemax, CODE V or another commercial system has been established.
 
@@ -54,7 +56,7 @@ These are research directions, not conclusions:
 - the accepted trajectory may influence final lens quality more strongly than asymptotic convergence speed;
 - controlled black-box experiments may reveal enough of Zemax's effective behavior to identify where an independent optimizer can improve it.
 
-## First decisive experiment
+## Paired comparison
 
 Use one lens copy and one fixed initial state.
 

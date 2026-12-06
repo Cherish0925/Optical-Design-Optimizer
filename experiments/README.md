@@ -42,5 +42,6 @@ finite-difference points; batching alone did not materially reduce measured cost
 The current measurements establish an evaluation path and useful limitations:
 per-row transport is expensive, the forward model can reject large steps, and
 unnecessary derivative refreshes dominate some runs. A composite-model run
-improves the final MF within the time allowance on one course sample. No customer
-benchmark or general superiority result has been obtained.
+improves the final MF within the time allowance on one course sample. Customer
+comparisons are recorded privately. The public experiments do not establish a
+formal customer benchmark or general superiority.
