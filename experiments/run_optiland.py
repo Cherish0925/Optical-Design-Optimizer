@@ -149,13 +149,22 @@ def main():
             status=solution['status']
         else:
             from scipy.optimize import least_squares
+            def trf_residual(point):
+                try:
+                    return difference.residual(point)
+                except EvaluationFailure:
+                    # SciPy TRF rejects nonfinite trial residuals and contracts
+                    # its trust region. A failed optical trial has no finite
+                    # merit; derivative stencils retain their own valid-side
+                    # search and BudgetReached keeps its original meaning.
+                    return np.full_like(initial,np.nan)
             def callback(intermediate_result):
                 accepted.update(x=native_point(intermediate_result.x),mf=float(np.linalg.norm(intermediate_result.fun)))
                 save_record({'iteration':len(trajectory),'x':accepted['x'].tolist(),'accepted_mf':accepted['mf'],
                              'elapsed_seconds':perf_counter()-started,
                              'residual_evaluations':evaluator.work.residual_evaluations,
                              'jacobian_requests':difference.work.jacobian_requests})
-            solution=least_squares(difference.residual,evaluator.x0,jac=difference.jacobian,
+            solution=least_squares(trf_residual,evaluator.x0,jac=difference.jacobian,
                 method='trf',x_scale='jac',ftol=1e-10,xtol=1e-10,gtol=1e-10,
                 max_nfev=args.evaluations,callback=callback)
             accepted.update(x=native_point(solution.x),mf=float(np.linalg.norm(solution.fun)))
