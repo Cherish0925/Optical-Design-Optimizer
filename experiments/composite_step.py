@@ -123,8 +123,15 @@ class HingePenalties:
                      l=np.asarray(lower), u=np.asarray(upper),
                      verbose=False, eps_abs=1e-9, eps_rel=1e-9, max_iter=100000,
                      polishing=True)
-        result = solver.solve(raise_error=True)
+        result = solver.solve(raise_error=False)
+        # Both statuses return an approximate minimizer. The nonlinear solver
+        # evaluates its actual optical decrease before accepting the step.
+        # OSQP's inaccurate status uses ten times the requested KKT tolerance;
+        # it is distinct from infeasibility or an unfinished subproblem.
+        if result.info.status_val not in (1, 2):
+            raise RuntimeError(f"Composite subproblem: {result.info.status}")
         return result.x[sy] / scale, {"qp_iterations": result.info.iter,
+                                    "qp_status": result.info.status,
                                     "qp_seconds": result.info.run_time,
                                     "qp_primal_residual": result.info.prim_res,
                                     "qp_dual_residual": result.info.dual_res}

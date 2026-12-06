@@ -171,6 +171,22 @@ are stronger behavioral comparisons, separate from the formal one-Automatic-run
 reference. No runs in these experiments use the independent optimizer's final
 state as the native starting state.
 
+## Approximate convex steps
+
+OSQP can return `solved inaccurate` when its optimality conditions hold at
+ten times the requested tolerances. Such a result remains a candidate local
+step; its predicted model decrease and actual optical decrease go through the
+same nonlinear acceptance rule as every other step. The trajectory records
+the QP status, iterations and primal/dual residuals. Infeasible, unfinished or
+otherwise unsuccessful subproblems remain explicit errors. See the
+[OSQP status definitions](https://osqp.org/docs/interfaces/status_values.html).
+
+This distinction matters on the public infrared triplet: the earlier wrapper
+aborted on `solved inaccurate` even with primal residual `1.364e-9` and dual
+residual `6.766e-12`. Uniform rescaling preserved the physical step and these
+errors. Returning the approximate step lets the nonlinear optical model
+determine its usefulness, without changing the objective or hiding its accuracy.
+
 ## Current limits
 
 A completed course-sample run illustrates lower MF than one native Automatic
