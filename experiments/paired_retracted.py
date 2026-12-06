@@ -44,6 +44,8 @@ def argument_parser():
     parser.add_argument("--evaluations", type=int, default=2500,
                         help="Primitive residual-evaluation allowance, including finite differences")
     parser.add_argument("--damping", type=float, default=1e-3)
+    parser.add_argument("--minimum-model-agreement", type=float, default=1e-4,
+                        help="Minimum actual/predicted reduction ratio for full and half trials")
     parser.add_argument("--jacobian-policy", choices=("exact", "secant"), default="exact")
     parser.add_argument("--step-scale-file", type=Path)
     parser.add_argument("--fd-method", choices=("central", "forward", "forward-first"), default="central")
@@ -302,7 +304,8 @@ def run(args, client, *, keep_application=False):
                           residual_curvature=args.residual_curvature,
                           derivative_curvature=args.derivative_curvature,
                           primitive_curvature=args.primitive_curvature is not None,
-                          half_step_trial=args.half_step_trial)
+                          half_step_trial=args.half_step_trial,
+                          minimum_model_agreement=args.minimum_model_agreement)
         smooth_rows = None
         if args.primitive_curvature:
             smooth_rows = json.loads(args.primitive_curvature.read_text())

@@ -159,6 +159,15 @@ matched cost.
 
 ## Public problems
 
+`paired_retracted.py --minimum-model-agreement` exposes the standard trial
+admission threshold on actual/predicted reduction. The default remains
+`1e-4`. The same threshold applies to full and half trials, and continuation
+retains it. A fixed `0.1` control tests whether committing a poorly predicted
+decrease changes the basin reached; it changes no lens, derivative, initial
+radius or damping update. This is a classical acceptance control, not a new
+method or a demonstrated improvement. Compare original-start outcomes and
+all work across optical families before changing a default.
+
 Use analytic and public nonlinear least-squares problems to isolate mathematics, especially invariance, rank deficiency, bounds and derivative cost. Do not optimize the public suite at the expense of real optical behavior.
 
 ## Claims

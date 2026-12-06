@@ -203,6 +203,7 @@ class Options:
     primitive_curvature: bool = False
     half_step_trial: bool = False
     nonmonotone_memory: float = 0.0
+    minimum_model_agreement: float = 1e-4
 
 
 @dataclass
@@ -226,6 +227,7 @@ class ContinuationState:
     jacobian_seconds: float
     iteration: int = 0
     nonmonotone_memory: float = 0.0
+    minimum_model_agreement: float = 1e-4
     reference_cost: float | None = None
     reference_weight: float | None = None
     best_cost: float | None = None
@@ -240,6 +242,7 @@ class ContinuationState:
             None if self.initial_scale is None else self.initial_scale.copy(),
             self.damping, self.jacobian_fresh, self.jacobian_seconds,
             iteration=self.iteration, nonmonotone_memory=self.nonmonotone_memory,
+            minimum_model_agreement=self.minimum_model_agreement,
             reference_cost=self.reference_cost, reference_weight=self.reference_weight,
             best_cost=self.best_cost,
             best_x=None if self.best_x is None else self.best_x.copy(),
@@ -258,8 +261,12 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         raise ValueError("seconds must be positive")
     if not 0 <= o.nonmonotone_memory < 1:
         raise ValueError("nonmonotone_memory must lie in [0, 1)")
+    if not 0 <= o.minimum_model_agreement < 1:
+        raise ValueError("minimum_model_agreement must lie in [0, 1)")
     if continuation is not None and continuation.nonmonotone_memory != o.nonmonotone_memory:
         raise ValueError("Continuation must retain the same nonmonotone memory")
+    if continuation is not None and continuation.minimum_model_agreement != o.minimum_model_agreement:
+        raise ValueError("Continuation must retain the same minimum model agreement")
     if o.derivative_curvature and (o.residual_curvature or o.primitive_curvature):
         raise ValueError("Derivative secants, scalar interpolation and primitive probes are separate curvature experiments")
     if o.nonmonotone_memory and (len(equality_indices) or o.residual_curvature or o.derivative_curvature or o.primitive_curvature):
@@ -359,7 +366,8 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         if state_callback is not None:
             state = ContinuationState(x, r, J, scale, initial_scale, damping, fresh,
                                       jacobian_seconds, iteration=iteration,
-                                      nonmonotone_memory=o.nonmonotone_memory)
+                                      nonmonotone_memory=o.nonmonotone_memory,
+                                      minimum_model_agreement=o.minimum_model_agreement)
             if o.nonmonotone_memory:
                 state.reference_cost = reference_cost
                 state.reference_weight = reference_weight
@@ -464,7 +472,7 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                     predicted_trial = old_cost-.5*float(modeled@modeled)
                     actual_trial = old_cost-.5*float(observed@observed)
                     ratio_trial = actual_trial/predicted_trial if predicted_trial > 0 else -np.inf
-                    admissible = actual_trial > 0 and ratio_trial > 1e-4
+                    admissible = actual_trial > 0 and ratio_trial > o.minimum_model_agreement
                     summaries.append({"name": trial["name"], "fraction": trial["fraction"],
                                       "mf": merit(trial["residual"]),
                                       "predicted_reduction": predicted_trial,
@@ -494,11 +502,11 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                 predicted -= .5 * float(np.linalg.norm(factor @ (trial_x-x))**2)
             actual = cost-trial_cost + float(multiplier @ (r[eq]-trial_r[eq]))
             ratio = actual/predicted if predicted > 0 else -np.inf
-            accepted = bool(feasible and actual > 0 and ratio > 1e-4)
+            accepted = bool(feasible and actual > 0 and ratio > o.minimum_model_agreement)
             if o.nonmonotone_memory:
                 reference_actual = reference_cost-trial_cost
                 reference_ratio = reference_actual/predicted if predicted > 0 else -np.inf
-                accepted = bool(feasible and reference_actual > 0 and reference_ratio > 1e-4)
+                accepted = bool(feasible and reference_actual > 0 and reference_ratio > o.minimum_model_agreement)
             half_info = None
             shortened = False
             if o.half_step_trial and not accepted and can_evaluate():
@@ -545,12 +553,12 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                             half_actual += float(multiplier @ (r[eq]-half_r[eq]))
                         half_ratio = half_actual/half_predicted if half_predicted > 0 else -np.inf
                         half_feasible = not eq.size or np.max(np.abs(half_r[eq])) <= target_feasibility
-                        shortened = bool(half_feasible and half_actual > 0 and half_ratio > 1e-4)
+                        shortened = bool(half_feasible and half_actual > 0 and half_ratio > o.minimum_model_agreement)
                         if o.nonmonotone_memory:
                             half_reference_actual = reference_cost-.5*float(half_r[obj]@half_r[obj])
                             half_reference_ratio = (half_reference_actual/half_predicted
                                                     if half_predicted > 0 else -np.inf)
-                            shortened = bool(half_reference_actual > 0 and half_reference_ratio > 1e-4)
+                            shortened = bool(half_reference_actual > 0 and half_reference_ratio > o.minimum_model_agreement)
                             half_info.update(reference_reduction=half_reference_actual,
                                              reference_ratio=float(half_reference_ratio)
                                              if np.isfinite(half_reference_ratio) else None)
@@ -610,7 +618,7 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         # It does not certify the model: retain the ordinary rejection response
         # for damping and derivative refresh, now at the accepted new point.
         poor_model_motion = bool(o.nonmonotone_memory and accepted
-                                 and not (actual > 0 and ratio > 1e-4))
+                                 and not (actual > 0 and ratio > o.minimum_model_agreement))
         refresh = bool((shortened or poor_model_motion) and not fresh)
         if o.residual_curvature and evaluation_failure is None:
             weights = curvature_weights(x, r, obj, eq, multiplier, penalties)
