@@ -20,6 +20,9 @@ $$
 F(x)=\frac12\|r(x)\|_2^2,
 $$
 
+The evaluator returns an already weighted residual vector. Its adapter preserves
+the engine's physical merit when that scalar uses a different normalization.
+
 The primary comparison runs native OpticStudio DLS and our optimizer through
 the same OpticStudio evaluator, from the same lens state and with the same
 variables, merit weights and constraints. Native comparisons guide each research
@@ -32,7 +35,12 @@ already near-zero value is numerically lower, eight cases tie and three lose.
 The report retains computation through ten times native DLS duration and all
 earlier accepted prefixes; it does not establish general superiority.
 
-where the evaluator returns an already weighted residual vector. If an optical engine uses a different scalar normalization, its adapter must preserve the engine's physical merit while exposing a consistent residual representation.
+The [native curvature study](docs/aggregate-residual-curvature.md) identifies
+geometry lost by RMS aggregation. Preserving the same merit while exposing
+signed wavefront components reduces a measured local-model error from 69.6%
+to 0.425%; complete optimization with those components is being tested.
+A cheaper derivative-secant approximation improves Mirror but regresses on
+zoom transfer, so it remains optional.
 
 Damped least squares / Levenberg–Marquardt is the reference family, not a predetermined final answer. The short equation
 
