@@ -13,26 +13,41 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--install-dir", type=Path, required=True)
     parser.add_argument("--repeats", type=int, default=10)
+    parser.add_argument("--cores", type=int, default=1)
+    parser.add_argument("--repeat-fixed-cycles", action="store_true",
+                        help="Reopen the fixed-cycle tool at each preceding endpoint; this is not an uninterrupted native trajectory")
     parser.add_argument("--cycles", nargs="+", default=["Automatic", "Fixed_50_Cycles"])
     parser.add_argument("--seconds", type=float, default=5.)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     backend = ZOSAPIBackend(args.install_dir, args.install_dir / "ZOSAPI_NetHelper.dll")
-    result = {"lens": str(args.lens), "cases": []}
+    result = {"lens": str(args.lens), "cases": [], "status": "running"}
+
+    def save():
+        temporary = args.output / "native-cycles.tmp"
+        temporary.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+        temporary.replace(args.output / "native-cycles.json")
+
     try:
-        backend.open(args.lens, args.output)
+        opened = backend.open(args.lens, args.output)
+        result["opened"] = opened
         for cycles in args.cycles:
-            repeats = args.repeats if cycles == "Automatic" else 1
+            repeats = args.repeats if cycles == "Automatic" or args.repeat_fixed_cycles else 1
             backend.reset()
-            backend.describe()
+            description = backend.describe()
             elapsed = 0.
             rows = []
+            case = {"cycles": cycles, "rows": rows,
+                    "initial_mf": description["merit"], "initial_x": backend._x(),
+                    "cores": args.cores, "status": "running"}
+            result["cases"].append(case)
+            save()
             for i in range(repeats):
                 tool = backend.system.Tools.OpenLocalOptimization()
                 try:
                     tool.Algorithm = backend.api.Tools.Optimization.OptimizationAlgorithm.DampedLeastSquares
                     tool.Cycles = getattr(backend.api.Tools.Optimization.OptimizationCycles, cycles)
-                    tool.NumberOfCores = 1
+                    tool.NumberOfCores = args.cores
                     started = perf_counter()
                     if cycles == "Infinite":
                         tool.RunAndWaitWithTimeout(args.seconds)
@@ -49,14 +64,19 @@ def main():
                 elapsed += seconds
                 rows.append({"run": i+1, "mf": mf, "seconds": seconds,
                              "cumulative_native_seconds": elapsed, "x": backend._x()})
+                save()
                 print(json.dumps({k: v for k, v in rows[-1].items() if k != "x"}), flush=True)
             final, _, _ = backend._calculate("merit_file")
             saved = backend.save(cycles + ".zos")
-            result["cases"].append({"cycles": cycles, "rows": rows,
-                                     "checked_final_mf": final, "saved_lens": saved})
-            (args.output / "native-cycles.json").write_text(json.dumps(result, indent=2))
+            case.update(checked_final_mf=final, saved_lens=saved, status="finished")
+            save()
+        result["status"] = "finished"
+    except Exception as error:
+        result.update(status="failed", error=f"{type(error).__name__}: {error}")
+        raise
     finally:
         backend.close()
+        save()
 
 
 if __name__ == "__main__":
