@@ -17,6 +17,23 @@ def task(sample='AsphericSinglet', backend='numpy'):
                                    'reference_radius':10.}]}
 
 
+def test_vertex_focal_length_matches_small_actual_rays_with_a_quadratic_sag_term():
+    evaluator=OptilandResidualEvaluator({**task(),'focal_definition':'vertex_curvature'})
+    lens=evaluator.lens
+    model=evaluator._scalar(evaluator._focal_length())
+    native=evaluator._scalar(lens.paraxial.f2())
+    assert abs(model-native)>1e-3
+    measured=[]
+    for pupil_height in [1e-3,1e-4]:
+        lens.trace_generic(0.,0.,0.,pupil_height,lens.wavelengths.primary_wavelength.value)
+        first=float(np.asarray(lens.surfaces[1].y).reshape(-1)[0])
+        last=lens.surfaces[-2]
+        angle=float(np.asarray(last.M/last.N).reshape(-1)[0])
+        measured.append(-first/angle)
+    assert measured[-1]==pytest.approx(model,rel=1e-7)
+    assert abs(measured[-1]-model)<.02*abs(measured[0]-model)
+
+
 @pytest.mark.parametrize('sample',['AsphericSinglet','DoubleGauss','TessarLens'])
 def test_declared_shape_space_preserves_seed_rays_and_paraxial_target(sample):
     base=OptilandResidualEvaluator({'sample':sample,'pupil_rings':1})
@@ -49,7 +66,7 @@ def test_native_sag_uses_declared_power_and_aperture_normalization():
 
 def test_shape_ad_matches_independent_scaled_finite_differences():
     pytest.importorskip('torch')
-    evaluator=OptilandResidualEvaluator(task(backend='torch'))
+    evaluator=OptilandResidualEvaluator({**task(backend='torch'),'focal_definition':'vertex_curvature'})
     point=evaluator.x0.copy()
     point[-5:]+=1e-6*evaluator.step_scale[-5:]
     difference=FiniteDifferenceLeastSquares(evaluator,

@@ -4,6 +4,7 @@
   "variables": "curvature_and_spacing",
   "pupil_rings": 12,
   "verification_pupil_rings": 24,
+  "focal_definition": "vertex_curvature",
   "focal_weight": 1.0,
   "spacing_weight": 1.0,
   "spacing_lower_fraction": 0.2,
