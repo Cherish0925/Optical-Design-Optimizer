@@ -72,6 +72,10 @@ def campaign(manifest, command_file, output):
                               independent_mf=comparison['full_precision_final_mf'],
                               native_seconds=comparison['reference']['elapsed_seconds'],
                               independent_seconds=comparison['independent']['elapsed_seconds'],
+                              independent_work=comparison['independent']['work'],
+                              subproblem_solver=comparison['subproblem_solver'],
+                              composite_penalty_groups=comparison['composite_penalty_groups'],
+                              accepted_prefixes=comparison['accepted_prefixes'],
                               timing=comparison['timing'])
             except Exception as error:
                 record.update(status='failed', error=f'{type(error).__name__}: {error}')

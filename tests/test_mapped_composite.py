@@ -29,12 +29,13 @@ def test_original_grouping_and_coordinate_chain_are_both_retained(aggregation, e
     assert penalties.residual(q, r)[0] == pytest.approx(-2.75 if aggregation=='sum' else -2.25)
 
 
-def test_composed_qp_has_the_analytic_local_minimum_with_nonlinear_length():
+@pytest.mark.parametrize('options',[{}, {'inactive_least_squares':True}, {'whiten_active':True}])
+def test_composed_qp_has_the_analytic_local_minimum_with_nonlinear_length(options):
     class ExponentialLength:
         def to_native(self, q): return np.exp(q)
         def to_native_jacobian(self, q): return np.diag(np.exp(q))
     penalties=MappedHingePenalties([dict(residual_index=1, coefficient=1.,
-        residual_sign=1., matrix=[[1.]], offset=[-2.])], ExponentialLength())
+        residual_sign=1., matrix=[[1.]], offset=[-2.])], ExponentialLength(), **options)
     q=np.array([np.log(2.)]); r=np.array([-1.,0.]); J=np.array([[2.],[0.]])
     p,_=penalties.step(q,r,J,np.array([],dtype=int),np.ones(1),0.)
     # min (2*p-1)^2 + max(2*p,0)^2 has p=1/4.

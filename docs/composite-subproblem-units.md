@@ -154,6 +154,34 @@ preparation inside the independent module; that work is included in optimizer
 wall time, with certificate and whitening time recorded separately. It is not
 an uncounted oracle or a change to the optical evaluation budget.
 
+The native entry points `paired_retracted.py` and `run_native_campaign.py`
+accept the same explicit `--inactive-ls` and `--whiten-active` options. Existing
+validated primitive definitions and coordinate maps remain problem inputs.
+Without a supplied composite model, ordinary least squares remains the
+existing path. Defaults do not enable either change.
+
+Native reports retain the full-precision scalar merit returned with each
+accepted forward evaluation, without making additional optical calls. They
+record accepted states at 1, 2, 5 and 10 times the freshly measured native DLS
+duration; an evaluation completed after a boundary cannot enter that prefix.
+Final scalar verification and total elapsed work remain separate. A native
+comparison can use the unchanged common settings:
+
+```sh
+python experiments/paired_retracted.py \
+  --command-file worker-command.json --lens 'C:/research/source.zmx' \
+  --output results/whitened --penalties penalties.json \
+  --step-scale-file physical-scales.json --cores 16 \
+  --reference-time-multiplier 10 --iterations 100000 --evaluations 1000000 \
+  --damping .001 --jacobian-policy secant --half-step-trial \
+  --fd-method forward-first --fd-relative-step 6.055454452393343e-6 \
+  --fd-response-scaled --fd-domain-contraction --whiten-active
+```
+
+For an ablation after this same reference, pass its completed native reference
+record through `--reference-result`; do not substitute a different machine's
+native duration or modify the original merit to accommodate the candidate.
+
 ## Discriminating calculations
 
 Take `delta=1e-7`, `lambda=1e-15`, historical `D=1`, and smooth residual

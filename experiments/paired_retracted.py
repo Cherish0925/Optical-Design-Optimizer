@@ -15,6 +15,21 @@ from optical_design_optimizer.zemax.client import WorkerClient, ZemaxResidualEva
 from retracted_lm import Options, solve
 
 
+def accepted_prefixes(initial_mf, initial_x, history, native_seconds):
+    """Read actual accepted native merits at fixed fractions of reference time."""
+    prefixes = []
+    for multiplier in (1., 2., 5., 10.):
+        budget = multiplier * native_seconds
+        available = [row for row in history if row['elapsed_seconds'] <= budget]
+        last = available[-1] if available else None
+        prefixes.append({'reference_time_multiplier':multiplier, 'seconds':budget,
+                         'native_mf':last['native_accepted_mf'] if last else initial_mf,
+                         'x':last['x'] if last else list(initial_x),
+                         'recorded_at_seconds':last['elapsed_seconds'] if last else 0.,
+                         'residual_evaluations':last['residual_evaluations'] if last else 0})
+    return prefixes
+
+
 def argument_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lens", required=True, help="Lens path on the optical worker")
@@ -38,6 +53,10 @@ def argument_parser():
     parser.add_argument("--focal-map", type=Path,
                         help="JSON containing original variable_ids and independent paraxial maps")
     parser.add_argument("--penalties", "--center-penalties", dest="penalties", type=Path)
+    parser.add_argument("--inactive-ls", action="store_true",
+                        help="Use the smooth constrained minimizer when all modeled soft penalties vanish")
+    parser.add_argument("--whiten-active", action="store_true",
+                        help="Retain the inactive certificate and whiten the remaining full-rank composite subproblems")
     budget = parser.add_mutually_exclusive_group()
     budget.add_argument("--seconds", type=float, help="Optimization time budget; an in-flight evaluation completes")
     budget.add_argument("--reference-time-multiplier", type=float,
@@ -67,7 +86,9 @@ def run(args, client, *, keep_application=False):
                                                 domain_contraction=args.fd_domain_contraction)
     difference_options.validate()
     args.output.mkdir(parents=True, exist_ok=False)
-    report = {"lens": args.lens, "status": "starting", "finite_difference": asdict(difference_options)}
+    report = {"lens": args.lens, "status": "starting", "finite_difference": asdict(difference_options),
+              "subproblem_solver": ("whiten_active" if args.whiten_active else
+                                    "inactive_ls" if args.inactive_ls else "original")}
 
     def save():
         p = args.output / "comparison.tmp"
@@ -86,6 +107,8 @@ def run(args, client, *, keep_application=False):
         description = evaluator.description
         (args.output / "problem.json").write_text(json.dumps(description, indent=2))
         x0 = np.array([v["value"] for v in description["variables"]])
+        native_initial_x = x0.copy()
+        measured_merits = {tuple(x0):description['merit']}
         active = [v for v in description["operands"] if v["active"] and v["weight"] != 0]
         equalities = [i for i,v in enumerate(active) if v["weight"] < 0]
         penalties = None
@@ -97,8 +120,11 @@ def run(args, client, *, keep_application=False):
             observation_count = sum(len(definition.get(key, []))
                                     for key in ("observation_rows", "observation_operands"))
             penalties = HingePenalties(definition["groups"],
-                                      range(len(active), len(active)+observation_count))
+                                      range(len(active), len(active)+observation_count),
+                                      inactive_least_squares=args.inactive_ls,
+                                      whiten_active=args.whiten_active)
             report["composite_penalties"] = definition
+        report["composite_penalty_groups"] = len(penalties.groups) if penalties is not None else 0
         report["initial_mf"] = description["merit"]
         if args.reference_result:
             previous = json.loads(args.reference_result.read_text())
@@ -119,8 +145,14 @@ def run(args, client, *, keep_application=False):
             if not np.array_equal(restored["x"], x0):
                 raise ValueError("Native comparison did not restore the original variable state")
             report["independent_initial_state"] = restored
+        class NativeEvaluator(ZemaxResidualEvaluator):
+            def residual(self, x):
+                residual = super().residual(x)
+                measured_merits[tuple(np.asarray(x))] = self.last_evaluation['merit']
+                return residual
+
         if penalties is not None and observation_count:
-            class ObservedEvaluator(ZemaxResidualEvaluator):
+            class ObservedEvaluator(NativeEvaluator):
                 def residual(self, x):
                     residual = super().residual(x)
                     return np.r_[residual, self.last_evaluation["observations"]]
@@ -129,7 +161,7 @@ def run(args, client, *, keep_application=False):
                 if key in definition:
                     evaluator.evaluation_options[key] = definition[key]
         else:
-            evaluator = ZemaxResidualEvaluator(client, session, value_source="merit_file", description=description)
+            evaluator = NativeEvaluator(client, session, value_source="merit_file", description=description)
         # Explicit initial relative scales; high-order and zero variables
         # require appropriate physical scales supplied by the experiment.
         scales = (np.array(json.loads(args.step_scale_file.read_text())) if args.step_scale_file
@@ -202,7 +234,9 @@ def run(args, client, *, keep_application=False):
                 to_native = staticmethod(native_point)
                 to_native_jacobian = staticmethod(native_derivative)
             penalties = MappedHingePenalties(penalties.groups, NativeGeometry(),
-                                            penalties.auxiliary_indices)
+                                            penalties.auxiliary_indices,
+                                            inactive_least_squares=args.inactive_ls,
+                                            whiten_active=args.whiten_active)
 
         def native_record(record):
             if (coordinates is None and focal is None) or "x" not in record:
@@ -260,6 +294,13 @@ def run(args, client, *, keep_application=False):
         save()
 
         def progress(record):
+            point = native_point(record['x'])
+            native_merit = measured_merits[tuple(point)]
+            record['native_accepted_mf'] = native_merit
+            # Retain only the current incumbent between iteration boundaries;
+            # all trial/derivative native merits remain in the worker trace.
+            measured_merits.clear()
+            measured_merits[tuple(point)] = native_merit
             record = native_record(record)
             with (args.output/"iterations.jsonl").open("a") as stream:
                 stream.write(json.dumps(record)+"\n")
@@ -272,6 +313,9 @@ def run(args, client, *, keep_application=False):
             result = native_record(result)
             result["history"] = [native_record(row) for row in result["history"]]
         report["independent"] = result
+        report['accepted_prefixes'] = accepted_prefixes(
+            report['initial_mf'], native_initial_x, result['history'],
+            report['reference']['elapsed_seconds'])
         report["final_residual_value_source"] = args.final_value_source
         exact = client.request("evaluate", session=session, x=result["x"],
                                value_source=args.final_value_source)

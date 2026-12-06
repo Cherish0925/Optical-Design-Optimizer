@@ -17,8 +17,11 @@ class MappedHingePenalties(HingePenalties):
     Observation-based groups already use the solver-coordinate residual/J.
     """
 
-    def __init__(self, groups, coordinate_map, auxiliary_indices=()):
-        super().__init__(groups, auxiliary_indices)
+    def __init__(self, groups, coordinate_map, auxiliary_indices=(), *,
+                 inactive_least_squares=False, whiten_active=False):
+        super().__init__(groups, auxiliary_indices,
+                         inactive_least_squares=inactive_least_squares,
+                         whiten_active=whiten_active)
         self.coordinate_map = coordinate_map
         self._coordinates = None
         self._native = None
