@@ -165,8 +165,37 @@ class Options:
     nonmonotone_memory: float = 0.0
 
 
+@dataclass
+class ContinuationState:
+    """Numerical state at an iteration boundary of ordinary/composite LM.
+
+    The caller separately preserves the evaluator and finite-difference state.
+    Stateful curvature/observable extensions are deliberately outside this
+    snapshot. A nonmonotone extension must also save its reference average and
+    best incumbent before it can use this continuation interface.
+    """
+
+    x: np.ndarray
+    residual: np.ndarray
+    jacobian: np.ndarray
+    scale: np.ndarray | None
+    initial_scale: np.ndarray | None
+    damping: float
+    jacobian_fresh: bool
+    jacobian_seconds: float
+
+    def copy(self):
+        return ContinuationState(
+            self.x.copy(), self.residual.copy(), self.jacobian.copy(),
+            None if self.scale is None else self.scale.copy(),
+            None if self.initial_scale is None else self.initial_scale.copy(),
+            self.damping, self.jacobian_fresh, self.jacobian_seconds,
+        )
+
+
 def solve(evaluator, x0, equality_indices, options=None, callback=None, penalties=None,
-          smooth_rows=None, observables=None, retract_observables=False):
+          smooth_rows=None, observables=None, retract_observables=False,
+          continuation=None, state_callback=None, refresh_initial_jacobian=False):
     o = options or Options()
     if o.jacobian_policy not in {"exact", "secant"}:
         raise ValueError("jacobian_policy must be exact or secant")
@@ -182,6 +211,9 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         raise NotImplementedError("Soft-observable comparisons currently use ordinary/composite residuals without other curvature corrections")
     if o.half_step_trial and (len(equality_indices) or o.residual_curvature or o.primitive_curvature):
         raise NotImplementedError("The half-step experiment requires ordinary/composite least squares without equality retraction or curvature corrections")
+    if (continuation is not None or state_callback is not None) and (
+            o.residual_curvature or o.primitive_curvature or observables is not None):
+        raise NotImplementedError("Continuation currently captures ordinary/composite LM without additional stateful models")
     if o.primitive_curvature:
         if len(equality_indices):
             raise NotImplementedError("Primitive curvature currently requires no equality residuals; the baseline equality/retraction method is unchanged")
@@ -194,7 +226,12 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
     started = perf_counter()
     work0 = evaluator.work
     x = np.asarray(x0, dtype=float).copy()
-    r = evaluator.residual(x)
+    if continuation is None:
+        r = evaluator.residual(x)
+    else:
+        if not np.array_equal(x, continuation.x):
+            raise ValueError("The continuation must refer to the supplied initial point")
+        r = continuation.residual.copy()
     eq = np.asarray(equality_indices, dtype=int)
     obj = np.ones(r.size, dtype=bool)
     obj[eq] = False
@@ -223,18 +260,24 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         best_cost = reference_cost
         best_x, best_r = x.copy(), r.copy()
         best_iteration = -1
-    damping = o.damping
+    damping = o.damping if continuation is None else continuation.damping
     history = []
     status = "iteration_limit"
-    scale = None
-    initial_scale = None
+    scale = None if continuation is None or continuation.scale is None else continuation.scale.copy()
+    initial_scale = (None if continuation is None or continuation.initial_scale is None
+                     else continuation.initial_scale.copy())
     curvature = None
     if o.residual_curvature:
         curvature = ResidualCurvature()
-    jacobian_started = perf_counter()
-    J = evaluator.jacobian(x)
-    jacobian_seconds = perf_counter()-jacobian_started
-    fresh = True
+    if continuation is None or refresh_initial_jacobian:
+        jacobian_started = perf_counter()
+        J = evaluator.jacobian(x)
+        jacobian_seconds = perf_counter()-jacobian_started
+        fresh = True
+    else:
+        J = continuation.jacobian.copy()
+        jacobian_seconds = continuation.jacobian_seconds
+        fresh = continuation.jacobian_fresh
 
     for iteration in range(o.iterations):
         if o.seconds is not None and perf_counter()-started >= o.seconds:
@@ -243,6 +286,9 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         if evaluator.work.residual_evaluations-work0.residual_evaluations >= o.evaluations:
             status = "evaluation_limit"
             break
+        if state_callback is not None:
+            state_callback(ContinuationState(x, r, J, scale, initial_scale,
+                                             damping, fresh, jacobian_seconds).copy(), iteration)
         norms = np.linalg.norm(J[obj], axis=0)
         norms = np.where(norms > np.finfo(float).eps, norms, 1.0)
         scale = norms if scale is None else np.maximum(scale, norms)
