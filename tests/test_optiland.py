@@ -58,3 +58,19 @@ def test_actual_finite_difference_directional_derivative():
     direct = (evaluator.residual(evaluator.x0+h*direction)-
               evaluator.residual(evaluator.x0-h*direction))/(2*h)
     np.testing.assert_allclose(jacobian@direction, direct, rtol=2e-4, atol=1e-8)
+
+
+@pytest.mark.parametrize('sample', ['CookeTriplet', 'CementedAchromat', 'AsphericSinglet'])
+def test_automatic_derivative_matches_physical_finite_difference(sample):
+    pytest.importorskip('torch')
+    evaluator = OptilandResidualEvaluator({'sample': sample, 'pupil_rings': 1,
+                                           'backend': 'torch'})
+    difference = FiniteDifferenceLeastSquares(evaluator,
+        FiniteDifferenceOptions(method='central', relative_step=1e-5), evaluator.step_scale)
+    expected = difference.jacobian(evaluator.x0)*evaluator.step_scale
+    before = evaluator.work.residual_evaluations
+    for strategy in ['forward-mode', 'reverse-mode']:
+        actual = evaluator.jacobian(evaluator.x0, strategy=strategy)*evaluator.step_scale
+        np.testing.assert_allclose(actual, expected, rtol=2e-5, atol=1e-8)
+    assert evaluator.work.residual_evaluations-before == 2
+    assert evaluator.work.jacobian_evaluations == 2

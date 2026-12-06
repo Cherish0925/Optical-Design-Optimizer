@@ -9,6 +9,27 @@ source files are copied here.
 Use Python 3.11 or later and install `pip install -e '.[optiland]'`. The current
 runner uses NumPy on CPU. PyTorch and GPU behavior require separate measurements.
 
+The optional `backend: "torch"` task field uses PyTorch float64; install PyTorch
+separately for the available CPU/CUDA environment. `evaluator.jacobian(x)`
+supports vectorized forward and reverse automatic differentiation of the same
+residual. Actual CPU tests on triplet, achromat and aspheric singlet agree with
+independent central differences at relative scaled-Jacobian errors below
+`2e-10` for the nominal small-pupil states. This check does not guarantee
+derivatives remain regular at ray-branch changes or clipped apertures.
+
+`experiments/benchmark_optiland.py` measures warmed forward calls and an optional
+finite-difference or automatic Jacobian. CUDA measurements explicitly
+synchronize the device and report peak allocated GPU memory. The output records
+the requested shared-load note; a shared machine timing is not an exclusive
+hardware benchmark. For example:
+
+```bash
+PYTHONPATH=src python experiments/benchmark_optiland.py \
+  --task benchmarks/optical/optiland/triplet-000.json --backend torch \
+  --device cuda --pupil-rings 12 --jacobian forward-mode \
+  --output /tmp/triplet-cuda --load-note 'Shared GPU with other research'
+```
+
 ```bash
 PYTHONPATH=src python experiments/run_optiland.py \
   --task benchmarks/optical/optiland/triplet-000.json \

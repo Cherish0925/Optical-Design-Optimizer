@@ -203,6 +203,44 @@ class OptilandResidualEvaluator:
             self._work=replace(self._work,residual_evaluations=self._work.residual_evaluations+1,
                                residual_seconds=self._work.residual_seconds+perf_counter()-started)
 
+    def jacobian(self, x, *, strategy="forward-mode"):
+        """Differentiate the unchanged optical residual with PyTorch float64.
+
+        A vectorized Jacobian call includes one ray-trace forward invocation
+        and the stated derivative sweep. Both the forward-call count and
+        native-Jacobian count increase; ``jacobian_seconds`` includes that
+        forward pass. It must not be added to a separate estimate of its cost.
+        """
+        if self.backend != "torch":
+            raise ValueError("Automatic differentiation requires backend='torch'")
+        if strategy not in {"forward-mode", "reverse-mode"}:
+            raise ValueError("Unknown automatic-differentiation strategy")
+        import torch
+
+        x = np.asarray(x, dtype=float)
+        if x.shape != (self.n_variables,) or not np.all(np.isfinite(x)):
+            raise ValueError("Expected one finite value per physical variable")
+        point = torch.tensor(x, dtype=torch.float64, device=self.be.get_device(),
+                             requires_grad=True)
+        started = perf_counter()
+        try:
+            with self.be.grad_mode.temporary_enable():
+                derivative = torch.autograd.functional.jacobian(
+                    self._backend_residual, point, vectorize=True, strategy=strategy)
+            value = derivative.detach().cpu().numpy()
+            if not np.all(np.isfinite(value)):
+                raise EvaluationFailure("Optiland derivative contains a nonfinite value")
+            return value
+        except (EvaluationFailure, FloatingPointError, ZeroDivisionError) as error:
+            self.failures += 1
+            raise EvaluationFailure(str(error)) from error
+        finally:
+            self._work = replace(self._work,
+                residual_evaluations=self._work.residual_evaluations+1,
+                jacobian_requests=self._work.jacobian_requests+1,
+                jacobian_evaluations=self._work.jacobian_evaluations+1,
+                jacobian_seconds=self._work.jacobian_seconds+perf_counter()-started)
+
     def penalty_groups(self):
         """The same positive-part spacing residuals for the composite solver."""
         groups=[]
