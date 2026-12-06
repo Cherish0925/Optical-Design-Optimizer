@@ -4,7 +4,9 @@ import pytest
 
 pytest.importorskip('optiland')
 
-from optical_design_optimizer.evaluators.optiland import OptilandResidualEvaluator
+from optical_design_optimizer.evaluators.optiland import (
+    OptilandResidualEvaluator, HybridOptilandResidualEvaluator,
+)
 from optical_design_optimizer.evaluators.finite_difference import (
     FiniteDifferenceLeastSquares, FiniteDifferenceOptions,
 )
@@ -79,3 +81,21 @@ def test_automatic_derivative_matches_physical_finite_difference(sample):
 def test_reflective_path_is_not_treated_as_forward_axial_spacing():
     with pytest.raises(ValueError, match='Reflected-path'):
         OptilandResidualEvaluator({'sample': 'HubbleTelescope'})
+
+
+def test_hybrid_preserves_numpy_state_and_differentiates_same_residual():
+    pytest.importorskip('torch')
+    evaluator=HybridOptilandResidualEvaluator({'sample':'CookeTriplet','pupil_rings':1})
+    point=evaluator.x0.copy()
+    initial=evaluator.residual(point)
+    derivative=evaluator.jacobian(point)
+    np.testing.assert_array_equal(evaluator.residual(point),initial)
+    direction=np.random.default_rng(6).normal(size=len(point))*evaluator.step_scale
+    h=1e-5
+    expected=(evaluator.residual(point+h*direction)-evaluator.residual(point-h*direction))/(2*h)
+    np.testing.assert_allclose(derivative@direction,expected,rtol=2e-5,atol=1e-8)
+    np.testing.assert_array_equal(evaluator.residual(point),initial)
+    assert evaluator.work.residual_evaluations == 6
+    assert evaluator.work.jacobian_evaluations == 1
+    assert evaluator.work.residual_seconds > 0
+    assert evaluator.work.jacobian_seconds > 0

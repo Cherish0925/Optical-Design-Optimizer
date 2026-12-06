@@ -12,7 +12,9 @@ import traceback
 import numpy as np
 
 from optical_design_optimizer.evaluators.finite_difference import FiniteDifferenceLeastSquares, FiniteDifferenceOptions
-from optical_design_optimizer.evaluators.optiland import OptilandResidualEvaluator
+from optical_design_optimizer.evaluators.optiland import (
+    OptilandResidualEvaluator, HybridOptilandResidualEvaluator,
+)
 from optical_design_optimizer.problem import EvaluationFailure
 
 
@@ -27,7 +29,7 @@ def main():
     parser.add_argument('--method',choices=['structured','trf'],default='structured')
     parser.add_argument('--coordinates',choices=['physical','focal'],default='physical')
     parser.add_argument('--derivative',choices=['fd','forward-ad','reverse-ad'],default='fd')
-    parser.add_argument('--backend',choices=['numpy','torch'])
+    parser.add_argument('--backend',choices=['numpy','torch','hybrid'])
     parser.add_argument('--device',choices=['cpu','cuda'])
     parser.add_argument('--evaluations',type=int,default=1500)
     parser.add_argument('--seconds',type=float)
@@ -43,9 +45,12 @@ def main():
     if args.derivative != 'fd':
         if args.backend == 'numpy':
             parser.error('Automatic derivatives require the torch backend')
-        task['backend']='torch'
+        if task.get('backend') != 'hybrid':
+            task['backend']='torch'
     setup=perf_counter()
-    evaluator=OptilandResidualEvaluator(task)
+    evaluator_type=(HybridOptilandResidualEvaluator if task.get('backend')=='hybrid'
+                    else OptilandResidualEvaluator)
+    evaluator=evaluator_type(task)
     initial=evaluator.residual(evaluator.x0)
     (args.output/'problem.json').write_text(json.dumps(evaluator.describe(),indent=2)+'\n')
     setup_seconds=perf_counter()-setup

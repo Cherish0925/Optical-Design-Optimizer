@@ -287,3 +287,46 @@ class OptilandResidualEvaluator:
                 "n_rays":len(self._waves)*len(self._fields)*self._rays_per_field,
                 "original_aperture":self.lens.aperture.to_dict(),
                 "source":"https://github.com/optiland/optiland; bundled MIT-licensed samples"}
+
+
+class HybridOptilandResidualEvaluator(OptilandResidualEvaluator):
+    """NumPy ray tracing with a separate Torch optical state for derivatives.
+
+    The two prescriptions receive the same physical variables and define the
+    same residual. Backend changes happen sequentially inside this process.
+    This is not thread-safe because Optiland selects its backend globally.
+    """
+
+    def __init__(self, task):
+        super().__init__({**task, "backend": "numpy", "device": "cpu"})
+        self._automatic = OptilandResidualEvaluator({**task, "backend": "torch"})
+        self.be.set_backend("numpy")
+        self.task = {**task, "backend": "hybrid"}
+        if self.variables != self._automatic.variables:
+            raise ValueError("Optical backends returned different physical variables")
+        np.testing.assert_allclose(self.x0, self._automatic.x0, rtol=1e-14, atol=0.)
+
+    def residual(self, x):
+        self.be.set_backend("numpy")
+        return super().residual(x)
+
+    def jacobian(self, x, *, strategy="reverse-mode"):
+        before = self._automatic.work
+        failures = self._automatic.failures
+        self.be.set_backend("torch")
+        try:
+            return self._automatic.jacobian(x, strategy=strategy)
+        finally:
+            work = self._automatic.work-before
+            self._work = replace(self._work,
+                residual_evaluations=self._work.residual_evaluations+work.residual_evaluations,
+                jacobian_evaluations=self._work.jacobian_evaluations+work.jacobian_evaluations,
+                jacobian_requests=self._work.jacobian_requests+work.jacobian_requests,
+                jacobian_seconds=self._work.jacobian_seconds+work.jacobian_seconds)
+            self.failures += self._automatic.failures-failures
+            self.be.set_backend("numpy")
+
+    def describe(self):
+        return {**super().describe(), "forward_backend": "numpy",
+                "automatic_derivative_backend": "torch",
+                "automatic_derivative_device": self._automatic.task.get("device", "cpu")}

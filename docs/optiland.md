@@ -41,6 +41,13 @@ requests, so these two times can be added without counting the same work twice.
 Compare full optimization at a common `--seconds` allowance: fewer forward
 calls alone do not make an expensive derivative sweep free.
 
+`--backend hybrid --derivative reverse-ad` retains NumPy forward calls and
+uses a separate Torch optical state for the Jacobian. Both states receive the
+same physical vector. This mode switches Optiland's global backend sequentially;
+each process owns both states, so concurrent experiments must use processes.
+The default remains NumPy with finite differences. Hybrid costs include the
+native derivative's optical trace and device-to-CPU transfer.
+
 ```bash
 PYTHONPATH=src python experiments/run_optiland.py \
   --task benchmarks/optical/optiland/triplet-000.json \
