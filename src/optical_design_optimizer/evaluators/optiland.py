@@ -62,7 +62,7 @@ class OptilandResidualEvaluator:
         primary_wave = self.lens.wavelengths.primary_wavelength.value
         self._paraxial_indices = [self._scalar(self.lens.surfaces[1].material_pre.n(primary_wave))]
         self._paraxial_indices += [self._scalar(s.material_post.n(primary_wave))
-                                  for s in list(self.lens.surfaces)[1:-1]]
+                                  for s in list(self.lens.surfaces)[1:]]
         self._focal_reference = self._scalar(self._focal_length())
         self.length = abs(self._focal_reference)
         if not np.isfinite(self.length) or self.length == 0:
@@ -189,7 +189,8 @@ class OptilandResidualEvaluator:
         # Propagate the first ABCD column for state (height, n*angle).
         # An even sag a2*r**2 contributes 2*a2 to vertex curvature.
         height, reduced_angle = 1., 0.
-        for i, surface in enumerate(list(self.lens.surfaces)[1:-1], start=1):
+        surfaces = list(self.lens.surfaces)
+        for i, surface in enumerate(surfaces[1:], start=1):
             geometry = surface.geometry
             curvature = 1./geometry.radius
             if type(geometry).__name__ == 'EvenAsphere' and geometry.coefficients:
@@ -199,7 +200,10 @@ class OptilandResidualEvaluator:
                 reduced_angle = -reduced_angle - 2*before*curvature*height
             else:
                 reduced_angle = reduced_angle - (after-before)*curvature*height
-            height = height + self.lens.surfaces.get_thickness(i)/after*reduced_angle
+            # The image surface can itself be a material interface. Include
+            # its refraction, but there is no propagation beyond that plane.
+            if i < len(surfaces)-1:
+                height = height + self.lens.surfaces.get_thickness(i)/after*reduced_angle
         return -self._paraxial_indices[-1]/reduced_angle
 
     def _prepare_shape_parameters(self, definitions):

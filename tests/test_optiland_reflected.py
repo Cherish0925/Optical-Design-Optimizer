@@ -45,6 +45,35 @@ def test_reflected_paraxial_power_matches_small_real_rays():
         {'kind': 'conic', 'surface': 2}, {'kind': 'conic', 'surface': 3}]
 
 
+def test_mixed_reflected_path_includes_the_image_material_interface():
+    e = OptilandResidualEvaluator({
+        'sample': 'UVReflectingMicroscope', 'axial_path': 'signed',
+        'pupil_inner_radius': .4, 'pupil_rings': 3,
+        'focal_definition': 'vertex_curvature',
+    })
+    image = list(e.lens.surfaces)[-1]
+    assert e._scalar(image.material_pre.n(.27)) == pytest.approx(1.498)
+    assert e._scalar(image.material_post.n(.27)) == pytest.approx(1.)
+    nominal = e.residual(e.x0)
+    focal = e._scalar(e._focal_length())
+    np.testing.assert_allclose(focal, e._scalar(e.lens.paraxial.f2()), rtol=2e-13)
+    apertures = [surface.aperture for surface in e.lens.surfaces]
+    try:
+        # Only these independent near-axis rays bypass the central obscuration.
+        for surface in e.lens.surfaces:
+            surface.aperture = None
+        pupil = np.array([1e-5, 2e-5])
+        zeros = np.zeros_like(pupil)
+        diameter = e._scalar(e.lens.paraxial.EPD())
+        rays = e.lens.trace_generic(zeros, zeros, pupil, zeros, .27)
+        ray_focal = -.5*diameter*pupil/(rays.L/rays.N)
+        np.testing.assert_allclose(ray_focal, focal, rtol=2e-8)
+    finally:
+        for surface, aperture in zip(e.lens.surfaces, apertures):
+            surface.aperture = aperture
+    np.testing.assert_array_equal(e.residual(e.x0), nominal)
+
+
 def test_return_leg_spacing_and_composite_penalties_have_same_sign():
     e = OptilandResidualEvaluator(telescope_task(
         spacing_lower_fraction=.99, spacing_upper_fraction=1.01,
