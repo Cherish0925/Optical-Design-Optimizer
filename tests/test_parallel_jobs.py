@@ -28,6 +28,10 @@ time.sleep(.2)
               'output_root':str(tmp_path/f'worker {i}')} for i in range(2)]
     jobs = [{'id':f'lens-{i}','node':f'node{i%2}','argv':['{python}',str(child),'{output}'],
              'result_file':'result.json'} for i in range(6)]
+    # An unused host need not be reachable, including while collecting replies
+    # for completed jobs on the other hosts.
+    nodes.append({'name':'unused','slots':8,'python':str(tmp_path/'absent-python'),
+                  'workspace':str(REPO),'output_root':str(tmp_path/'unused')})
     manifest = tmp_path/'jobs.json'
     manifest.write_text(json.dumps({'nodes':nodes,'jobs':jobs}))
     output = tmp_path/'coordinator'

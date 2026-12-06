@@ -162,6 +162,9 @@ def coordinate(manifest, output):
         return None
 
     def consume(node, slot):
+        job = claim(node,slot)
+        if job is None:
+            return
         argv = [node['python'], node['workspace']+'/experiments/run_jobs.py', 'worker',
                 '--workspace',node['workspace'],'--output-root',node['output_root']]
         if node.get('ssh'):
@@ -170,10 +173,7 @@ def coordinate(manifest, output):
         with (output/log_name).open('ab') as stderr:
             with subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                                   stderr=stderr,text=True,bufsize=1) as process:
-                while True:
-                    job = claim(node,slot)
-                    if job is None:
-                        break
+                while job is not None:
                     try:
                         process.stdin.write(json.dumps(job)+'\n')
                         process.stdin.flush()
@@ -190,6 +190,7 @@ def coordinate(manifest, output):
                         save(output/(job['id']+'.json'), {'id':job['id'],'node':node['name'],
                              'status':'transport_error','error':str(error)})
                         raise
+                    job = claim(node,slot)
                 process.stdin.close()
                 process.wait()
 
