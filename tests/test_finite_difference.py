@@ -62,7 +62,7 @@ def test_dls_runs_with_only_residual_access():
 
 @pytest.mark.parametrize("length_unit", [1.0, 1e-3, 1e3])
 @pytest.mark.parametrize("last_coefficient", [0.0, 0.03])
-@pytest.mark.parametrize("method", ["central", "forward"])
+@pytest.mark.parametrize("method", ["central", "forward", "forward-first"])
 def test_asphere_derivatives_preserve_physical_units_and_bounds(length_unit, last_coefficient, method):
     # A polynomial sag z(r) = sum A_p r**p. beta_p = A_p a**(p-1)
     # describes z/a on the same normalized aperture under any length unit.
@@ -98,7 +98,7 @@ def test_asphere_derivatives_preserve_physical_units_and_bounds(length_unit, las
     )
     actual = problem.jacobian(beta * scales) * scales
     np.testing.assert_allclose(actual, expected, rtol=2e-7, atol=2e-9)
-    assert problem.work.residual_evaluations == 9
+    assert problem.work.residual_evaluations == (5 if method == "forward-first" else 9)
 
 
 @pytest.mark.parametrize("scale", [None, 1.0, 1e-30])
@@ -123,7 +123,8 @@ def test_minimum_step_uses_caller_coordinates(scale):
 
 
 @pytest.mark.parametrize("side", ["both", "lower", "upper"])
-def test_sub_ulp_requests_use_actual_bounded_points(side):
+@pytest.mark.parametrize("method", ["central", "forward-first"])
+def test_sub_ulp_requests_use_actual_bounded_points(side, method):
     centre = 1.0
     spacing = np.spacing(centre)
     lower = centre if side == "lower" else centre - 2 * spacing
@@ -139,9 +140,14 @@ def test_sub_ulp_requests_use_actual_bounded_points(side):
 
     problem = FiniteDifferenceLeastSquares(
         _residual_source(residual, 1, bounds),
-        FiniteDifferenceOptions(relative_step=1e-20, minimum_step=1e-22),
+        FiniteDifferenceOptions(method=method, relative_step=1e-20, minimum_step=1e-22),
     )
     actual = problem.jacobian(np.array([centre])) * spacing
-    np.testing.assert_allclose(actual, [[1.0]], rtol=1e-14)
-    assert len(set(points)) == 3
-    assert problem.work.residual_evaluations == 3
+    # The first-order secant has the expected quadratic bias. At x=1 the
+    # preceding float is half as far away as the following float, so using the
+    # requested sub-ULP h instead of the actual displacement cannot pass.
+    expected = (0.5 if side == "upper" else 2.) if method == "forward-first" else 1.
+    np.testing.assert_allclose(actual, [[expected]], rtol=1e-14)
+    calls = 2 if method == "forward-first" else 3
+    assert len(set(points)) == calls
+    assert problem.work.residual_evaluations == calls

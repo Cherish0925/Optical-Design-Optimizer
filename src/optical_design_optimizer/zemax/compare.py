@@ -105,18 +105,22 @@ def main():
     parser.add_argument("--cores", type=int)
     parser.add_argument("--max-iterations", type=int, default=200)
     parser.add_argument("--max-residual-evaluations", type=int, default=2000)
+    parser.add_argument("--fd-method", choices=("central", "forward", "forward-first"), default="central")
     parser.add_argument("--fd-relative-step", type=float)
     parser.add_argument("--fd-minimum-step", type=float, default=1e-12)
     parser.add_argument("--step-scale-file", type=Path, help="JSON array in actual variable coordinates")
     args = parser.parse_args()
+    difference_options = FiniteDifferenceOptions(method=args.fd_method,
+                                                relative_step=args.fd_relative_step,
+                                                minimum_step=args.fd_minimum_step)
+    difference_options.validate()
     command = json.loads(args.command_file.read_text(encoding="utf-8"))
     scale = json.loads(args.step_scale_file.read_text()) if args.step_scale_file else None
     with WorkerClient(command) as client:
         summary = compare(client, args.lens, args.output, cores=args.cores,
                           options=DLSOptions(max_iterations=args.max_iterations,
                                              max_residual_evaluations=args.max_residual_evaluations),
-                          difference_options=FiniteDifferenceOptions(relative_step=args.fd_relative_step,
-                                                                     minimum_step=args.fd_minimum_step),
+                          difference_options=difference_options,
                           step_scale=scale)
         print(json.dumps({"results": str(args.output), "initial_MF": summary["initial_merit"],
                           "reference_MF": summary["reference"]["final_merit"],

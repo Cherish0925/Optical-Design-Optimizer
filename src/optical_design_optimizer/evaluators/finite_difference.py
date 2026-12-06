@@ -15,6 +15,9 @@ class FiniteDifferenceOptions:
     With ``step_scale=s``, ``minimum_step`` is in coordinates ``x / s``;
     otherwise it is an absolute step in ``x``. Bounds can shorten a requested
     step, and floating-point spacing can enlarge it to the nearest neighbour.
+    ``forward-first`` uses one extra point per free column. The existing
+    ``forward`` method retains its two-point, second-order one-sided stencil
+    where room permits; ``central`` uses that stencil at a one-sided bound.
     """
 
     method: str = "central"
@@ -22,8 +25,8 @@ class FiniteDifferenceOptions:
     minimum_step: float = 1.0e-12
 
     def validate(self) -> None:
-        if self.method not in {"central", "forward"}:
-            raise ValueError("method must be 'central' or 'forward'")
+        if self.method not in {"central", "forward", "forward-first"}:
+            raise ValueError("method must be 'central', 'forward', or 'forward-first'")
         if self.relative_step is not None and self.relative_step <= 0.0:
             raise ValueError("relative_step must be positive")
         if self.minimum_step <= 0.0:
@@ -158,7 +161,7 @@ class FiniteDifferenceLeastSquares:
             r_first = self._call_residual(first)
             slope = (r_first - centre) / first_step
             room = forward_room if direction > 0.0 else backward_room
-            if room >= 2.0 * first_step:
+            if self._options.method != "forward-first" and room >= 2.0 * first_step:
                 second = x.copy()
                 second[index] = self._point(x[index], direction * 2.0 * first_step, bound)
                 second_step = float(direction * (second[index] - x[index]))

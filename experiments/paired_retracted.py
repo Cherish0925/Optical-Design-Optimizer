@@ -9,7 +9,7 @@ import traceback
 
 import numpy as np
 
-from optical_design_optimizer.evaluators.finite_difference import FiniteDifferenceLeastSquares
+from optical_design_optimizer.evaluators.finite_difference import FiniteDifferenceLeastSquares, FiniteDifferenceOptions
 from optical_design_optimizer.zemax.client import WorkerClient, ZemaxResidualEvaluator
 from retracted_lm import Options, solve
 
@@ -25,6 +25,9 @@ def main():
     parser.add_argument("--damping", type=float, default=1e-3)
     parser.add_argument("--jacobian-policy", choices=("exact", "secant"), default="exact")
     parser.add_argument("--step-scale-file", type=Path)
+    parser.add_argument("--fd-method", choices=("central", "forward", "forward-first"), default="central")
+    parser.add_argument("--fd-relative-step", type=float,
+                        help="Override the finite-difference method's default relative step")
     parser.add_argument("--coordinates", type=Path,
                         help="NPZ containing a full-dimensional offset, scale, factor and variable_ids")
     parser.add_argument("--penalties", "--center-penalties", dest="penalties", type=Path)
@@ -39,8 +42,10 @@ def main():
     args = parser.parse_args()
     if args.coordinates and args.step_scale_file:
         parser.error("--coordinates uses dimensionless difference scales; omit --step-scale-file")
+    difference_options = FiniteDifferenceOptions(method=args.fd_method, relative_step=args.fd_relative_step)
+    difference_options.validate()
     args.output.mkdir(parents=True, exist_ok=False)
-    report = {"lens": args.lens, "status": "starting"}
+    report = {"lens": args.lens, "status": "starting", "finite_difference": asdict(difference_options)}
 
     def save():
         p = args.output / "comparison.tmp"
@@ -146,7 +151,7 @@ def main():
                     self.count += 1
                     return J
 
-            differenced = Derivatives(evaluator, step_scale=scales)
+            differenced = Derivatives(evaluator, difference_options, step_scale=scales)
             options = Options(iterations=args.iterations, evaluations=args.evaluations, damping=args.damping,
                               jacobian_policy=args.jacobian_policy, seconds=args.seconds,
                               residual_curvature=args.residual_curvature,

@@ -84,9 +84,21 @@ problem. Explicit independent box bounds have not been extracted; all original
 merit operands and solves are preserved.
 
 No native Jacobian is connected yet. The existing finite-difference evaluator
-supplies derivatives, with `--step-scale-file`, `--fd-relative-step` and
+supplies derivatives, with `--step-scale-file`, `--fd-method`, `--fd-relative-step` and
 `--fd-minimum-step` available for the actual variable coordinates. Default
 steps are not established as appropriate for high-order optical coefficients.
+Both the baseline comparison and `experiments/paired_retracted.py` expose
+`--fd-method central|forward|forward-first` and `--fd-relative-step`, and record those settings
+with their results. The default remains central differences. Without a step
+override, central differences use machine epsilon to the one-third power and
+one-sided methods its square root. `forward-first` uses one additional residual
+call per free column, reversing direction when the available interval requires
+it and dividing by the actual representable step. The existing `forward`
+method retains its second-order one-sided stencil using two extra calls when
+room permits. Central differences remain second order, including their
+one-sided boundary fallback. A caller can choose a larger first-order step
+when evaluator precision requires it.
+With `--coordinates`, the relative step is applied in those supplied coordinates.
 
 ## Variable assignment and timing
 
