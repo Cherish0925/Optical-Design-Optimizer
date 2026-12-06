@@ -1,0 +1,75 @@
+"""A full-dimensional focal chart inferred from a centered public prescription.
+
+The chart is tangent to the original physical coordinates at the task start.
+It changes finite motion without changing the initial damping or FD metric.
+The native evaluator retains every ray, target and soft constraint.
+"""
+import numpy as np
+
+from focal_coordinates import ParaxialFocalMap
+
+
+class TangentFocalGeometry:
+    def __init__(self, evaluator):
+        lens = evaluator.lens
+        scalar = evaluator._scalar
+        wave = lens.wavelengths.primary_wavelength.value
+        curvatures, thicknesses = [], []
+        indices = [scalar(lens.surfaces[1].material_pre.n(wave))]
+        for i in range(1,len(lens.surfaces)-1):
+            radius = scalar(lens.surfaces.radii[i])
+            curvatures.append(0. if np.isinf(radius) else 1/radius)
+            thicknesses.append(scalar(lens.surfaces.get_thickness(i)))
+            indices.append(scalar(lens.surfaces[i].material_post.n(wave)))
+        curvature_slots = {i:v['surface']-1 for i,v in enumerate(evaluator.variables)
+                           if v['kind']=='curvature'}
+        thickness_slots = {i:v['surface']-1 for i,v in enumerate(evaluator.variables)
+                           if v['kind']=='thickness'}
+        eligible = sorted(set(curvature_slots)|set(thickness_slots))
+        model = ParaxialFocalMap(curvatures,thicknesses,indices,curvature_slots,
+                                thickness_slots,eligible[0])
+        self.origin = evaluator.x0.copy()
+        matrix, derivative = model.matrix_and_derivatives(self.origin)
+        gradient = indices[-1]*derivative[:,1,0]/matrix[1,0]**2
+        sensitivity = np.abs(gradient)*evaluator.step_scale
+        self.pivot = int(np.argmax(sensitivity))
+        model.pivot = self.pivot
+        self.model = model
+        self.chart_origin = model.from_native(self.origin)
+        inverse = model.to_native_jacobian(self.chart_origin)
+        self.forward = np.linalg.solve(inverse,np.eye(evaluator.n_variables))
+        # The base model was read at the prescription's nominal state; variable
+        # slots replace its values at the perturbed start before this check.
+        evaluator._apply(evaluator.be.array(self.origin))
+        actual = scalar(lens.paraxial.f2())
+        predicted = model.focal_length(self.origin)
+        if not np.isclose(actual,predicted,rtol=1e-10,atol=1e-12):
+            raise ValueError('The analytic focal chart differs from the optical engine')
+        self.description = {'pivot':self.pivot,'pivot_variable':evaluator.variables[self.pivot],
+                            'pivot_rule':'largest initial |df/dx| times physical variable scale',
+                            'focal_initial':actual,'focal_model_initial':predicted,
+                            'initial_scaled_focal_gradient':(gradient*evaluator.step_scale).tolist(),
+                            'initial_tangent_error':float(np.max(np.abs(inverse@self.forward-np.eye(len(self.origin)))))}
+
+    def to_native(self, q):
+        return self.model.to_native(self.chart_origin+self.forward@(np.asarray(q)-self.origin))
+
+    def from_native(self, x):
+        return self.origin+np.linalg.solve(self.forward,self.model.from_native(x)-self.chart_origin)
+
+    def to_native_jacobian(self, q):
+        return self.model.to_native_jacobian(self.chart_origin+self.forward@(np.asarray(q)-self.origin))@self.forward
+
+
+class FocalResidual:
+    def __init__(self, evaluator, geometry):
+        self.evaluator,self.geometry=evaluator,geometry
+        self.bounds=evaluator.bounds
+        self.n_variables=evaluator.n_variables
+
+    @property
+    def work(self):
+        return self.evaluator.work
+
+    def residual(self,q):
+        return self.evaluator.residual(self.geometry.to_native(q))

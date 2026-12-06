@@ -25,6 +25,7 @@ def main():
     parser.add_argument('--task',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--method',choices=['structured','trf'],default='structured')
+    parser.add_argument('--coordinates',choices=['physical','focal'],default='physical')
     parser.add_argument('--evaluations',type=int,default=1500)
     parser.add_argument('--seconds',type=float)
     args=parser.parse_args()
@@ -63,7 +64,22 @@ def main():
             evaluations.write(json.dumps(row)+'\n');evaluations.flush()
 
     evaluator.residual=residual
-    difference=FiniteDifferenceLeastSquares(evaluator,
+    geometry=None
+    numerical=evaluator
+    if args.coordinates=='focal':
+        from optiland_focal import TangentFocalGeometry,FocalResidual
+        geometry=TangentFocalGeometry(evaluator)
+        numerical=FocalResidual(evaluator,geometry)
+
+    def native_point(point):
+        return geometry.to_native(point) if geometry is not None else np.asarray(point)
+
+    def native_record(record):
+        if geometry is None:
+            return record
+        return {**record,'coordinate_x':record['x'],'x':native_point(record['x']).tolist()}
+
+    difference=FiniteDifferenceLeastSquares(numerical,
         options=FiniteDifferenceOptions(method='forward-first',relative_step=6.055454452393343e-6,
                                         response_scaled=args.method=='structured',domain_contraction=True),
         step_scale=evaluator.step_scale)
@@ -78,21 +94,24 @@ def main():
             from composite_step import HingePenalties
             from retracted_lm import Options,solve
             penalties=HingePenalties(evaluator.penalty_groups())
+            if geometry is not None:
+                from mapped_composite import MappedHingePenalties
+                penalties=MappedHingePenalties(penalties.groups,geometry)
             np.testing.assert_allclose(penalties.residual(evaluator.x0,initial),
                                        initial[penalties.indices],rtol=1e-13,atol=1e-15)
             def callback(record):
-                accepted.update(x=np.asarray(record['x']),mf=record['accepted_mf'])
-                save_record(record)
+                accepted.update(x=native_point(record['x']),mf=record['accepted_mf'])
+                save_record(native_record(record))
             solution=solve(difference,evaluator.x0,[],Options(
                 iterations=100000,evaluations=args.evaluations,damping=.001,
                 jacobian_policy='secant',half_step_trial=True,seconds=args.seconds),
                 callback=callback,penalties=penalties)
-            accepted.update(x=np.asarray(solution['x']),mf=solution['mf'])
+            accepted.update(x=native_point(solution['x']),mf=solution['mf'])
             status=solution['status']
         else:
             from scipy.optimize import least_squares
             def callback(intermediate_result):
-                accepted.update(x=intermediate_result.x.copy(),mf=float(np.linalg.norm(intermediate_result.fun)))
+                accepted.update(x=native_point(intermediate_result.x),mf=float(np.linalg.norm(intermediate_result.fun)))
                 save_record({'iteration':len(trajectory),'x':accepted['x'].tolist(),'accepted_mf':accepted['mf'],
                              'elapsed_seconds':perf_counter()-started,
                              'residual_evaluations':evaluator.work.residual_evaluations,
@@ -100,7 +119,7 @@ def main():
             solution=least_squares(difference.residual,evaluator.x0,jac=difference.jacobian,
                 method='trf',x_scale='jac',ftol=1e-10,xtol=1e-10,gtol=1e-10,
                 max_nfev=args.evaluations,callback=callback)
-            accepted.update(x=solution.x,mf=float(np.linalg.norm(solution.fun)))
+            accepted.update(x=native_point(solution.x),mf=float(np.linalg.norm(solution.fun)))
             status=f'scipy_{solution.status}'
     except BudgetReached as error:
         status=str(error)
@@ -123,6 +142,7 @@ def main():
     repository=Path(__file__).resolve().parents[1]
     source=subprocess.run(['git','rev-parse','HEAD'],cwd=repository,text=True,capture_output=True)
     result={'status':status,'method':args.method,'engine':'Optiland','engine_version':evaluator.engine_version,
+            'coordinates':args.coordinates,'focal_chart':geometry.description if geometry is not None else None,
             'source_revision':source.stdout.strip() if source.returncode==0 else None,
             'task':task,'initial_mf':reference,'final_mf':final,'relative_improvement':1-final/reference,
             'x':accepted['x'].tolist(),'variables':evaluator.n_variables,'residuals':len(initial),

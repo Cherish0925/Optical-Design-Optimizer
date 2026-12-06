@@ -57,3 +57,21 @@ optical evaluations, including failed calls. The structured method retains its
 response-scaled difference policy; TRF uses fixed geometric intervals. Both
 settings are fixed across the task set. More evaluations and lower merit on
 this set alone do not establish superiority over Zemax.
+
+`--coordinates focal` uses the same paraxial focal map on every supported
+centered prescription. Its pivot is chosen from the largest initial
+`abs(df/dx) * physical_scale`, before optimization. If `z = f_chart(x)` and
+`x = phi(z)`, the solver uses
+
+\[
+x(q)=\phi(z_0+D f_{\rm chart}(x_0)(q-x_0)).
+\]
+
+Thus `x(x0)=x0` and `Dx(x0)=I`: the initial physical tangent and finite-
+difference scales are retained. Finite steps follow a different curve.
+Spacing penalties compose with this full map, and native residuals still
+decide acceptance. The focal variable remains free. The optical engine's
+actual paraxial focal length must agree with the inferred model; the existing
+chart restrictions in [focal coordinates](focal-coordinates.md) still apply.
+Comparing this option across public families tests the finite-step hypothesis,
+not a change of optical targets or a per-family algorithm choice.
