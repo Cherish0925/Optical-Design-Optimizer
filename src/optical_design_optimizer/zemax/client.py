@@ -81,10 +81,11 @@ class WorkerClient:
 class ZemaxResidualEvaluator:
     """Adapt worker residuals to the existing finite-difference/DLS contract."""
 
-    def __init__(self, client: WorkerClient, session: str, *, value_source="api"):
+    def __init__(self, client: WorkerClient, session: str, *, value_source="api", description=None):
         self.client, self.session = client, session
         self.evaluation_options = {} if value_source == "api" else {"value_source": value_source}
-        self.description = client.request("describe", session=session)
+        self.description = (client.request("describe", session=session)
+                            if description is None else description)
         variables = self.description["variables"]
         self.n_variables = len(variables)
         self.bounds = Bounds(

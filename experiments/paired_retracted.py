@@ -26,6 +26,8 @@ def main():
     parser.add_argument("--penalties", "--center-penalties", dest="penalties", type=Path)
     parser.add_argument("--seconds", type=float, help="Optimization time budget; an in-flight evaluation completes")
     parser.add_argument("--cores", type=int, default=1)
+    parser.add_argument("--reference-result", type=Path,
+                        help="Reuse a completed native_reference.py result for the identical source and engine")
     parser.add_argument("--residual-curvature", action="store_true",
                         help="Learn a quadratic correction from already evaluated steps")
     args = parser.parse_args()
@@ -60,18 +62,31 @@ def main():
                                           range(len(active), len(active)+observation_count))
                 report["composite_penalties"] = definition
             report["initial_mf"] = description["merit"]
-            report["reference"] = client.request("run_reference_local_optimization", session=session, cores=args.cores)
-            report["reference_lens"] = client.request("save", session=session, name="native-reference.zos")
-            client.request("reset", session=session)
+            if args.reference_result:
+                previous = json.loads(args.reference_result.read_text())
+                if previous.get("stage") != "finished":
+                    raise ValueError("The supplied native reference has not finished")
+                for key in ("source_sha256", "version"):
+                    if previous["opened"][key] != report["opened"][key]:
+                        raise ValueError(f"The supplied reference has a different {key}")
+                if previous["reference"]["settings"]["cores"] != args.cores:
+                    raise ValueError("The supplied reference used a different CPU setting")
+                report["reference"] = previous["reference"]
+                report["reference_lens"] = previous["saved"]
+                report["reference_result"] = str(args.reference_result)
+            else:
+                report["reference"] = client.request("run_reference_local_optimization", session=session, cores=args.cores)
+                report["reference_lens"] = client.request("save", session=session, name="native-reference.zos")
+                client.request("reset", session=session)
             if penalties is not None and definition.get("observation_rows"):
                 class ObservedEvaluator(ZemaxResidualEvaluator):
                     def residual(self, x):
                         residual = super().residual(x)
                         return np.r_[residual, self.last_evaluation["observations"]]
-                evaluator = ObservedEvaluator(client, session, value_source="merit_file")
+                evaluator = ObservedEvaluator(client, session, value_source="merit_file", description=description)
                 evaluator.evaluation_options["observation_rows"] = definition["observation_rows"]
             else:
-                evaluator = ZemaxResidualEvaluator(client, session, value_source="merit_file")
+                evaluator = ZemaxResidualEvaluator(client, session, value_source="merit_file", description=description)
             # Explicit initial relative scales; high-order and zero variables
             # require appropriate physical scales supplied by the experiment.
             scales = (np.array(json.loads(args.step_scale_file.read_text())) if args.step_scale_file
