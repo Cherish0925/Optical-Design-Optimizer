@@ -60,7 +60,7 @@ def physical_scales(variables, surfaces):
             scale = 1./aperture
         elif column == 3:
             scale = aperture
-        elif column == 11:
+        elif column == 9:
             scale = 1.
         elif surface['type'] == 'EvenAspheric' and column >= 12:
             power = 2*(column-11)

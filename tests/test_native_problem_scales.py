@@ -15,7 +15,7 @@ def test_length_unit_change_preserves_dimensionless_surface_motion():
     variables = [
         {'id':'LDE:0:2','coordinate':'curvature'},
         {'id':'LDE:0:3','coordinate':'cell'},
-        {'id':'LDE:0:11','coordinate':'cell'},
+        {'id':'LDE:0:9','coordinate':'cell'},
         {'id':'LDE:0:13','coordinate':'cell'},
         {'id':'LDE:0:14','coordinate':'cell'},
     ]
