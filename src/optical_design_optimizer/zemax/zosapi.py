@@ -101,6 +101,7 @@ class ZOSAPIBackend:
         self.directory = None
         self.variables = []
         self.trace = None
+        self._initial_merit_definition = None
 
     def info(self):
         app = self.application
@@ -115,6 +116,7 @@ class ZOSAPIBackend:
         if source.suffix.lower() not in {".zmx", ".zos"}:
             raise ValueError("Expected a .zmx or .zos lens file")
         self.directory = directory
+        self._initial_merit_definition = None
         self.initial = directory / "initial.zos"
         self.working = directory / "working.zos"
         self.source_sha256 = file_hash(source)
@@ -124,6 +126,14 @@ class ZOSAPIBackend:
         self.trace = (directory / "evaluations.jsonl").open("a", encoding="utf-8")
         self.reset()
         description = self.describe()
+        # Only editor structure belongs to the immutable initial snapshot.
+        # Active values are supplied by each new CalculateMeritFunction/export.
+        # The bulk format cannot refresh a numeric inactive control cell, so
+        # such an editor retains the existing fresh-API path after reset.
+        if all(row["active"] or row["value"] is None for row in self._merit_rows):
+            self._initial_merit_definition = tuple(
+                {**row, "value": None} for row in self._merit_rows
+            )
         self._record({"operation": "open", "source_sha256": self.source_sha256,
                       "snapshot_sha256": self.initial_sha256, "description": description})
         return {**self.info(), "n_variables": len(self.variables),
@@ -140,7 +150,9 @@ class ZOSAPIBackend:
         self.system.SaveAs(str(self.working))
         self.variables = self._discover_variables()
         self.expected_merit = None
-        self._merit_rows = None
+        definition = self._initial_merit_definition
+        self._merit_rows = ([row.copy() for row in definition]
+                            if definition is not None else None)
         return {"x": self._x(), "snapshot_sha256": self.initial_sha256}
 
     def _discover_variables(self):
@@ -422,6 +434,7 @@ class ZOSAPIBackend:
         self.directory = None
         self.expected_merit = None
         self._merit_rows = None
+        self._initial_merit_definition = None
 
     def close(self):
         try:

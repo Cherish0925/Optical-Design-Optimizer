@@ -53,6 +53,20 @@ does not copy the full operand table into every status update.
 
 Return variable identifiers, current values, lower and upper bounds, natural units or scale hints when available, and enough merit-operand metadata to explain how the residual vector is formed.
 
+### Reset
+
+`reset` reloads the session's immutable initial snapshot and rediscovers its
+variables. The initial operand definition is retained separately from mutable
+values, allowing the first `merit_file` evaluation after reset to use a fresh
+bulk export. This avoids a duplicate full API table read inside the optimizer
+timer. If an inactive row has a numeric value that the bulk reader cannot
+refresh, reset retains the fresh-API path. An explicit `describe` always reads
+the current table through the API; reopening another lens replaces the saved
+definition.
+The first bulk residual now has the same 13-digit export precision as later
+bulk residuals. The native merit scalar remains full precision; bitwise
+optimizer trajectories are not implied by this initialization change.
+
 ### Evaluate
 
 Input:
