@@ -66,7 +66,7 @@ def test_experiment_records_response_intervals_in_current_coordinates_without_au
         sys.executable, str(root/"experiments/paired_retracted.py"),
         "--command-file", str(command), "--lens", str(lens), "--output", str(output),
         "--coordinates", str(coordinates), "--penalties", str(penalties),
-        "--iterations", "1", "--jacobian-policy", "exact", "--fd-method", method,
+        "--iterations", "2", "--jacobian-policy", "exact", "--fd-method", method,
         "--fd-relative-step", "1e-4", "--fd-response-scaled",
     ], env={**os.environ, "PYTHONPATH": str(root/"src")},
        check=True, capture_output=True, text=True, timeout=30)
@@ -81,4 +81,5 @@ def test_experiment_records_response_intervals_in_current_coordinates_without_au
     np.testing.assert_allclose(last["finite_difference_steps"], 1e-4*np.minimum(geometric, lengths), rtol=1e-12)
     assert np.all(last["finite_difference_steps"] < 1e-4*geometric)
     assert report["independent"]["work"]["jacobian_requests"] == 2
-    assert report["independent"]["work"]["residual_evaluations"] == 2+2*side_calls
+    # The second Jacobian is used by a second trial; no unused terminal sweep.
+    assert report["independent"]["work"]["residual_evaluations"] == 3+2*side_calls
