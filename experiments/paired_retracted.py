@@ -34,6 +34,8 @@ def main():
                         help="Reuse a completed native_reference.py result for the identical source and engine")
     parser.add_argument("--residual-curvature", action="store_true",
                         help="Learn a quadratic correction from already evaluated steps")
+    parser.add_argument("--primitive-curvature", type=Path, metavar="MASK_JSON",
+                        help="Optional curvature probes with a boolean smooth-row mask, including appended observations")
     args = parser.parse_args()
     if args.coordinates and args.step_scale_file:
         parser.error("--coordinates uses dimensionless difference scales; omit --step-scale-file")
@@ -144,7 +146,12 @@ def main():
             differenced = Derivatives(evaluator, step_scale=scales)
             options = Options(iterations=args.iterations, evaluations=args.evaluations, damping=args.damping,
                               jacobian_policy=args.jacobian_policy, seconds=args.seconds,
-                              residual_curvature=args.residual_curvature)
+                              residual_curvature=args.residual_curvature,
+                              primitive_curvature=args.primitive_curvature is not None)
+            smooth_rows = None
+            if args.primitive_curvature:
+                smooth_rows = json.loads(args.primitive_curvature.read_text())
+                report["primitive_curvature_mask"] = str(args.primitive_curvature)
             report["options"] = asdict(options)
             report["status"] = "optimizing"
             save()
@@ -156,7 +163,8 @@ def main():
                 report["latest"] = record
                 save()
 
-            result = solve(differenced, x0, equalities, options, progress, penalties=penalties)
+            result = solve(differenced, x0, equalities, options, progress,
+                           penalties=penalties, smooth_rows=smooth_rows)
             if coordinates is not None:
                 result = native_record(result)
                 result["history"] = [native_record(row) for row in result["history"]]

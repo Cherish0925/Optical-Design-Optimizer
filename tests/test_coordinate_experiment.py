@@ -6,9 +6,11 @@ import subprocess
 import sys
 
 import numpy as np
+import pytest
 
 
-def test_coordinate_experiment_reuses_reference_and_saves_native_variables(tmp_path):
+@pytest.mark.parametrize("primitive_curvature", [False, True])
+def test_coordinate_experiment_reuses_reference_and_saves_native_variables(tmp_path, primitive_curvature):
     root = Path(__file__).resolve().parents[1]
     lens = tmp_path / "analytic-input.json"
     lens.write_text("{}")
@@ -25,13 +27,19 @@ def test_coordinate_experiment_reuses_reference_and_saves_native_variables(tmp_p
                     *common, "--output", str(reference), "--cores", "1"],
                    env=environment, check=True, capture_output=True, text=True, timeout=30)
     result_dir = tmp_path / "independent"
+    extra = []
+    if primitive_curvature:
+        mask = tmp_path / "smooth-rows.json"
+        mask.write_text(json.dumps([True, True]))
+        extra = ["--primitive-curvature", str(mask)]
     subprocess.run([sys.executable, str(root/"experiments/paired_retracted.py"),
                     *common, "--output", str(result_dir), "--coordinates", str(coordinates),
                     "--reference-result", str(reference/"result.json"),
-                    "--iterations", "40", "--jacobian-policy", "secant"],
+                    "--iterations", "40", "--jacobian-policy", "secant", *extra],
                    env=environment, check=True, capture_output=True, text=True, timeout=30)
     result = json.loads((result_dir/"comparison.json").read_text())
     assert result["status"] == "finished"
+    assert result["options"]["primitive_curvature"] == primitive_curvature
     assert len(list(workspace.glob("*/reference-called"))) == 1
     np.testing.assert_allclose(result["independent"]["x"], [2., -1.], atol=1e-8)
     saved = json.loads(Path(result["independent_lens"]["path"]).read_text())

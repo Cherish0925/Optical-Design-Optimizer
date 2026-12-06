@@ -67,6 +67,88 @@ def curvature_weights(x, r, objective, equality_indices, multiplier, penalties=N
     return weights
 
 
+def primitive_directional_curvature(r, response, quarter, half, smooth_rows):
+    """Richardson estimate along one step; composed penalties are not smooth.
+
+    q_h=2*(r(x+h*p)-r-h*Jp)/h**2. 2*q_(1/4)-q_(1/2) cancels
+    the leading cubic error. The numerical zero test covers arithmetic
+    cancellation only, not evaluator noise or an inaccurate Jacobian.
+    """
+    q_quarter = 32. * (quarter-r-.25*response)
+    q_half = 8. * (half-r-.5*response)
+    q = 2*q_quarter-q_half
+    roundoff = 8*np.finfo(float).eps * (
+        64*np.abs(quarter)+8*np.abs(half)+56*np.abs(r)+12*np.abs(response))
+    return np.where(smooth_rows & (np.abs(q) > roundoff), q, 0.)
+
+
+def primitive_curvature_trials(evaluator, x, r, J, step, trial_r, scale, damping,
+                               smooth_rows, penalties, can_evaluate):
+    """Keep the full trial, sample its curve, and test at most one correction.
+
+    The same composite subproblem receives shifted smooth primitive offsets.
+    No activity decision is frozen. Each trial carries the offset used for
+    its prediction; actual acceptance always uses the unchanged native rows.
+    """
+    trials = [{"name": "full", "step": step, "residual": trial_r,
+               "fraction": 1., "offset": np.zeros_like(r)}]
+    work0 = evaluator.work.residual_evaluations
+    info = {"status": "probing", "calls": {"quarter": 0, "half": 0, "corrected": 0},
+            "failures": []}
+    probes = {}
+    for name, fraction in (("quarter", .25), ("half", .5)):
+        if not can_evaluate():
+            info["status"] = "probe_budget"
+            break
+        info["calls"][name] += 1
+        try:
+            value = evaluator.residual(x+fraction*step)
+        except EvaluationFailure as error:
+            info["failures"].append({"name": name, "error": str(error)})
+            info["status"] = "probe_failure"
+            break
+        probes[name] = value
+        trials.append({"name": name, "step": fraction*step, "residual": value,
+                       "fraction": fraction, "offset": np.zeros_like(r)})
+    if len(probes) == 2:
+        q = primitive_directional_curvature(r, J@step, probes["quarter"],
+                                            probes["half"], smooth_rows)
+        for trial in trials:
+            trial["offset"] = .5*trial["fraction"]**2*q
+        if not np.any(q):
+            info["status"] = "zero_curvature"
+        elif not can_evaluate():
+            info["status"] = "correction_budget"
+        else:
+            shifted = r+.5*q
+            if penalties is None:
+                matrix = np.vstack((J/scale, np.sqrt(damping)*np.eye(len(x))))
+                target = np.r_[-shifted, np.zeros(len(x))]
+                corrected = np.linalg.lstsq(matrix, target, rcond=None)[0]/scale
+            else:
+                corrected, qp = penalties.step(x, shifted, J, [], scale, damping)
+                info["correction_subproblem"] = qp
+            denominator = np.linalg.norm(scale*step)
+            info["correction_scaled_norm_ratio"] = (
+                float(np.linalg.norm(scale*(corrected-step))/denominator)
+                if denominator else None)
+            if not can_evaluate():
+                info["status"] = "correction_budget"
+            else:
+                info["calls"]["corrected"] += 1
+                try:
+                    value = evaluator.residual(x+corrected)
+                except EvaluationFailure as error:
+                    info["failures"].append({"name": "corrected", "error": str(error)})
+                    info["status"] = "correction_failure"
+                else:
+                    trials.append({"name": "corrected", "step": corrected,
+                                   "residual": value, "fraction": None, "offset": .5*q})
+                    info["status"] = "evaluated"
+    info["additional_residual_evaluations"] = evaluator.work.residual_evaluations-work0
+    return trials, info
+
+
 @dataclass(frozen=True)
 class Options:
     iterations: int = 100
@@ -78,14 +160,23 @@ class Options:
     jacobian_policy: str = "exact"
     seconds: float | None = None
     residual_curvature: bool = False
+    primitive_curvature: bool = False
 
 
-def solve(evaluator, x0, equality_indices, options=None, callback=None, penalties=None):
+def solve(evaluator, x0, equality_indices, options=None, callback=None, penalties=None,
+          smooth_rows=None):
     o = options or Options()
     if o.jacobian_policy not in {"exact", "secant"}:
         raise ValueError("jacobian_policy must be exact or secant")
     if o.seconds is not None and o.seconds <= 0:
         raise ValueError("seconds must be positive")
+    if o.primitive_curvature:
+        if len(equality_indices):
+            raise NotImplementedError("Primitive curvature currently requires no equality residuals; the baseline equality/retraction method is unchanged")
+        if o.residual_curvature:
+            raise NotImplementedError("Primitive curvature and scalar Hessian-memory curvature are separate experiments")
+        if smooth_rows is None:
+            raise ValueError("Primitive curvature requires an explicit smooth-row boolean mask")
     if np.any(np.isfinite(evaluator.bounds.lower)) or np.any(np.isfinite(evaluator.bounds.upper)):
         raise NotImplementedError("This experiment handles equalities and residual penalties; explicit box bounds need a constrained subproblem")
     started = perf_counter()
@@ -101,8 +192,19 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         primary[penalties.auxiliary_indices] = False
         if not np.allclose(penalties.residual(x, r), r[penalties.indices], rtol=1e-9, atol=1e-11):
             raise ValueError("Composite penalty model differs from the actual initial residual")
+    if o.primitive_curvature:
+        smooth_rows = np.asarray(smooth_rows)
+        if smooth_rows.dtype != np.dtype(bool) or smooth_rows.shape != r.shape:
+            raise ValueError("smooth_rows must be a boolean mask matching the complete residual/observation vector")
+        if penalties is not None and np.any(smooth_rows[penalties.indices]):
+            raise ValueError("Mark smooth primitive observations, not composed penalty residuals")
+        if not np.any(smooth_rows):
+            raise ValueError("smooth_rows must mark at least one smooth primitive")
     def merit(value):
         return float(np.linalg.norm(value[primary]))
+    def can_evaluate():
+        return (evaluator.work.residual_evaluations-work0.residual_evaluations < o.evaluations
+                and (o.seconds is None or perf_counter()-started < o.seconds))
     damping = o.damping
     history = []
     status = "iteration_limit"
@@ -183,11 +285,43 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                 callback(record)
             damping = damping*4 if damping > 0 else 1e-3*float(np.linalg.norm(tangent, 2))**2
             continue
+        primitive_info = None
+        model_offset = np.zeros_like(r)
+        if o.primitive_curvature and fresh:
+            trials, primitive_info = primitive_curvature_trials(
+                evaluator, x, r, J, trial_x-x, trial_r, scale, damping,
+                smooth_rows, penalties, can_evaluate)
+            old_cost = .5*float(r[obj]@r[obj])
+            eligible = []
+            summaries = []
+            for trial in trials:
+                shifted = r+trial["offset"]
+                modeled = (shifted+J@trial["step"] if penalties is None else
+                           penalties.model(x, shifted, J, trial["step"]))[obj]
+                observed = trial["residual"][obj]
+                predicted_trial = old_cost-.5*float(modeled@modeled)
+                actual_trial = old_cost-.5*float(observed@observed)
+                ratio_trial = actual_trial/predicted_trial if predicted_trial > 0 else -np.inf
+                admissible = actual_trial > 0 and ratio_trial > 1e-4
+                summaries.append({"name": trial["name"], "fraction": trial["fraction"],
+                                  "mf": merit(trial["residual"]),
+                                  "predicted_reduction": predicted_trial,
+                                  "actual_reduction": actual_trial,
+                                  "ratio": float(ratio_trial) if np.isfinite(ratio_trial) else None,
+                                  "admissible": bool(admissible)})
+                if admissible:
+                    eligible.append(trial)
+            chosen = min(eligible, key=lambda trial: np.linalg.norm(trial["residual"][obj])) if eligible else trials[0]
+            trial_x, trial_r = x+chosen["step"], chosen["residual"]
+            model_offset = chosen["offset"]
+            primitive_info.update(selected=chosen["name"], trials=summaries)
+        elif o.primitive_curvature:
+            primitive_info = {"status": "skipped_secant_jacobian", "additional_residual_evaluations": 0}
         feasible = not eq.size or np.max(np.abs(trial_r[eq])) <= target_feasibility
         cost = 0.5 * float(r[obj] @ r[obj])
         trial_cost = 0.5 * float(trial_r[obj] @ trial_r[obj])
-        linear = (r + J @ (trial_x-x) if penalties is None
-                  else penalties.model(x, r, J, trial_x-x))[obj]
+        linear = (r + model_offset + J @ (trial_x-x) if penalties is None
+                  else penalties.model(x, r+model_offset, J, trial_x-x))[obj]
         # Retraction has finite accuracy. Compare the first-order corrected
         # constrained objective so a tiny feasibility defect cannot masquerade
         # as progress or prevent a later tangential improvement.
@@ -206,6 +340,8 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                   **step_info,
                   "residual_evaluations": evaluator.work.residual_evaluations-work0.residual_evaluations,
                   "elapsed_seconds": perf_counter()-started}
+        if primitive_info is not None:
+            record["primitive_curvature"] = primitive_info
         if not accepted:
             model_cost_error = 0.5*(trial_r[obj]**2-linear**2)
             indices = np.flatnonzero(obj)
@@ -246,6 +382,12 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         if callback is not None:
             callback(record)
         if refresh:
+            if o.primitive_curvature:
+                if iteration+1 >= o.iterations:
+                    break
+                if not can_evaluate():
+                    status = "evaluation_limit" if evaluator.work.residual_evaluations-work0.residual_evaluations >= o.evaluations else "time_limit"
+                    break
             # A derivative sweep is indivisible at this layer. Do not begin
             # one when its last measured cost exceeds the remaining time.
             if o.seconds is not None and perf_counter()-started+jacobian_seconds >= o.seconds:

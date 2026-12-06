@@ -18,6 +18,7 @@
 - Supplied customer lenses are now available privately. A first completed comparison preserves the original variable set and merit function; the independent physical-scale baseline has not beaten native DLS. Customer files, settings and numerical results remain outside this public repository.
 - Inactive one-sided operands can have a zero residual Jacobian while a trial crosses their threshold. The composite interface can instead linearize the underlying smooth observation and retain the positive-part operation. Sum, maximum and single-primitive penalties have distinct models with the original native merit deciding acceptance.
 - A full-dimensional sag/slope coordinate wrapper preserves every allowed coefficient direction. Direct finite differences in the new coordinates are implemented; changing the damping metric is an explicit algorithm choice, not a coordinate-invariance claim. See [asphere coordinates](asphere-coordinates.md).
+- An optional primitive-curvature experiment uses two directional probes and a shifted composite subproblem, retaining the original native objective for acceptance. Analytic tests establish geodesic equivalence for ordinary least squares, changing hinge activity and exact evaluation accounting. The option is off by default, and complete optical optimizer performance remains unestablished; see [residual curvature](residual-curvature.md).
 - No general superiority over Zemax, CODE V or another commercial system has been established.
 
 The experimental solver and reproduction entry are in `experiments/`. The
