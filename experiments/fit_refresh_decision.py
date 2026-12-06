@@ -64,6 +64,13 @@ def analyze(campaign):
             row["label_available"] = False
             if state["status"] == "acquired":
                 branches = state["branches"]
+                for action, branch in branches.items():
+                    trace_path = path.parent/f"state-{state['index']}"/action/"trajectory.jsonl"
+                    trace = [json.loads(line) for line in trace_path.read_text().splitlines()]
+                    trials = len(trace) + sum("half_step_trial" in entry for entry in trace)
+                    branch["derivative_forward_calls"] = branch["forward_calls"]-trials
+                    branch["initial_refresh_calls"] = (trace[0]["residual_evaluations"]-1-
+                        int("half_step_trial" in trace[0]) if trace else branch["forward_calls"]) if action == "refresh" else 0
                 row["label_available"] = all(b["failure"] is None and b["final_mf"] > 0 and
                                              np.isfinite(b["final_mf"]) for b in branches.values())
                 if row["label_available"]:
@@ -88,16 +95,27 @@ def analyze(campaign):
     branch_calls = sum(branch["forward_calls"] for row in rows for branch in row.get("branches", {}).values())
     verification_calls = sum(branch.get("verification", {}).get("calls", 0)
                              for row in rows for branch in row.get("branches", {}).values())
+    fine_rows = []
+    for row in usable:
+        if all(branch.get("verification", {}).get("valid") for branch in row["branches"].values()):
+            finer = {**row, "merits": {key: branch["verification"]["mf"]
+                                      for key, branch in row["branches"].items()}}
+            finer["oracle_choice"] = min(finer["merits"], key=finer["merits"].get)
+            fine_rows.append(finer)
     return {"scope": "One matched decision at baseline-acquired states; no claim of online learned-policy trajectory improvement",
             "feature_names": tasks[0]["feature_names"], "ridge_alpha": 1.,
             "source_revisions": sorted({task["source_revision"] for task in tasks}),
             "tasks": {job["task"]["family"]+"-"+str(job["task"]["perturbation"]["seed"]):job["task"] for job in tasks},
+            "acquisitions": [{"family": task["task"]["family"], "seed": task["task"]["perturbation"]["seed"],
+                "status": task["acquisition_status"], "failure": task["acquisition_failure"],
+                "calls": task["acquisition_calls"], "seconds": task["acquisition_seconds"]} for task in tasks],
             "expected_state_slots": 4*len(manifest["jobs"]), "recorded_states": len(rows),
             "labeled_states": len(usable), "missing_jobs": missing,
             "acquisition_calls": acquisition_calls, "counterfactual_calls": branch_calls,
             "verification_calls": verification_calls,
             "total_forward_calls": acquisition_calls+branch_calls+verification_calls,
             "folds": folds, "all_excluded_family_predictions": metrics(usable),
+            "shape_24_ring_verification_with_same_decisions": metrics(fine_rows) if fine_rows else None,
             "states": rows, "full_training_model_for_new_families": fit(usable)}
 
 
