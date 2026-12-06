@@ -18,13 +18,45 @@ from optical_design_optimizer.zemax.merit import read_merit_export, weighted_res
 # Native scalar values with no boundary or extremum operation. Smoothness is
 # local to a valid optical evaluation, not a promise across ray-trace failures.
 SMOOTH_OPERANDS = frozenset({"TTHI", "TOTR", "FCGS", "FCGT", "RAID", "RAED", "WFNO", "RENC"})
-FLOW_OPERANDS = frozenset({"CONF", "ENDX", "GOTO", "SKIS", "SKIN"})
+FLOW_OPERANDS = frozenset({"ENDX", "GOTO", "SKIS", "SKIN", "OOFF", "USYM"})
+STATE_OPERANDS = frozenset({"IMSF", "PRIM", "SVIG", "WLEN", "CVIG", "FDMO", "FDRE"})
 # MF values have 13 significant digits. A separate, small absolute allowance
 # covers floating-point reevaluation noise near zero (in native output units).
 # Keep checking zero-weight rows: agreement of the merit alone cannot certify
 # that an observation still describes the same initial state.
 VALUE_RTOL = 6e-13
 VALUE_ATOL = 64 * np.finfo(float).eps
+
+
+def configuration_context(original, fields):
+    """Label static CONF blocks without renumbering their saved Value cells.
+
+    A label describes when the complete native MFE computed a row. Reading
+    that row later must not reevaluate it under the current configuration.
+    None denotes the implicit initial context; it is not a guessed config 1.
+    """
+    unsupported = sorted({o["type"] for o in original} & (FLOW_OPERANDS | STATE_OPERANDS))
+    reason = ("conditional flow or dynamic system state is unsupported: " + ", ".join(unsupported)
+              if unsupported else None)
+    labels, blocks = [], []
+    current = None
+    for row, cells in zip(original, fields):
+        if row["type"] == "CONF":
+            try:
+                parameters = np.asarray([float(value) for value in cells[1:9]])
+                valid = (len(parameters) == 8 and np.all(np.isfinite(parameters))
+                         and parameters[0] > 0 and parameters[0].is_integer()
+                         and np.all(parameters[1:] == 0) and not row["active"])
+            except (ValueError, IndexError):
+                valid = False
+            if not valid:
+                reason = f"CONF row {row['row']} requires a fixed positive integer and unused zero parameters"
+                current = None
+            else:
+                current = int(parameters[0])
+                blocks.append({"row": row["row"], "configuration": current})
+        labels.append(current)
+    return labels, blocks, reason
 
 
 def export_operand_penalties(definition: Path, description: dict) -> dict:
@@ -57,7 +89,7 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
     normalized = weights / weights.max()
     normalized /= normalized.sum()
     coefficients = np.sqrt(normalized)
-    flow = sorted({o["type"] for o in original} & FLOW_OPERANDS)
+    configurations, blocks, context_error = configuration_context(original, fields)
     observations, groups, retained, checks = [], [], [], []
 
     def earlier_reference(row, column):
@@ -68,8 +100,10 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
         return int(value) if np.isfinite(value) and value.is_integer() and 1 <= value < row else None
 
     def graph(row):
-        if flow:
-            return [], "configuration or conditional flow is unsupported: " + ", ".join(flow)
+        if context_error:
+            return [], context_error
+        if blocks and configurations[row["row"] - 1] is None:
+            return [], "boundary precedes the first explicit CONF block"
         if row["weight"] < 0:
             return [], "negative boundary weight remains a native equality residual"
         if row["type"] == "OPVA":
@@ -79,6 +113,8 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
             return [], "reference must identify an earlier operand"
         if not original[source - 1]["active"]:
             return [], "referenced operand has inactive numeric cells"
+        if blocks and configurations[source - 1] is None:
+            return [], "referenced operand precedes the first explicit CONF block"
         if original[source - 1]["type"] == "MAXX":
             if row["type"] != "OPLT":
                 return [], "a lower bound on MAXX is not a convex maximum hinge"
@@ -90,6 +126,8 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
             primitives = [source]
         for primitive in primitives:
             operand = original[primitive - 1]
+            if blocks and configurations[primitive - 1] is None:
+                return [], "primitive precedes the first explicit CONF block"
             if operand["type"] not in SMOOTH_OPERANDS or not operand["active"]:
                 return [], f"primitive row {primitive} ({operand['type']}) is not supported as smooth"
             if operand["value"] is None or not np.isfinite(operand["value"]):
@@ -121,9 +159,12 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
                  "residual_sign": sign, "coefficient": float(coefficients[index]),
                  "threshold": row["target"],
                  "feature_indices": [len(active) + observations.index(p) for p in primitives],
-                 "source_operand_row": row["row"], "source_primitive_rows": primitives}
+                 "source_operand_row": row["row"], "source_primitive_rows": primitives,
+                 "source_configuration": configurations[row["row"] - 1],
+                 "source_primitive_configurations": [configurations[p - 1] for p in primitives]}
         if maximum:
             group["source_maximum_row"] = source
+            group["source_maximum_configuration"] = configurations[source - 1]
         groups.append(group)
         checks.append({"residual_index": index, "modeled": float(modeled),
                        "native": float(residual[index]),
@@ -131,6 +172,8 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
 
     return {"variable_ids": [v["id"] for v in description["variables"]],
             "native_residual_count": len(active), "observation_rows": observations,
+            "observation_configurations": [configurations[p - 1] for p in observations],
+            "configuration_blocks": blocks,
             "initial_observations": [original[p - 1]["value"] for p in observations],
             "groups": groups, "retained_boundary_rows": retained,
             "initial_consistency": checks,
@@ -141,7 +184,8 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
                 "bulk_residual_norm": float(np.linalg.norm(bulk_residual)),
                 "api_residual_norm": float(np.linalg.norm(residual)),
             },
-            "scope": "Direct supported scalar OPGT/OPLT and OPLT(MAXX); no configuration or conditional flow",
+            "scope": "Direct supported scalar OPGT/OPLT and OPLT(MAXX), including fixed positive CONF blocks; no conditional flow or other dynamic system state",
+            "observation_semantics": "Values captured during the original complete MFE calculation, using global row references; never reevaluate individual rows under a different configuration",
             "normalization": "sqrt(abs(weight)/sum(abs(active nonzero weights))); native units unchanged",
             "unresolved": ["Initial agreement does not validate inactive-to-active trials or maximum switches",
                            "FTGT, MINN, nested graphs and unsupported primitives retain native residuals"]}

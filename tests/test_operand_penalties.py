@@ -83,13 +83,79 @@ def test_nonconvex_lower_maximum_and_other_unsupported_rows_keep_native_residual
     assert result["native_residual_count"] == 5
 
 
-def test_configuration_flow_retains_all_boundary_rows(tmp_path):
-    rows = [("TTHI", 4., 0., 0.), ("OPLT", 4., 1., 1.), ("CONF", 2., 0., 0.)]
-    path, description = snapshot(tmp_path, rows, {2: [1], 3: [2]})
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
+def test_static_configurations_preserve_global_references_and_upper_lower_max_semantics(tmp_path, encoding):
+    rows = [("CONF", 0., 0., 0.), ("TTHI", 4., 0., 0.), ("OPLT", 4., 3., 2.),
+            ("CONF", 0., 0., 0.), ("RAID", 2., 0., 0.), ("RAID", 5., 0., 0.),
+            ("MAXX", 5., 0., 0.), ("OPLT", 5., 4., 3.), ("OPGT", 3., 3., 7.),
+            ("CONF", 0., 0., 0.), ("OPGT", 4., 5., 5.), ("OPLT", 6., 6., 11.)]
+    references = {1: [1], 3: [2], 4: [2], 7: [5, 6], 8: [7], 9: [7],
+                  10: [1], 11: [2], 12: [7]}
+    path, description = snapshot(tmp_path, rows, references, encoding)
+    result = export_operand_penalties(path, description)
+    assert result["configuration_blocks"] == [dict(row=1, configuration=1),
+                                              dict(row=4, configuration=2),
+                                              dict(row=10, configuration=1)]
+    assert result["native_residual_count"] == 5
+    assert result["observation_rows"] == [2, 5, 6]
+    assert result["observation_configurations"] == [1, 2, 2]
+    assert [group["source_operand_row"] for group in result["groups"]] == [3, 8, 11, 12]
+    last = result["groups"][-1]
+    assert last["source_configuration"] == 1
+    assert last["source_maximum_row"] == 7 and last["source_maximum_configuration"] == 2
+    assert last["source_primitive_rows"] == [5, 6]
+    assert last["source_primitive_configurations"] == [2, 2]
+    assert [r["source_operand_row"] for r in result["retained_boundary_rows"]] == [9]
+    assert "not a convex" in result["retained_boundary_rows"][0]["reason"]
+    # The lower bound applies to the maximum, not to every constituent.
+    # A minimum of 2 below target 3 causes no native penalty when max=5.
+    assert rows[8][1] == rows[8][2] and min(rows[4][1], rows[5][1]) < rows[8][2]
+    # Trial points change both the maximizing branch and hinge activity.
+    # Config 1's final upper bound still uses config 2's saved global rows.
+    for length, first, second in [(4., 2., 5.), (2., 7., 1.), (6., -2., -1.), (5., 4., 4.)]:
+        observed = np.r_[np.zeros(5), length, first, second]
+        modeled = []
+        for group in result["groups"]:
+            values = observed[group["feature_indices"]]
+            modeled.append(group["residual_sign"] * group["coefficient"]
+                           * max(0., *(group["residual_sign"] * (values-group["threshold"]))))
+        expected = [np.sqrt(2/28)*max(length-3, 0), np.sqrt(3/28)*max(0, max(first, second)-4),
+                    -np.sqrt(5/28)*max(5-length, 0), np.sqrt(11/28)*max(0, max(first, second)-6)]
+        np.testing.assert_allclose(modeled, expected, atol=1e-14)
+
+
+def test_implicit_prefix_is_not_guessed_as_configuration_one(tmp_path):
+    rows = [("TTHI", 4., 0., 0.), ("OPLT", 4., 1., 1.), ("CONF", 0., 0., 0.),
+            ("RAID", 3., 0., 0.), ("OPLT", 3., 2., 1.), ("OPLT", 4., 1., 1.)]
+    path, description = snapshot(tmp_path, rows, {2: [1], 3: [2], 5: [4], 6: [1]})
+    result = export_operand_penalties(path, description)
+    assert [group["source_operand_row"] for group in result["groups"]] == [5]
+    assert result["observation_rows"] == [4] and result["observation_configurations"] == [2]
+    retained = {row["source_operand_row"]: row["reason"] for row in result["retained_boundary_rows"]}
+    assert "boundary precedes" in retained[2]
+    assert "referenced operand precedes" in retained[6]
+    assert result["native_residual_count"] == 3
+
+
+@pytest.mark.parametrize("parameters", [[0], [-1], [1.5], [np.nan], [np.inf], [1, 2]])
+def test_nonstatic_or_extended_configuration_constructs_remain_native(tmp_path, parameters):
+    rows = [("CONF", 0., 0., 0.), ("TTHI", 4., 0., 0.), ("OPLT", 4., 1., 1.)]
+    path, description = snapshot(tmp_path, rows, {1: parameters, 3: [2]})
     result = export_operand_penalties(path, description)
     assert result["groups"] == result["observation_rows"] == []
-    assert "CONF" in result["retained_boundary_rows"][0]["reason"]
+    assert "fixed positive integer" in result["retained_boundary_rows"][0]["reason"]
     assert result["native_residual_count"] == 1
+
+
+@pytest.mark.parametrize("kind", ["ENDX", "GOTO", "SKIS", "SKIN", "OOFF", "USYM",
+                                  "IMSF", "PRIM", "SVIG", "WLEN", "CVIG", "FDMO", "FDRE"])
+def test_conditional_flow_and_other_system_state_changes_are_not_static_conf(tmp_path, kind):
+    rows = [("CONF", 0., 0., 0.), ("TTHI", 4., 0., 0.), ("OPLT", 4., 1., 1.),
+            (kind, 0., 0., 0.)]
+    path, description = snapshot(tmp_path, rows, {1: [1], 3: [2]})
+    result = export_operand_penalties(path, description)
+    assert result["groups"] == result["observation_rows"] == []
+    assert kind in result["retained_boundary_rows"][0]["reason"]
 
 
 @pytest.mark.parametrize("reference", [0, 2, 99, 1.5])
