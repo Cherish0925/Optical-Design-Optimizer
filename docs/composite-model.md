@@ -77,6 +77,16 @@ Mode 0 (mechanical) or Mode 1 (clear semi-diameters). The original group mode
 selects each native query; neither mode is substituted for the other. Nonzero
 Zone and configuration-dependent observations remain unsupported.
 
+The pure `center_bound_groups` exporter also accepts resolved per-configuration
+surface snapshots and original MFE row contexts. A snapshot identifies each
+thickness's independent variable, including an MCE cell when it owns the gap.
+Shared LDE thicknesses then enter several configuration groups, while each
+MCE gap enters only its own groups. Material selection, weights, global row
+numbers and the original sum-before-square operation are preserved. Fixed
+thicknesses remain constants; dependent solves need their actual variable
+relation. This extension supplies affine center models and does not make
+configuration-dependent edge queries available.
+
 The [native observation model note](native-observation-models.md) derives the
 aperture-motion terms that a fixed-radius sag Jacobian can miss, and distinguishes
 the convex upper-maximum model from a lower-maximum envelope.

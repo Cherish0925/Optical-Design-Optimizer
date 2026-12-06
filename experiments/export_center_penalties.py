@@ -13,6 +13,68 @@ from optical_design_optimizer.zemax.zosapi import ZOSAPIBackend
 from optical_design_optimizer.zemax.merit import read_merit_export
 
 
+def center_bound_groups(definition, description, surfaces_by_configuration, row_configurations):
+    """Build original center hinges from native per-configuration affine cells.
+
+    Each surface supplies material, thickness, Fixed/Variable solve and its
+    independent variable index (possibly an MCE cell). Configuration labels
+    refer to the original MFE calculation, with global row numbering retained.
+    The caller resolves MCE ownership before providing these snapshots.
+    """
+    read_merit_export(definition, description['operands'])
+    raw = definition.read_bytes()
+    encoding = 'utf-16' if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8-sig'
+    fields = [line.split() for line in raw.decode(encoding).splitlines()[1:]]
+    if len(row_configurations) != len(description['operands']):
+        raise ValueError('Every original merit row needs its configuration context')
+    active = [r for r in description['operands'] if r['active'] and r['weight'] != 0]
+    total_weight = sum(abs(r['weight']) for r in active)
+    x = np.asarray([v['value'] for v in description['variables']])
+    groups = []
+    for index, row in enumerate(active):
+        kind = row['type']
+        if kind not in {'MNCA', 'MXCA', 'MNCG', 'MXCG', 'MNCT', 'MXCT'}:
+            continue
+        if row['weight'] < 0:
+            raise NotImplementedError('A negative boundary weight is not a squared hinge')
+        configuration = row_configurations[row['row']-1]
+        if configuration not in surfaces_by_configuration:
+            raise ValueError('A center operand has no resolved configuration geometry')
+        cells = fields[row['row']-1]
+        first, last = (float(v) for v in cells[1:3])
+        if not first.is_integer() or not last.is_integer() or first > last:
+            raise ValueError('A center operand needs an integer surface interval')
+        selected = [s for s in surfaces_by_configuration[configuration]
+                    if first <= s['surface'] <= last
+                    and (kind.endswith('T') or (not s['material']) == kind.endswith('A'))]
+        sign = -1. if kind.startswith('MN') else 1.
+        matrix = np.zeros((len(selected), len(x)))
+        offset = np.full(len(selected), -sign*row['target'])
+        for j, surface in enumerate(selected):
+            if surface['solve'] not in {'Fixed', 'Variable'}:
+                raise NotImplementedError('A solved thickness requires its actual variable dependence')
+            variable = surface['variable']
+            if variable is None:
+                if surface['solve'] != 'Fixed':
+                    raise ValueError('A variable thickness is absent from the independent variable map')
+                offset[j] += sign*surface['thickness']
+            else:
+                if not np.isclose(x[variable], surface['thickness'], rtol=1e-13, atol=0.):
+                    raise ValueError('The native configuration cell differs from its variable snapshot')
+                matrix[j, variable] = sign
+        coefficient = float(np.sqrt(row['weight']/total_weight))
+        native = coefficient*(row['value']-row['target'])
+        modeled = sign*coefficient*np.maximum(matrix@x+offset, 0.).sum()
+        if not np.isclose(native, modeled, rtol=1e-10, atol=1e-12):
+            raise ValueError(f'Affine penalty disagrees with native {kind}: {native} vs {modeled}')
+        groups.append({'residual_index': index, 'type': kind,
+                       'source_operand_row': row['row'], 'source_configuration': configuration,
+                       'coefficient': coefficient, 'residual_sign': sign,
+                       'matrix': matrix.tolist(), 'offset': offset.tolist(),
+                       'surfaces': [s['surface'] for s in selected]})
+    return groups
+
+
 def conic_bound_groups(definition, description, conics):
     """Preserve COGT/COLT penalties for independently variable or fixed conics.
 
@@ -92,42 +154,7 @@ def main():
                              "variable": variables.get(f"LDE:{i}:{int(surface.ThicknessCell.Col)}")})
         path = args.output / "definition.mf"
         system.MFE.SaveMeritFunction(str(path))
-        content = path.read_bytes()
-        encoding = "utf-16" if content[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
-        lines = content.decode(encoding).splitlines()[1:]
-        active = [r for r in d["operands"] if r["active"] and r["weight"] != 0]
-        total_weight = sum(abs(r["weight"]) for r in active)
-        groups = []
-        for index, row in enumerate(active):
-            kind = row["type"]
-            if kind not in {"MNCA", "MXCA", "MNCG", "MXCG", "MNCT", "MXCT"}:
-                continue
-            if row["weight"] < 0:
-                raise NotImplementedError("Negative boundary weights require a different constrained model")
-            fields = lines[row["row"] - 1].split()
-            first, last = int(fields[1]), int(fields[2])
-            selected = [s for s in surfaces if first <= s["surface"] <= last
-                        and (kind.endswith("T") or (not s["material"]) == kind.endswith("A"))]
-            if any(s["solve"] not in {"Fixed", "Variable"} for s in selected):
-                raise NotImplementedError("A solved thickness is not necessarily affine in the variables")
-            sign = -1.0 if kind.startswith("MN") else 1.0
-            matrix = np.zeros((len(selected), n))
-            offset = np.zeros(len(selected))
-            for j, surface in enumerate(selected):
-                offset[j] = -sign * row["target"]
-                if surface["variable"] is None:
-                    offset[j] += sign * surface["thickness"]
-                else:
-                    matrix[j, surface["variable"]] = sign
-            coefficient = (row["weight"] / total_weight)**0.5
-            x = np.array([v["value"] for v in d["variables"]])
-            native = coefficient * (row["value"] - row["target"])
-            modeled = sign * coefficient * np.maximum(offset + matrix @ x, 0).sum()
-            if not np.isclose(native, modeled, rtol=1e-10, atol=1e-12):
-                raise ValueError(f"Affine penalty disagrees with native {kind}: {native} vs {modeled}")
-            groups.append({"residual_index": index, "type": kind, "coefficient": coefficient,
-                           "residual_sign": sign, "matrix": matrix.tolist(), "offset": offset.tolist(),
-                           "surfaces": [s["surface"] for s in selected]})
+        groups = center_bound_groups(path, d, {1: surfaces}, [1]*len(d['operands']))
         if args.conic_bounds:
             conics = []
             for i in range(1, int(system.LDE.NumberOfSurfaces)-1):
