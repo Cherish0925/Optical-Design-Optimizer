@@ -20,6 +20,14 @@ class AggregateComponents:
         if len(set(indices)) != len(indices) or any(i < 0 for i in indices):
             raise ValueError('Component groups must be disjoint nonnegative indices')
 
+    @property
+    def n_variables(self):
+        return self.evaluator.n_variables
+
+    @property
+    def bounds(self):
+        return self.evaluator.bounds
+
     def residual(self, x):
         original = self.evaluator.residual(x)
         result = np.asarray(original, dtype=float).copy()
