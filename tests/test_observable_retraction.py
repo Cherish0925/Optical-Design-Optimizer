@@ -63,9 +63,29 @@ def test_rank_failure_and_unfinished_correction_have_no_accepted_surrogate():
     assert evaluator.work.residual_evaluations==0
     with pytest.raises(RetractionFailure) as failed:
         geometry.trial(evaluator,np.array([1.]),value(np.array([1.])),np.array([.3]),np.ones(1),
-                       lambda:evaluator.work.residual_evaluations<1)
+                       lambda:False)
     assert failed.value.information['status']=='budget'
-    assert evaluator.work.residual_evaluations==1
+    assert evaluator.work.residual_evaluations==0
+    geometry.max_corrections=0
+    with pytest.raises(RetractionFailure) as failed:
+        geometry.trial(evaluator,np.array([1.]),value(np.array([1.])),np.array([.3]),np.ones(1),lambda:True)
+    assert failed.value.information['status']=='correction_limit'
+    assert evaluator.work.residual_evaluations==0
+
+
+def test_inner_corrections_use_oracle_and_full_merit_checks_final_point():
+    value,jacobian=coupled();x=np.array([.2,.4,.3])
+    evaluator=AnalyticLeastSquares(value,jacobian,3)
+    geometry=SoftObservableGeometry([0,1],lambda z:(value(z)[:2],jacobian(z)[:2]),max_corrections=20)
+    y,r,info=geometry.trial(evaluator,x,value(x),np.array([.03,-.02,.04]),np.ones(3),lambda:True)
+    assert info['corrections']>0 and info['oracle_evaluations']>1
+    assert info['residual_evaluations']==evaluator.work.residual_evaluations==1
+    np.testing.assert_array_equal(r,value(y))
+    wrong=AnalyticLeastSquares(lambda z:value(z)+.01,jacobian,3)
+    with pytest.raises(RetractionFailure) as failed:
+        geometry.trial(wrong,x,value(x),np.zeros(3),np.ones(3),lambda:True)
+    assert failed.value.information['status']=='observable_mismatch'
+    assert wrong.work.residual_evaluations==1
 
 
 def test_half_trial_retracts_half_tangent_instead_of_halving_corrected_displacement():

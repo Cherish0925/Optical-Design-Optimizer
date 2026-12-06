@@ -35,7 +35,7 @@ class SoftObservableGeometry:
         self.absolute_tolerance = absolute_tolerance
         self.calls = 0
         self.seconds = 0.
-        self.trial_requests = self.residual_requests = self.correction_residual_requests = 0
+        self.trial_requests = self.residual_requests = self.inner_oracle_requests = 0
         self.outcomes = Counter()
         self._x = self._value = self._jacobian = None
 
@@ -70,7 +70,7 @@ class SoftObservableGeometry:
         threshold = (singular[0]*max(A.shape)*np.finfo(float).eps if len(singular) else 0.)
         rank = int(np.sum(singular > threshold))
         info = {"rank":rank, "observables":len(value), "corrections":0,
-                "residual_evaluations":0, "initial_phi":value.tolist(),
+                "residual_evaluations":0, "oracle_evaluations":0, "initial_phi":value.tolist(),
                 "target_phi":target.tolist(), "status":"correcting"}
 
         def fail(message, status):
@@ -90,17 +90,28 @@ class SoftObservableGeometry:
         for correction in range(self.max_corrections+1):
             if not can_evaluate():
                 fail("Soft-observable correction exhausted the evaluation allowance", "budget")
-            info["residual_evaluations"] += 1
-            self.residual_requests += 1
-            self.correction_residual_requests += int(correction > 0)
+            info["oracle_evaluations"] += 1
+            self.inner_oracle_requests += 1
             try:
-                trial_residual = evaluator.residual(y)
+                trial_value, _ = self.at(y)
             except EvaluationFailure as error:
-                fail(str(error), "evaluation_failure")
-            error = trial_residual[self.indices]-target
+                fail(str(error), "oracle_failure")
+            error = trial_value-target
             info.update(error_inf=float(np.linalg.norm(error,np.inf)),
                         scaled_correction_norm=float(np.linalg.norm(scale*(y-x-tangent_step))))
             if info["error_inf"] <= tolerance:
+                if not can_evaluate():
+                    fail("Soft-observable endpoint exhausted the evaluation allowance", "budget")
+                info["residual_evaluations"] += 1
+                self.residual_requests += 1
+                try:
+                    trial_residual = evaluator.residual(y)
+                except EvaluationFailure as error:
+                    fail(str(error), "evaluation_failure")
+                if not np.allclose(trial_residual[self.indices], trial_value,
+                                   rtol=1e-9, atol=1e-11):
+                    fail("Observable model differs from the actual endpoint residual", "observable_mismatch")
+                info["actual_error_inf"] = float(np.linalg.norm(trial_residual[self.indices]-target,np.inf))
                 info["status"] = "converged"
                 self.outcomes["converged"] += 1
                 return y, trial_residual, info

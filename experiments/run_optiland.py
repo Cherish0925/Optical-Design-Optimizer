@@ -210,7 +210,7 @@ def main():
             'observable_work':({'paraxial_calls':observables.calls,'paraxial_seconds':observables.seconds,
                                 'trial_requests':observables.trial_requests,
                                 'residual_requests':observables.residual_requests,
-                                'correction_residual_requests':observables.correction_residual_requests,
+                                'inner_oracle_requests':observables.inner_oracle_requests,
                                 'trial_outcomes':dict(observables.outcomes)}
                                if observables is not None else None),
             'initial_scale':trajectory[0].get('initial_scale') if trajectory else None,

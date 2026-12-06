@@ -35,8 +35,11 @@ y\leftarrow y-D^{-1}A^+
 Every correction stays in the fixed normal space at `x`. Rank loss, an invalid
 forward calculation, or failure to meet the stated correction tolerance yields
 an unsuccessful trial. There is no projection onto a smaller observable space
-and no substitute finite penalty. Each full residual evaluation counts against
-the common forward allowance. The fixed limits are six corrections, relative
+and no substitute finite penalty. The available analytic oracle computes inner
+corrections without ray tracing. At a converged candidate, one complete optical
+residual calculation checks the oracle agreement and supplies actual merit for
+acceptance. That call counts against the common forward allowance; all oracle
+requests and time are recorded separately. The fixed limits are six corrections, relative
 tolerance `1e-8` and absolute tolerance `1e-12` in the weighted observable units.
 
 The optimizer predicts reduction with its original tangent `p`, including its
