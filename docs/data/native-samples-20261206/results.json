@@ -1,0 +1,1369 @@
+{
+  "executed_source": "051e119177732473b499ac4bcb346040331735ac",
+  "public_source_reference": "39b21a2bcdf1f72804bc749ec112f1d29cd077db",
+  "public_source_relation": "Identical src/ and experiments/ directories; the complete Git trees differ.",
+  "relative_tie_tolerance": 1e-06,
+  "fixed_arguments": [
+    "--iterations",
+    "100000",
+    "--evaluations",
+    "1000000",
+    "--damping",
+    ".001",
+    "--jacobian-policy",
+    "secant",
+    "--half-step-trial",
+    "--fd-method",
+    "forward-first",
+    "--fd-relative-step",
+    "6.055454452393343e-6",
+    "--fd-response-scaled",
+    "--fd-domain-contraction",
+    "--reference-time-multiplier",
+    "10",
+    "--whiten-active"
+  ],
+  "scope": "Original installed samples; unchanged variables and native merit definitions.",
+  "prefix_work": "Calls belong to the recorded checkpoint; later work before the cutoff is not included.",
+  "rows": [
+    {
+      "id": "doublet",
+      "sample": "Sequential/Objectives/Doublet.zmx",
+      "profile": "existing",
+      "variables": 2,
+      "residuals": 9,
+      "configurations": 1,
+      "cores": 16,
+      "surface_types": [
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.002451245257659973,
+      "native_mf": 0.002428111558999446,
+      "native_seconds": 0.5032383099969593,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 16
+      },
+      "our_returned_mf": 0.002428111559003113,
+      "our_10x_mf": 0.002428111559003113,
+      "ratio_at_10x": 1.0000000000015103,
+      "relation_at_10x": "tie",
+      "our_seconds": 0.30318424105644226,
+      "termination": "stationary",
+      "work": {
+        "residual_evaluations": 15,
+        "jacobian_requests": 3,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 0.29325775150209665,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 0,
+      "subproblem_methods": {
+        "ordinary_least_squares": 6
+      },
+      "proposals": 6,
+      "accepted_proposals": 5,
+      "first_below_native": null,
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 0.5032383099969593,
+          "native_mf": 0.002428111559003113,
+          "ratio_to_native": 1.0000000000015103,
+          "relation": "tie",
+          "checkpoint_seconds": 0.2656323239207268,
+          "checkpoint_residual_calls": 13
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 1.0064766199939186,
+          "native_mf": 0.002428111559003113,
+          "ratio_to_native": 1.0000000000015103,
+          "relation": "tie",
+          "checkpoint_seconds": 0.2656323239207268,
+          "checkpoint_residual_calls": 13
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 2.5161915499847964,
+          "native_mf": 0.002428111559003113,
+          "ratio_to_native": 1.0000000000015103,
+          "relation": "tie",
+          "checkpoint_seconds": 0.2656323239207268,
+          "checkpoint_residual_calls": 13
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 5.032383099969593,
+          "native_mf": 0.002428111559003113,
+          "ratio_to_native": 1.0000000000015103,
+          "relation": "tie",
+          "checkpoint_seconds": 0.2656323239207268,
+          "checkpoint_residual_calls": 13
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 52.584156529046595,
+        "lens_close_seconds": 0.008459188044071198,
+        "task_wall_seconds": 56.72544889431447
+      }
+    },
+    {
+      "id": "relay",
+      "sample": "Sequential/Objectives/Relay lens.zmx",
+      "profile": "existing",
+      "variables": 3,
+      "residuals": 37,
+      "configurations": 1,
+      "cores": 16,
+      "surface_types": [
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.013201965144308977,
+      "native_mf": 0.013201962709108051,
+      "native_seconds": 0.4974344900037977,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 16
+      },
+      "our_returned_mf": 0.013201961662759458,
+      "our_10x_mf": 0.013201961662759458,
+      "ratio_at_10x": 0.999999920742952,
+      "relation_at_10x": "tie",
+      "our_seconds": 3.068124475888908,
+      "termination": "damping_limit",
+      "work": {
+        "residual_evaluations": 115,
+        "jacobian_requests": 7,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 3.006085221655667,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 0,
+      "subproblem_methods": {
+        "ordinary_least_squares": 63
+      },
+      "proposals": 63,
+      "accepted_proposals": 26,
+      "first_below_native": null,
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 0.4974344900037977,
+          "native_mf": 0.01320196256327375,
+          "ratio_to_native": 0.9999999889535893,
+          "relation": "tie",
+          "checkpoint_seconds": 0.4921880532056093,
+          "checkpoint_residual_calls": 13
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 0.9948689800075954,
+          "native_mf": 0.013201962004758606,
+          "ratio_to_native": 0.9999999466481264,
+          "relation": "tie",
+          "checkpoint_seconds": 0.9836130002513528,
+          "checkpoint_residual_calls": 32
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 2.4871724500189885,
+          "native_mf": 0.01320196166275902,
+          "ratio_to_native": 0.9999999207429187,
+          "relation": "tie",
+          "checkpoint_seconds": 2.4611059371382,
+          "checkpoint_residual_calls": 90
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 4.974344900037977,
+          "native_mf": 0.013201961662759458,
+          "ratio_to_native": 0.999999920742952,
+          "relation": "tie",
+          "checkpoint_seconds": 3.0676218988373876,
+          "checkpoint_residual_calls": 115
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 42.09340896457434,
+        "lens_close_seconds": 0.00879338476806879,
+        "task_wall_seconds": 50.75196435209364
+      }
+    },
+    {
+      "id": "apochromat",
+      "sample": "Sequential/Objectives/Apochromat.zmx",
+      "profile": "existing",
+      "variables": 4,
+      "residuals": 35,
+      "configurations": 1,
+      "cores": 16,
+      "surface_types": [
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.002082249877409349,
+      "native_mf": 0.0020822498727576296,
+      "native_seconds": 0.5052396899991436,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 16
+      },
+      "our_returned_mf": 0.002082249876176665,
+      "our_10x_mf": 0.002082249876176665,
+      "ratio_at_10x": 1.000000001641991,
+      "relation_at_10x": "tie",
+      "our_seconds": 1.7599627804011106,
+      "termination": "damping_limit",
+      "work": {
+        "residual_evaluations": 57,
+        "jacobian_requests": 2,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 1.7240525195375085,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 0,
+      "subproblem_methods": {
+        "ordinary_least_squares": 31
+      },
+      "proposals": 31,
+      "accepted_proposals": 1,
+      "first_below_native": null,
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 0.5052396899991436,
+          "native_mf": 0.002082249877409349,
+          "ratio_to_native": 1.0000000022339872,
+          "relation": "tie",
+          "checkpoint_seconds": 0.4709394173696637,
+          "checkpoint_residual_calls": 11
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 1.0104793799982872,
+          "native_mf": 0.002082249877409349,
+          "ratio_to_native": 1.0000000022339872,
+          "relation": "tie",
+          "checkpoint_seconds": 0.9768099011853337,
+          "checkpoint_residual_calls": 29
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 2.526198449995718,
+          "native_mf": 0.002082249876176665,
+          "ratio_to_native": 1.000000001641991,
+          "relation": "tie",
+          "checkpoint_seconds": 1.7592410324141383,
+          "checkpoint_residual_calls": 57
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 5.052396899991436,
+          "native_mf": 0.002082249876176665,
+          "ratio_to_native": 1.000000001641991,
+          "relation": "tie",
+          "checkpoint_seconds": 1.7592410324141383,
+          "checkpoint_residual_calls": 57
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 41.023520418442786,
+        "lens_close_seconds": 0.009518701583147049,
+        "task_wall_seconds": 47.815168196335435
+      }
+    },
+    {
+      "id": "grin3",
+      "sample": "Short course/Archive/sc_grin3.zmx",
+      "profile": "existing",
+      "variables": 5,
+      "residuals": 111,
+      "configurations": 1,
+      "cores": 16,
+      "surface_types": [
+        "Gradium",
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.02491758210353903,
+      "native_mf": 0.024917582043219418,
+      "native_seconds": 0.5092079099995317,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 16
+      },
+      "our_returned_mf": 0.024917582041394645,
+      "our_10x_mf": 0.024917582041394645,
+      "ratio_at_10x": 0.9999999999267677,
+      "relation_at_10x": "tie",
+      "our_seconds": 5.061677126213908,
+      "termination": "time_limit",
+      "work": {
+        "residual_evaluations": 126,
+        "jacobian_requests": 12,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 4.938626333139837,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 2,
+      "subproblem_methods": {
+        "shifted_whitened": 40
+      },
+      "proposals": 40,
+      "accepted_proposals": 28,
+      "first_below_native": null,
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 0.5092079099995317,
+          "native_mf": 0.02491758210353903,
+          "ratio_to_native": 1.000000002420765,
+          "relation": "tie",
+          "checkpoint_seconds": 0.0,
+          "checkpoint_residual_calls": 0
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 1.0184158199990634,
+          "native_mf": 0.02491758208562691,
+          "ratio_to_native": 1.0000000017019104,
+          "relation": "tie",
+          "checkpoint_seconds": 0.9717165464535356,
+          "checkpoint_residual_calls": 12
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 2.5460395499976585,
+          "native_mf": 0.024917582042559453,
+          "ratio_to_native": 0.9999999999735141,
+          "relation": "tie",
+          "checkpoint_seconds": 2.341487509198487,
+          "checkpoint_residual_calls": 51
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 5.092079099995317,
+          "native_mf": 0.024917582041394645,
+          "ratio_to_native": 0.9999999999267677,
+          "relation": "tie",
+          "checkpoint_seconds": 5.060729733668268,
+          "checkpoint_residual_calls": 126
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 42.54334440547973,
+        "lens_close_seconds": 0.008910809643566608,
+        "task_wall_seconds": 53.306282794103026
+      }
+    },
+    {
+      "id": "mirror_zoom",
+      "sample": "Sequential/Zoom systems/Mirror zoom.zmx",
+      "profile": "existing",
+      "variables": 10,
+      "residuals": 15,
+      "configurations": 5,
+      "cores": 16,
+      "surface_types": [
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 1.0077900005814895,
+      "native_mf": 0.3655558005305804,
+      "native_seconds": 2.021499809998204,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 16
+      },
+      "our_returned_mf": 0.7108421021189132,
+      "our_10x_mf": 0.7108421021189132,
+      "ratio_at_10x": 1.9445515598088507,
+      "relation_at_10x": "loss",
+      "our_seconds": 19.88562152069062,
+      "termination": "time_limit",
+      "work": {
+        "residual_evaluations": 577,
+        "jacobian_requests": 31,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 19.6782597694546,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 0,
+      "subproblem_methods": {
+        "ordinary_least_squares": 188
+      },
+      "proposals": 188,
+      "accepted_proposals": 152,
+      "first_below_native": null,
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 2.021499809998204,
+          "native_mf": 0.8936692293065129,
+          "ratio_to_native": 2.4446862230319155,
+          "relation": "loss",
+          "checkpoint_seconds": 1.7163636749610305,
+          "checkpoint_residual_calls": 47
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 4.042999619996408,
+          "native_mf": 0.8560125063317228,
+          "ratio_to_native": 2.3416739799759063,
+          "relation": "loss",
+          "checkpoint_seconds": 3.7767227860167623,
+          "checkpoint_residual_calls": 108
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 10.10749904999102,
+          "native_mf": 0.7384291287127499,
+          "ratio_to_native": 2.0200175394316497,
+          "relation": "loss",
+          "checkpoint_seconds": 10.02177716512233,
+          "checkpoint_residual_calls": 289
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 20.21499809998204,
+          "native_mf": 0.7108421021189132,
+          "ratio_to_native": 1.9445515598088507,
+          "relation": "loss",
+          "checkpoint_seconds": 19.88481890410185,
+          "checkpoint_residual_calls": 577
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 51.62118462100625,
+        "lens_close_seconds": 0.00880813505500555,
+        "task_wall_seconds": 78.05106848105788
+      }
+    },
+    {
+      "id": "grin2",
+      "sample": "Short course/Archive/sc_grin2.zmx",
+      "profile": "existing",
+      "variables": 5,
+      "residuals": 39,
+      "configurations": 1,
+      "cores": 16,
+      "surface_types": [
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.1021019713962006,
+      "native_mf": 0.10200204907251001,
+      "native_seconds": 0.5008148599954438,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 16
+      },
+      "our_returned_mf": 0.1020020468140874,
+      "our_10x_mf": 0.1020020468140874,
+      "ratio_at_10x": 0.9999999778590466,
+      "relation_at_10x": "tie",
+      "our_seconds": 2.9319539265707135,
+      "termination": "damping_limit",
+      "work": {
+        "residual_evaluations": 105,
+        "jacobian_requests": 6,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 2.8041720557957888,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 2,
+      "subproblem_methods": {
+        "shifted_whitened": 43
+      },
+      "proposals": 43,
+      "accepted_proposals": 14,
+      "first_below_native": null,
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 0.5008148599954438,
+          "native_mf": 0.10201286301093787,
+          "ratio_to_native": 1.0001060168744274,
+          "relation": "loss",
+          "checkpoint_seconds": 0.4972558142617345,
+          "checkpoint_residual_calls": 12
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 1.0016297199908877,
+          "native_mf": 0.10200204866035087,
+          "ratio_to_native": 0.9999999959593053,
+          "relation": "tie",
+          "checkpoint_seconds": 0.9731227625161409,
+          "checkpoint_residual_calls": 30
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 2.504074299977219,
+          "native_mf": 0.1020020468140874,
+          "ratio_to_native": 0.9999999778590466,
+          "relation": "tie",
+          "checkpoint_seconds": 2.4637722270563245,
+          "checkpoint_residual_calls": 87
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 5.008148599954438,
+          "native_mf": 0.1020020468140874,
+          "ratio_to_native": 0.9999999778590466,
+          "relation": "tie",
+          "checkpoint_seconds": 2.931281203404069,
+          "checkpoint_residual_calls": 105
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 40.28774886019528,
+        "lens_close_seconds": 0.00808118749409914,
+        "task_wall_seconds": 47.618244582787156
+      }
+    },
+    {
+      "id": "zoom2",
+      "sample": "Short course/Archive/sc_zoom2.zmx",
+      "profile": "existing",
+      "variables": 27,
+      "residuals": 210,
+      "configurations": 3,
+      "cores": 16,
+      "surface_types": [
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 6.475531298389627,
+      "native_mf": 0.03214779516612255,
+      "native_seconds": 19.14218768000137,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 16
+      },
+      "our_returned_mf": 0.031179632263584924,
+      "our_10x_mf": 0.031179632263584924,
+      "ratio_at_10x": 0.9698840030075256,
+      "relation_at_10x": "win",
+      "our_seconds": 190.38089003693312,
+      "termination": "time_limit",
+      "work": {
+        "residual_evaluations": 2899,
+        "jacobian_requests": 80,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 186.25227128900588,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 12,
+      "subproblem_methods": {
+        "shifted_whitened": 482
+      },
+      "proposals": 482,
+      "accepted_proposals": 332,
+      "first_below_native": {
+        "seconds": 97.84121997095644,
+        "time_multiple": 5.11128725757794,
+        "native_mf": 0.03214406409946815,
+        "checkpoint_residual_calls": 1480
+      },
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 19.14218768000137,
+          "native_mf": 0.1106281151050502,
+          "ratio_to_native": 3.441234913106279,
+          "relation": "loss",
+          "checkpoint_seconds": 18.08769229054451,
+          "checkpoint_residual_calls": 257
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 38.28437536000274,
+          "native_mf": 0.050642650830729184,
+          "ratio_to_native": 1.5753071266329508,
+          "relation": "loss",
+          "checkpoint_seconds": 37.92887508030981,
+          "checkpoint_residual_calls": 560
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 95.71093840000685,
+          "native_mf": 0.032228847450050016,
+          "ratio_to_native": 1.0025212392796654,
+          "relation": "loss",
+          "checkpoint_seconds": 95.68118529394269,
+          "checkpoint_residual_calls": 1446
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 191.4218768000137,
+          "native_mf": 0.031179632263584924,
+          "ratio_to_native": 0.9698840030075256,
+          "relation": "win",
+          "checkpoint_seconds": 190.37843106966466,
+          "checkpoint_residual_calls": 2899
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 52.772633116692305,
+        "lens_close_seconds": 0.010239237919449806,
+        "task_wall_seconds": 270.65995714534074
+      }
+    },
+    {
+      "id": "zoom3",
+      "sample": "Short course/Archive/sc_zoom3.zmx",
+      "profile": "existing",
+      "variables": 27,
+      "residuals": 201,
+      "configurations": 3,
+      "cores": 16,
+      "surface_types": [
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.03206349752327936,
+      "native_mf": 0.029948600765733968,
+      "native_seconds": 32.79382169999735,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 16
+      },
+      "our_returned_mf": 0.02905372457559245,
+      "our_10x_mf": 0.02905372457559245,
+      "ratio_at_10x": 0.9701195993381634,
+      "relation_at_10x": "win",
+      "our_seconds": 326.2037910744548,
+      "termination": "time_limit",
+      "work": {
+        "residual_evaluations": 4890,
+        "jacobian_requests": 145,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 318.49747404642403,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 6,
+      "subproblem_methods": {
+        "shifted_whitened": 596
+      },
+      "proposals": 596,
+      "accepted_proposals": 398,
+      "first_below_native": {
+        "seconds": 53.02904897928238,
+        "time_multiple": 1.61704388907154,
+        "native_mf": 0.029865996810041994,
+        "checkpoint_residual_calls": 787
+      },
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 32.79382169999735,
+          "native_mf": 0.03191008288691944,
+          "ratio_to_native": 1.0654949503827813,
+          "relation": "loss",
+          "checkpoint_seconds": 32.05347106512636,
+          "checkpoint_residual_calls": 471
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 65.5876433999947,
+          "native_mf": 0.029439768133821913,
+          "ratio_to_native": 0.9830098028321163,
+          "relation": "win",
+          "checkpoint_seconds": 64.76890901476145,
+          "checkpoint_residual_calls": 961
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 163.96910849998676,
+          "native_mf": 0.02920850209052841,
+          "ratio_to_native": 0.9752877043907724,
+          "relation": "win",
+          "checkpoint_seconds": 162.2835147259757,
+          "checkpoint_residual_calls": 2414
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 327.9382169999735,
+          "native_mf": 0.02905372457559245,
+          "ratio_to_native": 0.9701195993381634,
+          "relation": "win",
+          "checkpoint_seconds": 326.20162183605134,
+          "checkpoint_residual_calls": 4890
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 44.33820358477533,
+        "lens_close_seconds": 0.010428325273096561,
+        "task_wall_seconds": 411.5461230976507
+      }
+    },
+    {
+      "id": "dual_zone",
+      "sample": "Sequential/Diffractive components/Dual Zone CD-DVD lens.ZMX",
+      "profile": "existing",
+      "variables": 12,
+      "residuals": 47,
+      "configurations": 2,
+      "cores": 16,
+      "surface_types": [
+        "Binary3",
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.00030023380416295016,
+      "native_mf": 0.0002997494611969011,
+      "native_seconds": 0.4997223800019128,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 16
+      },
+      "our_returned_mf": 0.0002997513986457463,
+      "our_10x_mf": 0.0002997513986457463,
+      "ratio_at_10x": 1.0000064635607264,
+      "relation_at_10x": "loss",
+      "our_seconds": 1.8815869390964508,
+      "termination": "stationary",
+      "work": {
+        "residual_evaluations": 46,
+        "jacobian_requests": 3,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 1.8651288077235222,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 0,
+      "subproblem_methods": {
+        "ordinary_least_squares": 9
+      },
+      "proposals": 9,
+      "accepted_proposals": 9,
+      "first_below_native": null,
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 0.4997223800019128,
+          "native_mf": 0.00030023380416295016,
+          "ratio_to_native": 1.0016158259771846,
+          "relation": "loss",
+          "checkpoint_seconds": 0.0,
+          "checkpoint_residual_calls": 0
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 0.9994447600038256,
+          "native_mf": 0.0002997514150990412,
+          "ratio_to_native": 1.0000065184508833,
+          "relation": "loss",
+          "checkpoint_seconds": 0.9658556152135134,
+          "checkpoint_residual_calls": 20
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 2.498611900009564,
+          "native_mf": 0.0002997513986457463,
+          "ratio_to_native": 1.0000064635607264,
+          "relation": "loss",
+          "checkpoint_seconds": 1.4626736007630825,
+          "checkpoint_residual_calls": 34
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 4.997223800019128,
+          "native_mf": 0.0002997513986457463,
+          "ratio_to_native": 1.0000064635607264,
+          "relation": "loss",
+          "checkpoint_seconds": 1.4626736007630825,
+          "checkpoint_residual_calls": 34
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 44.19664729293436,
+        "lens_close_seconds": 0.008048628456890583,
+        "task_wall_seconds": 51.071599965915084
+      }
+    },
+    {
+      "id": "abin",
+      "sample": "Short course/Advanced Optical System Design Using OpticStudio/sc_abin.ZMX",
+      "profile": "existing",
+      "variables": 2,
+      "residuals": 12,
+      "configurations": 1,
+      "cores": 4,
+      "surface_types": [
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.01390475776287407,
+      "native_mf": 0.013540223657247791,
+      "native_seconds": 0.5014110000047367,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 4
+      },
+      "our_returned_mf": 0.013540223679810491,
+      "our_10x_mf": 0.013540223679810491,
+      "ratio_at_10x": 1.0000000016663462,
+      "relation_at_10x": "tie",
+      "our_seconds": 2.0199501351453364,
+      "termination": "damping_limit",
+      "work": {
+        "residual_evaluations": 73,
+        "jacobian_requests": 4,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 1.9528903006576002,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 0,
+      "subproblem_methods": {
+        "ordinary_least_squares": 39
+      },
+      "proposals": 39,
+      "accepted_proposals": 4,
+      "first_below_native": null,
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 0.5014110000047367,
+          "native_mf": 0.01354022369530976,
+          "ratio_to_native": 1.0000000028110296,
+          "relation": "tie",
+          "checkpoint_seconds": 0.4736217330209911,
+          "checkpoint_residual_calls": 14
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 1.0028220000094734,
+          "native_mf": 0.013540223680040635,
+          "ratio_to_native": 1.0000000016833432,
+          "relation": "tie",
+          "checkpoint_seconds": 0.9087732150219381,
+          "checkpoint_residual_calls": 29
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 2.5070550000236835,
+          "native_mf": 0.013540223679810491,
+          "ratio_to_native": 1.0000000016663462,
+          "relation": "tie",
+          "checkpoint_seconds": 2.0195576860569417,
+          "checkpoint_residual_calls": 73
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 5.014110000047367,
+          "native_mf": 0.013540223679810491,
+          "ratio_to_native": 1.0000000016663462,
+          "relation": "tie",
+          "checkpoint_seconds": 2.0195576860569417,
+          "checkpoint_residual_calls": 73
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 22.89753115689382,
+        "lens_close_seconds": 0.010833918582648039,
+        "task_wall_seconds": 29.189303959254175
+      }
+    },
+    {
+      "id": "cylinder",
+      "sample": "Sequential/Miscellaneous/Cylinder.zmx",
+      "profile": "existing",
+      "variables": 1,
+      "residuals": 1,
+      "configurations": 1,
+      "cores": 4,
+      "surface_types": [
+        "Standard",
+        "Toroidal"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.023366102704855507,
+      "native_mf": 1.6361134669296007e-11,
+      "native_seconds": 0.5102082200028235,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 4
+      },
+      "our_returned_mf": 4.53770354624794e-12,
+      "our_10x_mf": 4.53770354624794e-12,
+      "ratio_at_10x": 0.2773465067043049,
+      "relation_at_10x": "win",
+      "our_seconds": 0.15636071283370256,
+      "termination": "stationary",
+      "work": {
+        "residual_evaluations": 6,
+        "jacobian_requests": 2,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 0.14551747916266322,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 0,
+      "subproblem_methods": {
+        "ordinary_least_squares": 3
+      },
+      "proposals": 3,
+      "accepted_proposals": 3,
+      "first_below_native": {
+        "seconds": 0.14140366483479738,
+        "time_multiple": 0.277148935064227,
+        "native_mf": 4.53770354624794e-12,
+        "checkpoint_residual_calls": 5
+      },
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 0.5102082200028235,
+          "native_mf": 4.53770354624794e-12,
+          "ratio_to_native": 0.2773465067043049,
+          "relation": "win",
+          "checkpoint_seconds": 0.14140366483479738,
+          "checkpoint_residual_calls": 5
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 1.020416440005647,
+          "native_mf": 4.53770354624794e-12,
+          "ratio_to_native": 0.2773465067043049,
+          "relation": "win",
+          "checkpoint_seconds": 0.14140366483479738,
+          "checkpoint_residual_calls": 5
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 2.5510411000141175,
+          "native_mf": 4.53770354624794e-12,
+          "ratio_to_native": 0.2773465067043049,
+          "relation": "win",
+          "checkpoint_seconds": 0.14140366483479738,
+          "checkpoint_residual_calls": 5
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 5.102082200028235,
+          "native_mf": 4.53770354624794e-12,
+          "ratio_to_native": 0.2773465067043049,
+          "relation": "win",
+          "checkpoint_seconds": 0.14140366483479738,
+          "checkpoint_residual_calls": 5
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 16.797950395848602,
+        "lens_close_seconds": 0.009796492289751768,
+        "task_wall_seconds": 21.119367300067097
+      }
+    },
+    {
+      "id": "grid_grin",
+      "sample": "Sequential/GRINs/Grid GRIN.ZMX",
+      "profile": "existing",
+      "variables": 1,
+      "residuals": 1,
+      "configurations": 1,
+      "cores": 4,
+      "surface_types": [
+        "GridGradient",
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.9981376546563895,
+      "native_mf": 0.9806990293699962,
+      "native_seconds": 42.96265170999686,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 4
+      },
+      "our_returned_mf": 0.9964556539776683,
+      "our_10x_mf": 0.9964556539776683,
+      "ratio_at_10x": 1.016066728053962,
+      "relation_at_10x": "loss",
+      "our_seconds": 10.26651722798124,
+      "termination": "damping_limit",
+      "work": {
+        "residual_evaluations": 108,
+        "jacobian_requests": 11,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 10.186327372677624,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 0,
+      "subproblem_methods": {
+        "ordinary_least_squares": 50
+      },
+      "proposals": 50,
+      "accepted_proposals": 12,
+      "first_below_native": null,
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 42.96265170999686,
+          "native_mf": 0.9964556539776683,
+          "ratio_to_native": 1.016066728053962,
+          "relation": "loss",
+          "checkpoint_seconds": 10.265944024082273,
+          "checkpoint_residual_calls": 108
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 85.92530341999372,
+          "native_mf": 0.9964556539776683,
+          "ratio_to_native": 1.016066728053962,
+          "relation": "loss",
+          "checkpoint_seconds": 10.265944024082273,
+          "checkpoint_residual_calls": 108
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 214.8132585499843,
+          "native_mf": 0.9964556539776683,
+          "ratio_to_native": 1.016066728053962,
+          "relation": "loss",
+          "checkpoint_seconds": 10.265944024082273,
+          "checkpoint_residual_calls": 108
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 429.6265170999686,
+          "native_mf": 0.9964556539776683,
+          "ratio_to_native": 1.016066728053962,
+          "relation": "loss",
+          "checkpoint_seconds": 10.265944024082273,
+          "checkpoint_residual_calls": 108
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 9.445663141552359,
+        "lens_close_seconds": 0.009528740774840117,
+        "task_wall_seconds": 66.95734883099794
+      }
+    },
+    {
+      "id": "selfoc",
+      "sample": "Sequential/GRINs/Selfoc lens.zmx",
+      "profile": "existing",
+      "variables": 1,
+      "residuals": 1,
+      "configurations": 1,
+      "cores": 4,
+      "surface_types": [
+        "Gradient9",
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.023848022555428283,
+      "native_mf": 0.02384761653850842,
+      "native_seconds": 2.527580760011915,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 4
+      },
+      "our_returned_mf": 0.023847618122108782,
+      "our_10x_mf": 0.023847618122108782,
+      "ratio_at_10x": 1.0000000664049742,
+      "relation_at_10x": "tie",
+      "our_seconds": 2.2422876781784,
+      "termination": "damping_limit",
+      "work": {
+        "residual_evaluations": 79,
+        "jacobian_requests": 5,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 2.165423283353448,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 0,
+      "subproblem_methods": {
+        "ordinary_least_squares": 40
+      },
+      "proposals": 40,
+      "accepted_proposals": 5,
+      "first_below_native": null,
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 2.527580760011915,
+          "native_mf": 0.023847618122108782,
+          "ratio_to_native": 1.0000000664049742,
+          "relation": "tie",
+          "checkpoint_seconds": 2.2408065600320697,
+          "checkpoint_residual_calls": 79
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 5.05516152002383,
+          "native_mf": 0.023847618122108782,
+          "ratio_to_native": 1.0000000664049742,
+          "relation": "tie",
+          "checkpoint_seconds": 2.2408065600320697,
+          "checkpoint_residual_calls": 79
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 12.637903800059576,
+          "native_mf": 0.023847618122108782,
+          "ratio_to_native": 1.0000000664049742,
+          "relation": "tie",
+          "checkpoint_seconds": 2.2408065600320697,
+          "checkpoint_residual_calls": 79
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 25.27580760011915,
+          "native_mf": 0.023847618122108782,
+          "ratio_to_native": 1.0000000664049742,
+          "relation": "tie",
+          "checkpoint_seconds": 2.2408065600320697,
+          "checkpoint_residual_calls": 79
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 21.015274831093848,
+        "lens_close_seconds": 0.009314793162047863,
+        "task_wall_seconds": 29.4750881716609
+      }
+    },
+    {
+      "id": "thermal",
+      "sample": "Short course/Advanced Optical System Design Using OpticStudio/sc_temp1.zmx",
+      "profile": "existing",
+      "variables": 4,
+      "residuals": 10,
+      "configurations": 1,
+      "cores": 4,
+      "surface_types": [
+        "Standard"
+      ],
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.001889399404379357,
+      "native_mf": 0.001889399404377929,
+      "native_seconds": 0.5013546599948313,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 4
+      },
+      "our_returned_mf": 0.001889399404379607,
+      "our_10x_mf": 0.001889399404379357,
+      "ratio_at_10x": 1.0000000000007558,
+      "relation_at_10x": "tie",
+      "our_seconds": 0.21752104628831148,
+      "termination": "stationary",
+      "work": {
+        "residual_evaluations": 5,
+        "jacobian_requests": 1,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 0.21224198583513498,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 0,
+      "subproblem_methods": {},
+      "proposals": 0,
+      "accepted_proposals": 0,
+      "first_below_native": null,
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 0.5013546599948313,
+          "native_mf": 0.001889399404379357,
+          "ratio_to_native": 1.0000000000007558,
+          "relation": "tie",
+          "checkpoint_seconds": 0.0,
+          "checkpoint_residual_calls": 0
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 1.0027093199896626,
+          "native_mf": 0.001889399404379357,
+          "ratio_to_native": 1.0000000000007558,
+          "relation": "tie",
+          "checkpoint_seconds": 0.0,
+          "checkpoint_residual_calls": 0
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 2.5067732999741565,
+          "native_mf": 0.001889399404379357,
+          "ratio_to_native": 1.0000000000007558,
+          "relation": "tie",
+          "checkpoint_seconds": 0.0,
+          "checkpoint_residual_calls": 0
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 5.013546599948313,
+          "native_mf": 0.001889399404379357,
+          "ratio_to_native": 1.0000000000007558,
+          "relation": "tie",
+          "checkpoint_seconds": 0.0,
+          "checkpoint_residual_calls": 0
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 21.04639643803239,
+        "lens_close_seconds": 0.00967415189370513,
+        "task_wall_seconds": 25.638436269015074
+      }
+    }
+  ],
+  "counts": {
+    "completed": 14
+  },
+  "outcomes_at_10x": {
+    "tie": 8,
+    "loss": 3,
+    "win": 3
+  },
+  "continuations": [
+    {
+      "id": "mirror_zoom_same_endpoint",
+      "origin": "Saved independent endpoint of the original mirror_zoom comparison.",
+      "solver_state": "Both solvers initialize anew from the same saved physical lens.",
+      "included_in_original_start_count": false,
+      "status": "completed",
+      "engine": "Zemax OpticStudio",
+      "engine_version": "26.1.0",
+      "initial_mf": 0.7108421021456751,
+      "native_mf": 0.22060238673173235,
+      "native_seconds": 3.0566516500039143,
+      "native_settings": {
+        "algorithm": "DampedLeastSquares",
+        "cycles": "Automatic",
+        "cores": 16
+      },
+      "our_returned_mf": 0.36786199874398595,
+      "our_10x_mf": 0.36786199874398595,
+      "ratio_at_10x": 1.6675340833521053,
+      "relation_at_10x": "loss",
+      "our_seconds": 30.39095359109342,
+      "termination": "time_limit",
+      "work": {
+        "residual_evaluations": 901,
+        "jacobian_requests": 47,
+        "jacobian_evaluations": 0,
+        "residual_seconds": 30.048925693146884,
+        "jacobian_seconds": 0.0
+      },
+      "composite_groups": 0,
+      "subproblem_methods": {
+        "ordinary_least_squares": 315
+      },
+      "proposals": 315,
+      "accepted_proposals": 266,
+      "first_below_native": null,
+      "prefixes": [
+        {
+          "time_multiple": 1.0,
+          "budget_seconds": 3.0566516500039143,
+          "native_mf": 0.6498752938868944,
+          "ratio_to_native": 2.945912342631122,
+          "relation": "loss",
+          "checkpoint_seconds": 2.8224930046126246,
+          "checkpoint_residual_calls": 78
+        },
+        {
+          "time_multiple": 2.0,
+          "budget_seconds": 6.1133033000078285,
+          "native_mf": 0.6187972720166818,
+          "ratio_to_native": 2.80503434792472,
+          "relation": "loss",
+          "checkpoint_seconds": 5.713582935743034,
+          "checkpoint_residual_calls": 161
+        },
+        {
+          "time_multiple": 5.0,
+          "budget_seconds": 15.283258250019571,
+          "native_mf": 0.4814922834531444,
+          "ratio_to_native": 2.182624995978271,
+          "relation": "loss",
+          "checkpoint_seconds": 14.99574617575854,
+          "checkpoint_residual_calls": 433
+        },
+        {
+          "time_multiple": 10.0,
+          "budget_seconds": 30.566516500039143,
+          "native_mf": 0.36786199874398595,
+          "ratio_to_native": 1.6675340833521053,
+          "relation": "loss",
+          "checkpoint_seconds": 30.390305182896554,
+          "checkpoint_residual_calls": 901
+        }
+      ],
+      "timing": {
+        "lens_open_seconds": 49.62877732142806,
+        "lens_close_seconds": 0.008566484786570072,
+        "task_wall_seconds": 87.54777738172561
+      }
+    }
+  ],
+  "optimization_work": {
+    "residual_evaluations": 9101,
+    "jacobian_requests": 312,
+    "separate_final_api_checks": 14
+  },
+  "outcomes_by_time_multiple": {
+    "1": {
+      "tie": 7,
+      "loss": 6,
+      "win": 1
+    },
+    "2": {
+      "tie": 8,
+      "loss": 4,
+      "win": 2
+    },
+    "5": {
+      "tie": 8,
+      "loss": 4,
+      "win": 2
+    },
+    "10": {
+      "tie": 8,
+      "loss": 3,
+      "win": 3
+    }
+  }
+}

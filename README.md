@@ -26,6 +26,12 @@ variables, merit weights and constraints. Native comparisons guide each research
 round. Open-engine and SciPy comparisons explain numerical mechanisms and remain
 separate from claims about Zemax.
 
+The latest [native sample comparison](docs/native-samples-20261206.md) completes
+14 unchanged original problems: two zoom merits improve by about 3%, one
+already near-zero value is numerically lower, eight cases tie and three lose.
+The report retains computation through ten times native DLS duration and all
+earlier accepted prefixes; it does not establish general superiority.
+
 where the evaluator returns an already weighted residual vector. If an optical engine uses a different scalar normalization, its adapter must preserve the engine's physical merit while exposing a consistent residual representation.
 
 Damped least squares / Levenberg–Marquardt is the reference family, not a predetermined final answer. The short equation
@@ -72,7 +78,7 @@ A public nonlinear least-squares result is useful when it isolates a mathematica
 
 ## Current state
 
-Completed public comparisons contain **279 algorithm runs and 332,222
+Completed public open-engine comparisons contain **279 algorithm runs and 332,222
 optimization forward evaluations**. Repeated methods and starts are distinct
 from independent optical designs. The experiments retain failures, regressions,
 actual computation and separate denser-pupil checks where specified.
@@ -94,9 +100,9 @@ family-excluded learning and frozen reflected-family transfer both fail to
 improve on reuse. Exact solver continuation is verified. These one-action
 supervised experiments do not establish a learned multi-step optimizer.
 
-The public optical results compare with numerical references in an open engine.
-Native OpticStudio comparisons remain separate, with private inputs and results
-outside the repository. General superiority over Zemax is not established.
+The tabulated open-engine results compare with numerical references. Direct
+native sample results are linked above; customer lenses and their outcomes
+remain outside the repository. General superiority over Zemax is not established.
 
 Implemented:
 
