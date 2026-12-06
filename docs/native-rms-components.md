@@ -14,10 +14,20 @@ J_q^T J_q-J_R^T J_R
 =J_q^T(I-uu^T)J_q\succeq0.
 \]
 
-The compressed representation discards constituent motion orthogonal to the
+For nonzero `q`, the compressed representation discards constituent motion orthogonal to the
 current residual vector. This is a representation effect in a known
 Gauss–Newton model; it does not establish a new optimization method or a
 performance improvement.
+
+The general relation is `F(x) = Phi(g(x))`: linearize the physical quantities
+`g`, then retain the actual outer merit relation `Phi` in the step model.
+Here the zero-target norm gives `Phi(q) = ||q||^2/2`, so its exact outer model
+is ordinary component least squares. A nonzero RMS target instead gives
+`Phi(q) = (||q||-t)^2/2`; replacing it by component least squares changes the
+problem. Its tangential curvature is `1-t/||q||`, which can be negative.
+The current expansion therefore does not implement nonzero RMS targets or
+add an aggregate-curvature correction to components that already carry that
+directional information.
 
 For a native RWCE row with positive weight `w`, zero target, total original
 absolute weight `W`, and native quadrature weights `a_j`, use

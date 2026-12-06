@@ -1,0 +1,301 @@
+{
+  "sample": "Sequential/Zoom systems/Mirror zoom.zmx",
+  "engine": "OpticStudio 26.1.0",
+  "variables": 10,
+  "original_residuals": 15,
+  "component_residuals": 65,
+  "numeric_source": "051e119",
+  "adapter_and_reporting_source": "985378b",
+  "same_original_initial_state": true,
+  "original_native_mfe_unchanged": true,
+  "old_budget_native_reference": {
+    "initial_mf": 1.0077900005814895,
+    "final_mf": 0.3655558005305804,
+    "elapsed_seconds": 2.02616546000354,
+    "settings": {
+      "algorithm": "DampedLeastSquares",
+      "cycles": "Automatic",
+      "cores": 16,
+      "variables": 10,
+      "targets": 15
+    }
+  },
+  "post_update_native_reference": {
+    "initial_mf": 1.0077900005814895,
+    "final_mf": 0.3655558005305804,
+    "elapsed_seconds": 2.0256325699999707,
+    "settings": {
+      "algorithm": "DampedLeastSquares",
+      "cycles": "Automatic",
+      "cores": 16,
+      "variables": 10,
+      "targets": 15
+    }
+  },
+  "fixed_optimization_allowance_seconds": 20.2616546000354,
+  "settings": {
+    "damping": 0.001,
+    "half_step_trial": true,
+    "fd_method": "forward-first",
+    "fd_relative_step": 6.055454452393343e-06,
+    "fd_response_scaled": true,
+    "fd_domain_contraction": true,
+    "whiten_active": true,
+    "physical_scales": "Same existing task scales in every arm",
+    "aggregate_curvature_correction": false
+  },
+  "runs": [
+    {
+      "representation": "original",
+      "jacobian_policy": "secant",
+      "strict_budget_mf": 0.6990620781625962,
+      "strict_prefixes": [
+        {
+          "reference_multiplier": 1.0,
+          "cutoff_seconds": 2.02616546000354,
+          "mf": 0.8936692219498926,
+          "merit_source": "untouched_primary_native_scalar",
+          "recorded_at_seconds": 1.6435412801802158,
+          "calls_at_last_recorded_checkpoint": 47
+        },
+        {
+          "reference_multiplier": 2.0,
+          "cutoff_seconds": 4.05233092000708,
+          "mf": 0.8557586905165936,
+          "merit_source": "untouched_primary_native_scalar",
+          "recorded_at_seconds": 3.73345657158643,
+          "calls_at_last_recorded_checkpoint": 108
+        },
+        {
+          "reference_multiplier": 5.0,
+          "cutoff_seconds": 10.1308273000177,
+          "mf": 0.753080015589964,
+          "merit_source": "untouched_primary_native_scalar",
+          "recorded_at_seconds": 10.11704796552658,
+          "calls_at_last_recorded_checkpoint": 295
+        },
+        {
+          "reference_multiplier": 10.0,
+          "cutoff_seconds": 20.2616546000354,
+          "mf": 0.6990620781625962,
+          "merit_source": "untouched_primary_native_scalar",
+          "recorded_at_seconds": 19.946228824555874,
+          "calls_at_last_recorded_checkpoint": 591
+        }
+      ],
+      "full_return_native_mf": 0.6990620781625962,
+      "full_return_elapsed_seconds": 19.94703017640859,
+      "full_return_inside_allowance": true,
+      "strict_equals_full_return_state": true,
+      "outer_residual_requests": 591,
+      "actual_optimization_mfe_calculations": 591,
+      "jacobian_requests": 31,
+      "iterations": 203,
+      "accepted_iterations": 170,
+      "failed_native_attempts": 0,
+      "native_worker_evaluation_seconds": 19.293595410000762,
+      "residual_request_wall_seconds": 19.71755431033671,
+      "setup_seconds": 43.379305369220674,
+      "final_untouched_native_verification_mfe_calculations": 1,
+      "final_merit_source": "untouched_primary_native_scalar",
+      "additional_strict_prefix_check": {
+        "untouched_native_mf": 0.6990620781625962,
+        "difference_from_recorded": 0.0,
+        "mfe_calculations": 1,
+        "seconds": 0.09975457000007282
+      },
+      "strict_vs_native_ratio": 1.912326591858078
+    },
+    {
+      "representation": "components",
+      "jacobian_policy": "secant",
+      "strict_budget_mf": 0.4741576997270647,
+      "strict_prefixes": [
+        {
+          "reference_multiplier": 1.0,
+          "cutoff_seconds": 2.02616546000354,
+          "mf": 0.8592221421438837,
+          "merit_source": "original_operand_values_in_augmented_system",
+          "recorded_at_seconds": 2.009569501504302,
+          "calls_at_last_recorded_checkpoint": 35
+        },
+        {
+          "reference_multiplier": 2.0,
+          "cutoff_seconds": 4.05233092000708,
+          "mf": 0.8084280735390659,
+          "merit_source": "original_operand_values_in_augmented_system",
+          "recorded_at_seconds": 4.0469427453354,
+          "calls_at_last_recorded_checkpoint": 69
+        },
+        {
+          "reference_multiplier": 5.0,
+          "cutoff_seconds": 10.1308273000177,
+          "mf": 0.7127666626029564,
+          "merit_source": "original_operand_values_in_augmented_system",
+          "recorded_at_seconds": 10.109136811457574,
+          "calls_at_last_recorded_checkpoint": 176
+        },
+        {
+          "reference_multiplier": 10.0,
+          "cutoff_seconds": 20.2616546000354,
+          "mf": 0.4741576997270647,
+          "merit_source": "original_operand_values_in_augmented_system",
+          "recorded_at_seconds": 20.22911671642214,
+          "calls_at_last_recorded_checkpoint": 367
+        }
+      ],
+      "full_return_native_mf": 0.4736809946770637,
+      "full_return_elapsed_seconds": 20.2853348813951,
+      "full_return_inside_allowance": false,
+      "strict_equals_full_return_state": false,
+      "outer_residual_requests": 368,
+      "actual_optimization_mfe_calculations": 368,
+      "jacobian_requests": 10,
+      "iterations": 239,
+      "accepted_iterations": 225,
+      "failed_native_attempts": 0,
+      "native_worker_evaluation_seconds": 19.77641023000126,
+      "residual_request_wall_seconds": 20.071385049261153,
+      "setup_seconds": 113.22364313714206,
+      "final_untouched_native_verification_mfe_calculations": 2,
+      "final_merit_source": "untouched_primary_native_scalar",
+      "max_component_relative_squared_cost_discrepancy": 2.69734734548166e-10,
+      "additional_strict_prefix_check": {
+        "untouched_native_mf": 0.47415769972706473,
+        "difference_from_recorded": 5.551115123125783e-17,
+        "mfe_calculations": 1,
+        "seconds": 0.11353479000001698
+      },
+      "strict_vs_native_ratio": 1.2970870631483775
+    },
+    {
+      "representation": "original",
+      "jacobian_policy": "exact",
+      "strict_budget_mf": 0.8431866929291435,
+      "strict_prefixes": [
+        {
+          "reference_multiplier": 1.0,
+          "cutoff_seconds": 2.02616546000354,
+          "mf": 0.9765905857505374,
+          "merit_source": "untouched_primary_native_scalar",
+          "recorded_at_seconds": 1.879616309888661,
+          "calls_at_last_recorded_checkpoint": 56
+        },
+        {
+          "reference_multiplier": 2.0,
+          "cutoff_seconds": 4.05233092000708,
+          "mf": 0.9405041872691794,
+          "merit_source": "untouched_primary_native_scalar",
+          "recorded_at_seconds": 3.8375678723677993,
+          "calls_at_last_recorded_checkpoint": 112
+        },
+        {
+          "reference_multiplier": 5.0,
+          "cutoff_seconds": 10.1308273000177,
+          "mf": 0.9321632488048672,
+          "merit_source": "untouched_primary_native_scalar",
+          "recorded_at_seconds": 10.021148384548724,
+          "calls_at_last_recorded_checkpoint": 290
+        },
+        {
+          "reference_multiplier": 10.0,
+          "cutoff_seconds": 20.2616546000354,
+          "mf": 0.8431866929291435,
+          "merit_source": "untouched_primary_native_scalar",
+          "recorded_at_seconds": 19.881072092801332,
+          "calls_at_last_recorded_checkpoint": 580
+        }
+      ],
+      "full_return_native_mf": 0.8390943317487313,
+      "full_return_elapsed_seconds": 20.282498752698302,
+      "full_return_inside_allowance": false,
+      "strict_equals_full_return_state": false,
+      "outer_residual_requests": 592,
+      "actual_optimization_mfe_calculations": 592,
+      "jacobian_requests": 53,
+      "iterations": 53,
+      "accepted_iterations": 53,
+      "failed_native_attempts": 0,
+      "native_worker_evaluation_seconds": 19.766038280003613,
+      "residual_request_wall_seconds": 20.177859569899738,
+      "setup_seconds": 53.37772955559194,
+      "final_untouched_native_verification_mfe_calculations": 1,
+      "final_merit_source": "untouched_primary_native_scalar",
+      "strict_vs_native_ratio": 2.3065881917488738
+    },
+    {
+      "representation": "components",
+      "jacobian_policy": "exact",
+      "strict_budget_mf": 0.7221097124973992,
+      "strict_prefixes": [
+        {
+          "reference_multiplier": 1.0,
+          "cutoff_seconds": 2.02616546000354,
+          "mf": 0.9948777385438788,
+          "merit_source": "original_operand_values_in_augmented_system",
+          "recorded_at_seconds": 1.8606252688914537,
+          "calls_at_last_recorded_checkpoint": 34
+        },
+        {
+          "reference_multiplier": 2.0,
+          "cutoff_seconds": 4.05233092000708,
+          "mf": 0.9582752612178307,
+          "merit_source": "original_operand_values_in_augmented_system",
+          "recorded_at_seconds": 3.6569810938090086,
+          "calls_at_last_recorded_checkpoint": 67
+        },
+        {
+          "reference_multiplier": 5.0,
+          "cutoff_seconds": 10.1308273000177,
+          "mf": 0.843290275547573,
+          "merit_source": "original_operand_values_in_augmented_system",
+          "recorded_at_seconds": 9.675562245771289,
+          "calls_at_last_recorded_checkpoint": 177
+        },
+        {
+          "reference_multiplier": 10.0,
+          "cutoff_seconds": 20.2616546000354,
+          "mf": 0.7221097124973992,
+          "merit_source": "original_operand_values_in_augmented_system",
+          "recorded_at_seconds": 20.22684746887535,
+          "calls_at_last_recorded_checkpoint": 375
+        }
+      ],
+      "full_return_native_mf": 0.7221097124973993,
+      "full_return_elapsed_seconds": 20.227398783899844,
+      "full_return_inside_allowance": true,
+      "strict_equals_full_return_state": true,
+      "outer_residual_requests": 375,
+      "actual_optimization_mfe_calculations": 375,
+      "jacobian_requests": 34,
+      "iterations": 34,
+      "accepted_iterations": 34,
+      "failed_native_attempts": 0,
+      "native_worker_evaluation_seconds": 19.91343991999929,
+      "residual_request_wall_seconds": 20.164400719106197,
+      "setup_seconds": 57.57176952715963,
+      "final_untouched_native_verification_mfe_calculations": 2,
+      "final_merit_source": "untouched_primary_native_scalar",
+      "max_component_relative_squared_cost_discrepancy": 1.5930421955537288e-10,
+      "strict_vs_native_ratio": 1.9753747894283282
+    }
+  ],
+  "zero_weight_probe": {
+    "states": 61,
+    "zero_component_weights": true,
+    "initial_primary_mf": 1.0077900005622462,
+    "initial_component_norm": 2.429412219816499,
+    "max_original_operand_change": 0.0,
+    "max_primary_vs_augmented_native_mf": 0.0,
+    "max_component_vs_original_mf": 1.4216222192542527,
+    "conclusion": "Zero OPDX weights do not preserve native RWCE constituents; retain positive native group weights."
+  },
+  "accounting": {
+    "strict_prefix_calls": "Calls at the last completed checkpoint, not all calls started before cutoff",
+    "setup": "Application creation and component preparation are timed separately; their forward count is not instrumented",
+    "optimization": "Each outer vector request in this single-system path uses one native MFE calculation",
+    "reference": "The original allowance was fixed before these runs and was not replaced after the post-update reference",
+    "failure_retention": "The earlier two-system pair and its ten group-relative check failures remain a separate experiment",
+    "scope": "One shipped reflective multi-configuration problem; every arm remains worse than native DLS at the strict allowance"
+  }
+}
