@@ -186,15 +186,18 @@ class NativeRWCEComponents:
         editor.SaveMeritFunction(str(auxiliary.directory/'augmented.mf'))
         (auxiliary.directory/'definition.json').write_text(json.dumps(self.metadata,indent=2)+'\n')
 
-    def evaluate_augmented(self, x, value_source):
+    def evaluate_augmented(self, x, value_source, *, original_value_source='api'):
         self.last_evaluation={'phase':'apply','merit_evaluations':0}
         self.auxiliary._apply(x)
         self.last_evaluation.update(phase='calculate',merit_evaluations=1)
         augmented_merit,_,operands=self.auxiliary._calculate(value_source)
-        # Keep the original-row scalar in full native precision even when
-        # the longer component vector uses the existing bulk export path.
-        values=np.array([float(self.auxiliary.system.MFE.GetOperandAt(int(i)+1).Value)
-                         for i in self.original_positions])
+        if original_value_source == 'api':
+            values=np.array([float(self.auxiliary.system.MFE.GetOperandAt(int(i)+1).Value)
+                             for i in self.original_positions])
+        elif original_value_source == 'merit_file':
+            values=np.array([operands[i]['value'] for i in self.original_positions])
+        else:
+            raise ValueError('Original values must use api or merit_file')
         original=self.original_scales*(values-self.original_targets)
         merit=float(np.linalg.norm(original))
         residual,raw=self.expand(original,merit,operands)

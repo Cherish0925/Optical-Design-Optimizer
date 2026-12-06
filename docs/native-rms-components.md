@@ -84,6 +84,13 @@ the original scalar stayed unchanged but the OPDX constituents no longer
 reproduced the RWCE groups. The native mean/tilt removal requires the group's
 actual quadrature weights, so this candidate retains them.
 
+The optional `native_rms_augmented_bulk_worker.py` also obtains the original
+rows from the existing 13-digit bulk export. Six native states showed a maximum
+original-MF error of `3.54e-13`, while the otherwise repeated 15 API value reads
+cost a median `17.44 ms` per request. This mode records a distinct bulk-source
+label and retains the unchanged primary editor's final verification. It does
+not replace the full-precision-original-row candidate by default.
+
 Component equivalence uses the complete original objective's numerical scale:
 the sum of absolute group squared-cost errors divided by the original MF
 squared must satisfy the existing native residual-norm precision contract.

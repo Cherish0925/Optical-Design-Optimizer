@@ -148,9 +148,10 @@ def test_native_prefix_uses_completed_native_merit_at_the_strict_time_boundary()
     assert accepted_prefixes(5.,[0.],history,.05)[0]['native_mf'] == 5.
 
 
-def test_original_operand_prefix_does_not_claim_a_native_scalar():
+@pytest.mark.parametrize('source', ['original_operand_values_in_augmented_system',
+                                  'original_operand_values_in_augmented_system_bulk_export'])
+def test_original_operand_prefix_does_not_claim_a_native_scalar(source):
     from experiments.paired_retracted import accepted_prefixes
-    source = 'original_operand_values_in_augmented_system'
     history = [{'elapsed_seconds':1.,'original_operand_accepted_mf':3.,
                 'x':[1.],'residual_evaluations':7}]
     result = accepted_prefixes(5.,[0.],history,1.,source)

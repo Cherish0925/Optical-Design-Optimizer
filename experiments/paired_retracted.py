@@ -18,7 +18,7 @@ from retracted_lm import Options, solve
 def accepted_prefixes(initial_mf, initial_x, history, native_seconds,
                       merit_source="untouched_primary_native_scalar"):
     """Read accepted original-objective merits without new optical calls."""
-    reconstructed = merit_source == "original_operand_values_in_augmented_system"
+    reconstructed = merit_source.startswith("original_operand_values_in_augmented_system")
     history_key = "original_operand_accepted_mf" if reconstructed else "native_accepted_mf"
     result_key = "original_operand_mf" if reconstructed else "native_mf"
     prefixes = []
@@ -315,7 +315,7 @@ def run(args, client, *, keep_application=False):
             point = native_point(record['x'])
             native_merit = measured_merits[tuple(point)]
             key = ('original_operand_accepted_mf'
-                   if merit_source == 'original_operand_values_in_augmented_system'
+                   if merit_source.startswith('original_operand_values_in_augmented_system')
                    else 'native_accepted_mf')
             record[key] = native_merit
             record['merit_source'] = merit_source

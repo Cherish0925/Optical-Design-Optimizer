@@ -5,8 +5,10 @@ import numpy as np
 from native_rms_components import component_backend
 
 
-def augmented_component_backend(base):
+def augmented_component_backend(base, *, bulk_original=False):
     wrapped=component_backend(base)
+    merit_source=('original_operand_values_in_augmented_system_bulk_export' if bulk_original
+                  else 'original_operand_values_in_augmented_system')
     class AugmentedBackend(wrapped):
         last_owner='primary'
 
@@ -31,7 +33,7 @@ def augmented_component_backend(base):
                 self._apply(self.components.auxiliary._x())
             result=super().describe()
             if self.components is not None:
-                result['iterative_merit_source']='original_operand_values_in_augmented_system'
+                result['iterative_merit_source']=merit_source
             return result
 
         def run_reference(self,cores=None):
@@ -59,14 +61,15 @@ def augmented_component_backend(base):
             error=None;result=None
             try:
                 merit,residual,_,augmented_merit,operands=self.components.evaluate_augmented(
-                    x,kwargs.get('value_source','api'))
+                    x,kwargs.get('value_source','api'),
+                    original_value_source='merit_file' if bulk_original else 'api')
                 observations=None
                 if kwargs.get('observation_rows') is not None or kwargs.get('observation_operands') is not None:
                     observations=[operands[index-1]['value'] for index in kwargs.get('observation_rows') or []]
                     observations.extend(auxiliary._observe_operands(kwargs.get('observation_operands') or []))
                 self.last_owner='auxiliary'
                 elapsed=perf_counter()-started
-                result={'merit':merit,'merit_source':'original_operand_values_in_augmented_system',
+                result={'merit':merit,'merit_source':merit_source,
                         'augmented_native_merit':augmented_merit,'objective':float(.5*(residual@residual)),
                         'value_source':kwargs.get('value_source','api'),
                         'residual':residual.tolist() if kwargs.get('want_residual',True) else None,'jacobian':None,

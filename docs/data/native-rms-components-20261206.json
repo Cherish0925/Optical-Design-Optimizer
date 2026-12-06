@@ -297,5 +297,90 @@
     "reference": "The original allowance was fixed before these runs and was not replaced after the post-update reference",
     "failure_retention": "The earlier two-system pair and its ten group-relative check failures remain a separate experiment",
     "scope": "One shipped reflective multi-configuration problem; every arm remains worse than native DLS at the strict allowance"
+  },
+  "original_row_readout_probe": {
+    "measured_states": 6,
+    "original_rows_per_read": 15,
+    "repeated_reads_per_state": 20,
+    "measured_mfe_calculations": 12,
+    "extra_auxiliary_setup_mfe_calculations": 1,
+    "median_original_row_read_seconds": 0.017444297499935146,
+    "max_bulk_native_mf_absolute_error": 3.531619441332623e-13,
+    "max_original_residual_absolute_error": 1.1363595828206563e-11,
+    "points": [
+      {
+        "name": "original_start",
+        "native_merit": 1.0077900005622462,
+        "exact_original_row_merit": 1.0077900005622462,
+        "bulk_original_row_merit": 1.0077900005620968,
+        "exact_vs_native_absolute_error": 0.0,
+        "bulk_vs_native_absolute_error": 1.4943601911454607e-13,
+        "max_original_residual_absolute_error": 6.560577710430782e-12,
+        "auxiliary_apply_seconds": 0.009525940000003175,
+        "auxiliary_calculate_and_export_seconds": 0.02347752000014225,
+        "median_original_row_read_seconds": 0.017926649999935762
+      },
+      {
+        "name": "native_endpoint",
+        "native_merit": 0.3655558005856281,
+        "exact_original_row_merit": 0.3655558005856281,
+        "bulk_original_row_merit": 0.3655558005856262,
+        "exact_vs_native_absolute_error": 0.0,
+        "bulk_vs_native_absolute_error": 1.887379141862766e-15,
+        "max_original_residual_absolute_error": 4.403072290858024e-12,
+        "auxiliary_apply_seconds": 0.009831670000039594,
+        "auxiliary_calculate_and_export_seconds": 0.022656509999933405,
+        "median_original_row_read_seconds": 0.017404284999884112
+      },
+      {
+        "name": "component_strict_endpoint",
+        "native_merit": 0.47415769972706473,
+        "exact_original_row_merit": 0.4741576997270647,
+        "bulk_original_row_merit": 0.47415769972671157,
+        "exact_vs_native_absolute_error": 5.551115123125783e-17,
+        "bulk_vs_native_absolute_error": 3.531619441332623e-13,
+        "max_original_residual_absolute_error": 1.0380243539720446e-11,
+        "auxiliary_apply_seconds": 0.009688760000017282,
+        "auxiliary_calculate_and_export_seconds": 0.02169714000001477,
+        "median_original_row_read_seconds": 0.01749008000001595
+      },
+      {
+        "name": "component_full_endpoint",
+        "native_merit": 0.4736809946770637,
+        "exact_original_row_merit": 0.4736809946770636,
+        "bulk_original_row_merit": 0.4736809946769209,
+        "exact_vs_native_absolute_error": 1.1102230246251565e-16,
+        "bulk_vs_native_absolute_error": 1.428301921180264e-13,
+        "max_original_residual_absolute_error": 5.599240689158069e-12,
+        "auxiliary_apply_seconds": 0.009991389999868261,
+        "auxiliary_calculate_and_export_seconds": 0.02761306999991575,
+        "median_original_row_read_seconds": 0.01748430999998618
+      },
+      {
+        "name": "aggregate_endpoint",
+        "native_merit": 0.6990620781625962,
+        "exact_original_row_merit": 0.6990620781625961,
+        "bulk_original_row_merit": 0.6990620781626248,
+        "exact_vs_native_absolute_error": 1.1102230246251565e-16,
+        "bulk_vs_native_absolute_error": 2.853273173286652e-14,
+        "max_original_residual_absolute_error": 5.569886132178459e-12,
+        "auxiliary_apply_seconds": 0.00983857000005628,
+        "auxiliary_calculate_and_export_seconds": 0.021861609999859866,
+        "median_original_row_read_seconds": 0.017255044999956226
+      },
+      {
+        "name": "norm_failure_0",
+        "native_merit": 0.801192364870284,
+        "exact_original_row_merit": 0.8011923648702839,
+        "bulk_original_row_merit": 0.8011923648703423,
+        "exact_vs_native_absolute_error": 1.1102230246251565e-16,
+        "bulk_vs_native_absolute_error": 5.828670879282072e-14,
+        "max_original_residual_absolute_error": 1.1363595828206563e-11,
+        "auxiliary_apply_seconds": 0.010200030000078186,
+        "auxiliary_calculate_and_export_seconds": 0.022013229999856776,
+        "median_original_row_read_seconds": 0.017155750000029002
+      }
+    ],
+    "scope": "Cost/precision measurement; no optimizer improvement is inferred from it alone."
   }
 }
