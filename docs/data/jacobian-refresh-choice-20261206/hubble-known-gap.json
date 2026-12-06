@@ -1,0 +1,829 @@
+{
+  "scope": "One matched decision at baseline-acquired states; no claim of online learned-policy trajectory improvement",
+  "feature_names": [
+    "log_mf",
+    "log_damping",
+    "log1p_secant_age",
+    "log1p_calls_since_jacobian",
+    "log_model_disagreement",
+    "log_scaled_gradient_alignment",
+    "log_last_relative_predicted_decrease",
+    "refresh_fraction"
+  ],
+  "ridge_alpha": 1.0,
+  "source_revisions": [
+    "d1b9485a49eb4e43433be8e8e8c181a356cb88d0"
+  ],
+  "tasks": {
+    "hubble_two_mirror-1": {
+      "family": "hubble_two_mirror",
+      "sample": "HubbleTelescope",
+      "variables": "curvature_and_spacing",
+      "axial_path": "signed",
+      "curvature_surfaces": [
+        2,
+        3
+      ],
+      "spacing_surfaces": [
+        2,
+        3
+      ],
+      "pupil_inner_radius": 0.14816695833333335,
+      "pupil_rings": 12,
+      "verification_pupil_rings": 24,
+      "focal_definition": "vertex_curvature",
+      "focal_weight": 1.0,
+      "spacing_weight": 1.0,
+      "spacing_lower_fraction": 0.2,
+      "spacing_upper_fraction": 3.0,
+      "surface_parameters": [
+        {
+          "surface": 2,
+          "conic": true
+        },
+        {
+          "surface": 3,
+          "conic": true
+        }
+      ],
+      "perturbation": {
+        "seed": 1,
+        "bending": 0.02,
+        "spacing": 0.02
+      }
+    }
+  },
+  "acquisitions": [
+    {
+      "family": "hubble_two_mirror",
+      "seed": 1,
+      "status": "requested_states_collected",
+      "failure": null,
+      "calls": 512,
+      "seconds": 5.697632718831301
+    }
+  ],
+  "expected_state_slots": 4,
+  "recorded_states": 4,
+  "labeled_states": 4,
+  "missing_jobs": [],
+  "acquisition_calls": 512,
+  "counterfactual_calls": 1170,
+  "verification_calls": 8,
+  "total_forward_calls": 1690,
+  "folds": [
+    {
+      "excluded_family": "hubble_two_mirror",
+      "training_states": 0,
+      "test_states": 4,
+      "model": {
+        "feature_mean": [
+          -3.922522137757364,
+          -6.234267600714343,
+          1.5044618557874978,
+          1.612708586324357,
+          -1.1364031894577358,
+          -1.7694203951075402,
+          -2.409899468887412,
+          0.1386968085106383
+        ],
+        "feature_scale": [
+          0.32378435797042937,
+          2.8835560427118194,
+          1.3160780133059873,
+          1.2842131530128027,
+          0.9638047287071031,
+          1.0026661494327043,
+          2.0911487273633496,
+          0.0411082812543499
+        ],
+        "coefficient": [
+          -0.011269924104512014,
+          -0.0013079988470789635,
+          0.0066095065746840246,
+          0.00024056600456126274,
+          0.010578672256809904,
+          -0.013578577821335574,
+          0.015149203356646806,
+          -0.0070841898975544
+        ],
+        "intercept": -0.010175476494392809,
+        "ridge_alpha": 1.0
+      },
+      "metrics": {
+        "reuse": {
+          "states": 4,
+          "refresh_choices": 0,
+          "wins_vs_reuse": 0,
+          "ties_vs_reuse": 4,
+          "losses_vs_reuse": 0,
+          "geometric_mean_mf_ratio_vs_reuse": 1.0,
+          "maximum_mf_ratio_vs_reuse": 1.0,
+          "mean_log_regret_to_oracle": 0.0,
+          "selected_forward_calls": 640
+        },
+        "refresh": {
+          "states": 4,
+          "refresh_choices": 4,
+          "wins_vs_reuse": 0,
+          "ties_vs_reuse": 0,
+          "losses_vs_reuse": 4,
+          "geometric_mean_mf_ratio_vs_reuse": 1.0000195388692952,
+          "maximum_mf_ratio_vs_reuse": 1.000022633165602,
+          "mean_log_regret_to_oracle": 1.9538678413901016e-05,
+          "selected_forward_calls": 530
+        },
+        "learned": {
+          "states": 4,
+          "refresh_choices": 4,
+          "wins_vs_reuse": 0,
+          "ties_vs_reuse": 0,
+          "losses_vs_reuse": 4,
+          "geometric_mean_mf_ratio_vs_reuse": 1.0000195388692952,
+          "maximum_mf_ratio_vs_reuse": 1.000022633165602,
+          "mean_log_regret_to_oracle": 1.9538678413901016e-05,
+          "selected_forward_calls": 530
+        },
+        "oracle": {
+          "states": 4,
+          "refresh_choices": 0,
+          "wins_vs_reuse": 0,
+          "ties_vs_reuse": 4,
+          "losses_vs_reuse": 0,
+          "geometric_mean_mf_ratio_vs_reuse": 1.0,
+          "maximum_mf_ratio_vs_reuse": 1.0,
+          "mean_log_regret_to_oracle": 0.0,
+          "selected_forward_calls": 640
+        }
+      }
+    }
+  ],
+  "all_excluded_family_predictions": {
+    "reuse": {
+      "states": 4,
+      "refresh_choices": 0,
+      "wins_vs_reuse": 0,
+      "ties_vs_reuse": 4,
+      "losses_vs_reuse": 0,
+      "geometric_mean_mf_ratio_vs_reuse": 1.0,
+      "maximum_mf_ratio_vs_reuse": 1.0,
+      "mean_log_regret_to_oracle": 0.0,
+      "selected_forward_calls": 640
+    },
+    "refresh": {
+      "states": 4,
+      "refresh_choices": 4,
+      "wins_vs_reuse": 0,
+      "ties_vs_reuse": 0,
+      "losses_vs_reuse": 4,
+      "geometric_mean_mf_ratio_vs_reuse": 1.0000195388692952,
+      "maximum_mf_ratio_vs_reuse": 1.000022633165602,
+      "mean_log_regret_to_oracle": 1.9538678413901016e-05,
+      "selected_forward_calls": 530
+    },
+    "learned": {
+      "states": 4,
+      "refresh_choices": 4,
+      "wins_vs_reuse": 0,
+      "ties_vs_reuse": 0,
+      "losses_vs_reuse": 4,
+      "geometric_mean_mf_ratio_vs_reuse": 1.0000195388692952,
+      "maximum_mf_ratio_vs_reuse": 1.000022633165602,
+      "mean_log_regret_to_oracle": 1.9538678413901016e-05,
+      "selected_forward_calls": 530
+    },
+    "oracle": {
+      "states": 4,
+      "refresh_choices": 0,
+      "wins_vs_reuse": 0,
+      "ties_vs_reuse": 4,
+      "losses_vs_reuse": 0,
+      "geometric_mean_mf_ratio_vs_reuse": 1.0,
+      "maximum_mf_ratio_vs_reuse": 1.0,
+      "mean_log_regret_to_oracle": 0.0,
+      "selected_forward_calls": 640
+    }
+  },
+  "shape_24_ring_verification_with_same_decisions": {
+    "reuse": {
+      "states": 4,
+      "refresh_choices": 0,
+      "wins_vs_reuse": 0,
+      "ties_vs_reuse": 4,
+      "losses_vs_reuse": 0,
+      "geometric_mean_mf_ratio_vs_reuse": 1.0,
+      "maximum_mf_ratio_vs_reuse": 1.0,
+      "mean_log_regret_to_oracle": 0.0,
+      "selected_forward_calls": 640
+    },
+    "refresh": {
+      "states": 4,
+      "refresh_choices": 4,
+      "wins_vs_reuse": 0,
+      "ties_vs_reuse": 0,
+      "losses_vs_reuse": 4,
+      "geometric_mean_mf_ratio_vs_reuse": 1.0000195390099107,
+      "maximum_mf_ratio_vs_reuse": 1.0000226334485918,
+      "mean_log_regret_to_oracle": 1.9538819026809093e-05,
+      "selected_forward_calls": 530
+    },
+    "learned": {
+      "states": 4,
+      "refresh_choices": 4,
+      "wins_vs_reuse": 0,
+      "ties_vs_reuse": 0,
+      "losses_vs_reuse": 4,
+      "geometric_mean_mf_ratio_vs_reuse": 1.0000195390099107,
+      "maximum_mf_ratio_vs_reuse": 1.0000226334485918,
+      "mean_log_regret_to_oracle": 1.9538819026809093e-05,
+      "selected_forward_calls": 530
+    },
+    "oracle": {
+      "states": 4,
+      "refresh_choices": 0,
+      "wins_vs_reuse": 0,
+      "ties_vs_reuse": 4,
+      "losses_vs_reuse": 0,
+      "geometric_mean_mf_ratio_vs_reuse": 1.0,
+      "maximum_mf_ratio_vs_reuse": 1.0,
+      "mean_log_regret_to_oracle": 0.0,
+      "selected_forward_calls": 640
+    }
+  },
+  "states": [
+    {
+      "task": "hubble_two_mirror-001",
+      "family": "hubble_two_mirror",
+      "index": 0,
+      "requested_acquisition_calls": 64,
+      "acquisition_calls": 64,
+      "acquisition_seconds": 0.8061662297695875,
+      "iteration": 47,
+      "mf": 4.891067355060805e-07,
+      "features": [
+        -6.3105963564529315,
+        -14.817860086898826,
+        3.1354942159291497,
+        3.1354942159291497,
+        -4.035665647238795,
+        -6.813344981782133,
+        -6.548259233433605,
+        0.04375
+      ],
+      "frozen_policy": {
+        "predicted_log_refresh_value": 0.10818314247477251,
+        "choice": "refresh"
+      },
+      "status": "acquired",
+      "branches": {
+        "reuse": {
+          "action": "reuse",
+          "status": "evaluation_limit",
+          "failure": null,
+          "final_x": [
+            -9.143308073556366e-05,
+            -4929.845655603535,
+            -0.0008401439297803643,
+            5672.169326482783,
+            -1.0011079887545264,
+            -1.4788338266260974
+          ],
+          "final_mf": 4.890956657190317e-07,
+          "forward_calls": 160,
+          "jacobian_requests": 0,
+          "invalid_forwards": 0,
+          "optical_seconds": 1.3748074327595532,
+          "elapsed_seconds": 1.6868220097385347,
+          "setup_seconds": 0.005302693694829941,
+          "forward_cap": 160,
+          "verification": {
+            "valid": true,
+            "mf": 4.891125909773639e-07,
+            "components": {
+              "polychromatic_spot_rms_mm": 0.02817292485763521,
+              "relative_focal_error": 4.6737856450626866e-15,
+              "maximum_lower_spacing_violation_mm": 0.0,
+              "maximum_upper_spacing_violation_mm": 0.0,
+              "squared_objective": {
+                "spot": 2.392311266525901e-13,
+                "focal": 2.1844272255994033e-29,
+                "spacing": 0.0
+              }
+            },
+            "calls": 1,
+            "seconds": 0.012765524908900261,
+            "pupil_rings": 24
+          },
+          "derivative_forward_calls": 0,
+          "initial_refresh_calls": 0
+        },
+        "refresh": {
+          "action": "refresh",
+          "status": "damping_limit",
+          "failure": null,
+          "final_x": [
+            -9.143311040434635e-05,
+            -4929.8465254907105,
+            -0.0008401480829387262,
+            5672.143260311374,
+            -1.0011079585683835,
+            -1.478833299217698
+          ],
+          "final_mf": 4.891067355022291e-07,
+          "forward_calls": 118,
+          "jacobian_requests": 3,
+          "invalid_forwards": 0,
+          "optical_seconds": 0.9746489669196308,
+          "elapsed_seconds": 1.0931622087955475,
+          "setup_seconds": 0.0048722331412136555,
+          "forward_cap": 160,
+          "verification": {
+            "valid": true,
+            "mf": 4.891236612820474e-07,
+            "components": {
+              "polychromatic_spot_rms_mm": 0.0281735625080816,
+              "relative_focal_error": 2.9684854772695444e-14,
+              "maximum_lower_spacing_violation_mm": 0.0,
+              "maximum_upper_spacing_violation_mm": 0.0,
+              "squared_objective": {
+                "spot": 2.3924195602595413e-13,
+                "focal": 8.811906028760195e-28,
+                "spacing": 0.0
+              }
+            },
+            "calls": 1,
+            "seconds": 0.01245423499494791,
+            "pupil_rings": 24
+          },
+          "derivative_forward_calls": 20,
+          "initial_refresh_calls": 6
+        }
+      },
+      "execution_order": [
+        "reuse",
+        "refresh"
+      ],
+      "label_available": true,
+      "merits": {
+        "reuse": 4.890956657190317e-07,
+        "refresh": 4.891067355022291e-07
+      },
+      "branch_calls": {
+        "reuse": 160,
+        "refresh": 118
+      },
+      "log_refresh_value": -2.2632909475701705e-05,
+      "reuse_choice": "reuse",
+      "refresh_choice": "refresh",
+      "oracle_choice": "reuse",
+      "predicted_log_refresh_value": 0.10818314247477251,
+      "learned_choice": "refresh"
+    },
+    {
+      "task": "hubble_two_mirror-001",
+      "family": "hubble_two_mirror",
+      "index": 1,
+      "requested_acquisition_calls": 128,
+      "acquisition_calls": 128,
+      "acquisition_seconds": 1.4825930260121822,
+      "iteration": 111,
+      "mf": 4.891023075003032e-07,
+      "features": [
+        -6.310600288247446,
+        -15.0,
+        4.465908118654584,
+        4.465908118654584,
+        -3.6065643599152075,
+        -6.832026151264569,
+        -6.548218975121491,
+        0.04375
+      ],
+      "frozen_policy": {
+        "predicted_log_refresh_value": 0.12015969790788499,
+        "choice": "refresh"
+      },
+      "status": "acquired",
+      "branches": {
+        "refresh": {
+          "action": "refresh",
+          "status": "damping_limit",
+          "failure": null,
+          "final_x": [
+            -9.143309853667551e-05,
+            -4929.8461775312535,
+            -0.0008401464216486617,
+            5672.153686586202,
+            -1.0011079713288409,
+            -1.4788335281907588
+          ],
+          "final_mf": 4.891023074952699e-07,
+          "forward_calls": 111,
+          "jacobian_requests": 3,
+          "invalid_forwards": 0,
+          "optical_seconds": 0.9202887015417218,
+          "elapsed_seconds": 1.0252255890518427,
+          "setup_seconds": 0.004620133899152279,
+          "forward_cap": 160,
+          "verification": {
+            "valid": true,
+            "mf": 4.89119233009835e-07,
+            "components": {
+              "polychromatic_spot_rms_mm": 0.02817330743924122,
+              "relative_focal_error": -1.983200935877951e-13,
+              "maximum_lower_spacing_violation_mm": 0.0,
+              "maximum_upper_spacing_violation_mm": 0.0,
+              "squared_objective": {
+                "spot": 2.392376241000899e-13,
+                "focal": 3.9330859520671805e-26,
+                "spacing": 0.0
+              }
+            },
+            "calls": 1,
+            "seconds": 0.012226492632180452,
+            "pupil_rings": 24
+          },
+          "derivative_forward_calls": 20,
+          "initial_refresh_calls": 6
+        },
+        "reuse": {
+          "action": "reuse",
+          "status": "evaluation_limit",
+          "failure": null,
+          "final_x": [
+            -9.143306886836296e-05,
+            -4929.845307657898,
+            -0.0008401422685717719,
+            5672.179752674036,
+            -1.0011080008289104,
+            -1.478834037584655
+          ],
+          "final_mf": 4.890912379933375e-07,
+          "forward_calls": 160,
+          "jacobian_requests": 0,
+          "invalid_forwards": 0,
+          "optical_seconds": 1.3531190664507449,
+          "elapsed_seconds": 1.645366549026221,
+          "setup_seconds": 0.004738031420856714,
+          "forward_cap": 160,
+          "verification": {
+            "valid": true,
+            "mf": 4.891081630344715e-07,
+            "components": {
+              "polychromatic_spot_rms_mm": 0.02817266980776595,
+              "relative_focal_error": 1.5158223713716822e-15,
+              "maximum_lower_spacing_violation_mm": 0.0,
+              "maximum_upper_spacing_violation_mm": 0.0,
+              "squared_objective": {
+                "spot": 2.3922679514695513e-13,
+                "focal": 2.29771746155087e-30,
+                "spacing": 0.0
+              }
+            },
+            "calls": 1,
+            "seconds": 0.012826074380427599,
+            "pupil_rings": 24
+          },
+          "derivative_forward_calls": 0,
+          "initial_refresh_calls": 0
+        }
+      },
+      "execution_order": [
+        "refresh",
+        "reuse"
+      ],
+      "label_available": true,
+      "merits": {
+        "refresh": 4.891023074952699e-07,
+        "reuse": 4.890912379933375e-07
+      },
+      "branch_calls": {
+        "refresh": 111,
+        "reuse": 160
+      },
+      "log_refresh_value": -2.2632539304534508e-05,
+      "reuse_choice": "reuse",
+      "refresh_choice": "refresh",
+      "oracle_choice": "reuse",
+      "predicted_log_refresh_value": 0.12015969790788499,
+      "learned_choice": "refresh"
+    },
+    {
+      "task": "hubble_two_mirror-001",
+      "family": "hubble_two_mirror",
+      "index": 2,
+      "requested_acquisition_calls": 256,
+      "acquisition_calls": 256,
+      "acquisition_seconds": 2.8984447671100497,
+      "iteration": 239,
+      "mf": 4.89093451847951e-07,
+      "features": [
+        -6.310608151624309,
+        -15.0,
+        5.3706380281276624,
+        5.3706380281276624,
+        -3.73663496864967,
+        -6.8507245835645,
+        -6.548319429282384,
+        0.04375
+      ],
+      "frozen_policy": {
+        "predicted_log_refresh_value": 0.12369796299000603,
+        "choice": "refresh"
+      },
+      "status": "acquired",
+      "branches": {
+        "reuse": {
+          "action": "reuse",
+          "status": "evaluation_limit",
+          "failure": null,
+          "final_x": [
+            -9.14330451345378e-05,
+            -4929.8446117835765,
+            -0.0008401389462540432,
+            5672.200604546907,
+            -1.0011080249777844,
+            -1.478834459494225
+          ],
+          "final_mf": 4.890823828815711e-07,
+          "forward_calls": 160,
+          "jacobian_requests": 0,
+          "invalid_forwards": 0,
+          "optical_seconds": 1.431764667853713,
+          "elapsed_seconds": 1.7391966204158962,
+          "setup_seconds": 0.004759863018989563,
+          "forward_cap": 160,
+          "verification": {
+            "valid": true,
+            "mf": 4.890993075029204e-07,
+            "components": {
+              "polychromatic_spot_rms_mm": 0.028172159728431317,
+              "relative_focal_error": -6.189608016434369e-15,
+              "maximum_lower_spacing_violation_mm": 0.0,
+              "maximum_upper_spacing_violation_mm": 0.0,
+              "squared_objective": {
+                "spot": 2.392181325998362e-13,
+                "focal": 3.83112473971086e-29,
+                "spacing": 0.0
+              }
+            },
+            "calls": 1,
+            "seconds": 0.012804796919226646,
+            "pupil_rings": 24
+          },
+          "derivative_forward_calls": 0,
+          "initial_refresh_calls": 0
+        },
+        "refresh": {
+          "action": "refresh",
+          "status": "evaluation_limit",
+          "failure": null,
+          "final_x": [
+            -9.14330508108547e-05,
+            -4929.845460050807,
+            -0.0008401408043345811,
+            5672.188415313449,
+            -1.0011080251955675,
+            -1.4788344905596948
+          ],
+          "final_mf": 4.890874003636809e-07,
+          "forward_calls": 160,
+          "jacobian_requests": 1,
+          "invalid_forwards": 0,
+          "optical_seconds": 1.3475165641866624,
+          "elapsed_seconds": 1.6032086880877614,
+          "setup_seconds": 0.004771353676915169,
+          "forward_cap": 160,
+          "verification": {
+            "valid": true,
+            "mf": 4.89104324546799e-07,
+            "components": {
+              "polychromatic_spot_rms_mm": 0.02817244871056477,
+              "relative_focal_error": -7.490688885195063e-14,
+              "maximum_lower_spacing_violation_mm": 0.0,
+              "maximum_upper_spacing_violation_mm": 0.0,
+              "squared_objective": {
+                "spot": 2.3922304029037485e-13,
+                "focal": 5.611041997478486e-27,
+                "spacing": 0.0
+              }
+            },
+            "calls": 1,
+            "seconds": 0.012663288041949272,
+            "pupil_rings": 24
+          },
+          "derivative_forward_calls": 6,
+          "initial_refresh_calls": 6
+        }
+      },
+      "execution_order": [
+        "reuse",
+        "refresh"
+      ],
+      "label_available": true,
+      "merits": {
+        "reuse": 4.890823828815711e-07,
+        "refresh": 4.890874003636809e-07
+      },
+      "branch_calls": {
+        "reuse": 160,
+        "refresh": 160
+      },
+      "log_refresh_value": -1.0258918637326492e-05,
+      "reuse_choice": "reuse",
+      "refresh_choice": "refresh",
+      "oracle_choice": "reuse",
+      "predicted_log_refresh_value": 0.12369796299000603,
+      "learned_choice": "refresh"
+    },
+    {
+      "task": "hubble_two_mirror-001",
+      "family": "hubble_two_mirror",
+      "index": 3,
+      "requested_acquisition_calls": 512,
+      "acquisition_calls": 512,
+      "acquisition_seconds": 5.689571159891784,
+      "iteration": 495,
+      "mf": 4.89075741860025e-07,
+      "features": [
+        -6.3106238776358845,
+        -15.0,
+        6.154858094016418,
+        6.154858094016418,
+        -4.50042385936866,
+        -6.834947180506514,
+        -6.548438278103798,
+        0.04375
+      ],
+      "frozen_policy": {
+        "predicted_log_refresh_value": 0.11918603053729789,
+        "choice": "refresh"
+      },
+      "status": "acquired",
+      "branches": {
+        "refresh": {
+          "action": "refresh",
+          "status": "damping_limit",
+          "failure": null,
+          "final_x": [
+            -9.143302733465848e-05,
+            -4929.844089891963,
+            -0.0008401364546002648,
+            5672.216237777168,
+            -1.0011080279984395,
+            -1.4788346104245251
+          ],
+          "final_mf": 4.890757418350199e-07,
+          "forward_calls": 141,
+          "jacobian_requests": 6,
+          "invalid_forwards": 0,
+          "optical_seconds": 1.164428889285773,
+          "elapsed_seconds": 1.2881731251254678,
+          "setup_seconds": 0.00475324084982276,
+          "forward_cap": 160,
+          "verification": {
+            "valid": true,
+            "mf": 4.890926666602802e-07,
+            "components": {
+              "polychromatic_spot_rms_mm": 0.028171777215353768,
+              "relative_focal_error": -2.4670009094074126e-13,
+              "maximum_lower_spacing_violation_mm": 0.0,
+              "maximum_upper_spacing_violation_mm": 0.0,
+              "squared_objective": {
+                "spot": 2.3921163658080315e-13,
+                "focal": 6.086093487017001e-26,
+                "spacing": 0.0
+              }
+            },
+            "calls": 1,
+            "seconds": 0.012215326074510813,
+            "pupil_rings": 24
+          },
+          "derivative_forward_calls": 40,
+          "initial_refresh_calls": 6
+        },
+        "reuse": {
+          "action": "reuse",
+          "status": "evaluation_limit",
+          "failure": null,
+          "final_x": [
+            -9.14329976690918e-05,
+            -4929.843220100038,
+            -0.0008401323020026884,
+            5672.242306338716,
+            -1.0011080732728714,
+            -1.47883530326573
+          ],
+          "final_mf": 4.890646740068804e-07,
+          "forward_calls": 160,
+          "jacobian_requests": 0,
+          "invalid_forwards": 0,
+          "optical_seconds": 1.3583785044029355,
+          "elapsed_seconds": 1.6548829209059477,
+          "setup_seconds": 0.004668809939175844,
+          "forward_cap": 160,
+          "verification": {
+            "valid": true,
+            "mf": 4.890815977909787e-07,
+            "components": {
+              "polychromatic_spot_rms_mm": 0.028171139647589022,
+              "relative_focal_error": -1.5158223713716822e-15,
+              "maximum_lower_spacing_violation_mm": 0.0,
+              "maximum_upper_spacing_violation_mm": 0.0,
+              "squared_objective": {
+                "spot": 2.3920080929777664e-13,
+                "focal": 2.29771746155087e-30,
+                "spacing": 0.0
+              }
+            },
+            "calls": 1,
+            "seconds": 0.01199735701084137,
+            "pupil_rings": 24
+          },
+          "derivative_forward_calls": 0,
+          "initial_refresh_calls": 0
+        }
+      },
+      "execution_order": [
+        "refresh",
+        "reuse"
+      ],
+      "label_available": true,
+      "merits": {
+        "refresh": 4.890757418350199e-07,
+        "reuse": 4.890646740068804e-07
+      },
+      "branch_calls": {
+        "refresh": 141,
+        "reuse": 160
+      },
+      "log_refresh_value": -2.2630346238023605e-05,
+      "reuse_choice": "reuse",
+      "refresh_choice": "refresh",
+      "oracle_choice": "reuse",
+      "predicted_log_refresh_value": 0.11918603053729789,
+      "learned_choice": "refresh"
+    }
+  ],
+  "frozen_policy": {
+    "feature_names": [
+      "log_mf",
+      "log_damping",
+      "log1p_secant_age",
+      "log1p_calls_since_jacobian",
+      "log_model_disagreement",
+      "log_scaled_gradient_alignment",
+      "log_last_relative_predicted_decrease",
+      "refresh_fraction"
+    ],
+    "model": {
+      "feature_mean": [
+        -3.922522137757364,
+        -6.234267600714343,
+        1.5044618557874978,
+        1.612708586324357,
+        -1.1364031894577358,
+        -1.7694203951075402,
+        -2.409899468887412,
+        0.1386968085106383
+      ],
+      "feature_scale": [
+        0.32378435797042937,
+        2.8835560427118194,
+        1.3160780133059873,
+        1.2842131530128027,
+        0.9638047287071031,
+        1.0026661494327043,
+        2.0911487273633496,
+        0.0411082812543499
+      ],
+      "coefficient": [
+        -0.011269924104512014,
+        -0.0013079988470789635,
+        0.0066095065746840246,
+        0.00024056600456126274,
+        0.010578672256809904,
+        -0.013578577821335574,
+        0.015149203356646806,
+        -0.0070841898975544
+      ],
+      "intercept": -0.010175476494392809,
+      "ridge_alpha": 1.0
+    },
+    "training_families": [
+      "aspheric_double_gauss",
+      "aspheric_tessar",
+      "petzval",
+      "retrofocus",
+      "telephoto",
+      "triplet"
+    ],
+    "training_states": 47,
+    "training_optical_source": [
+      "8ff825273b506bcd4dbc158058f811ccf3c37af5"
+    ],
+    "training_analysis_revision": "e78c8fc",
+    "continuation_cap": 160,
+    "scope": "Frozen before reflected-family acquisition; no fitting on that family"
+  },
+  "full_training_model_for_new_families": null
+}

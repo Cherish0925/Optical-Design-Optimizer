@@ -49,7 +49,7 @@ def metrics(rows):
     return values
 
 
-def analyze(campaign):
+def analyze(campaign, frozen_policy=None):
     manifest = json.loads((campaign/"jobs.json").read_text())
     tasks, rows, missing = [], [], []
     for job in manifest["jobs"]:
@@ -85,11 +85,15 @@ def analyze(campaign):
     for family in sorted({row["family"] for row in usable}):
         train = [row for row in usable if row["family"] != family]
         test = [row for row in usable if row["family"] == family]
-        model = fit(train)
+        model = frozen_policy["model"] if frozen_policy is not None else fit(train)
         for row in test:
             row["predicted_log_refresh_value"] = predict(model, row["features"])
             row["learned_choice"] = "refresh" if row["predicted_log_refresh_value"] > 0 else "reuse"
-        folds.append({"excluded_family": family, "training_states": len(train),
+            if frozen_policy is not None:
+                assert row["frozen_policy"]["choice"] == row["learned_choice"]
+                np.testing.assert_allclose(row["frozen_policy"]["predicted_log_refresh_value"],
+                                           row["predicted_log_refresh_value"], rtol=1e-13, atol=1e-15)
+        folds.append({"excluded_family": family, "training_states": len(train) if frozen_policy is None else 0,
                       "test_states": len(test), "model": model, "metrics": metrics(test)})
     acquisition_calls = sum(task["acquisition_calls"] for task in tasks)
     branch_calls = sum(branch["forward_calls"] for row in rows for branch in row.get("branches", {}).values())
@@ -116,15 +120,18 @@ def analyze(campaign):
             "total_forward_calls": acquisition_calls+branch_calls+verification_calls,
             "folds": folds, "all_excluded_family_predictions": metrics(usable),
             "shape_24_ring_verification_with_same_decisions": metrics(fine_rows) if fine_rows else None,
-            "states": rows, "full_training_model_for_new_families": fit(usable)}
+            "states": rows,
+            "frozen_policy": frozen_policy,
+            "full_training_model_for_new_families": fit(usable) if frozen_policy is None else None}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--campaign", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--frozen-policy", type=Path, help="Evaluate an already recorded new-family decision without fitting")
     args = parser.parse_args()
-    result = analyze(args.campaign)
+    result = analyze(args.campaign, json.loads(args.frozen_policy.read_text()) if args.frozen_policy else None)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False)+"\n")
     print(json.dumps({key: result[key] for key in ("recorded_states", "labeled_states",
