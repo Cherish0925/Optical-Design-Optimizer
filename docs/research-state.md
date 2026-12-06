@@ -15,13 +15,16 @@
 - Native measurements identify lost boundary curvature when an aggregate thickness residual is centrally differenced at simultaneous active bounds. A composite step preserving the original sum of violations improves the measured trajectory. Individual edge-thickness observations address a second, dominant source of rejected steps.
 - On this one twenty-variable sample, a completed five-second-budget run returned lower native MF than one Automatic DLS run within the tenfold time allowance. It stopped on its time budget, not a stationarity claim. Repeated and continuous native runs are recorded as separate comparisons.
 - Later native evaluations identify non-negligible smooth residual curvature in weak tangent directions. A directly measured six-dimensional correction makes an uphill full step descend. A cheaper scalar-memory approximation did not improve the five-second or longer comparison; it remains an optional experiment. See [residual curvature](residual-curvature.md).
-- No customer-lens benchmark or general superiority over Zemax, CODE V or another commercial system has been established.
+- Supplied customer lenses are now available privately. A first completed comparison preserves the original variable set and merit function; the independent physical-scale baseline has not beaten native DLS. Customer files, settings and numerical results remain outside this public repository.
+- Inactive one-sided operands can have a zero residual Jacobian while a trial crosses their threshold. The composite interface can instead linearize the underlying smooth observation and retain the positive-part operation. Sum, maximum and single-primitive penalties have distinct models with the original native merit deciding acceptance.
+- A full-dimensional sag/slope coordinate wrapper preserves every allowed coefficient direction. Direct finite differences in the new coordinates are implemented; changing the damping metric is an explicit algorithm choice, not a coordinate-invariance claim. See [asphere coordinates](asphere-coordinates.md).
+- No general superiority over Zemax, CODE V or another commercial system has been established.
 
 The experimental solver and reproduction entry are in `experiments/`. The
 [composite model](composite-model.md) explains the mathematical mechanism and
 its present scope. These experiments investigate optical geometry and derivative
-cost; they do not claim a new general optimization theory. Customer-lens
-evaluation remains outstanding.
+cost; they do not claim a new general optimization theory. Transfer experiments
+on the supplied customer lenses are ongoing.
 
 ## External target
 

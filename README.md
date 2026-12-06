@@ -85,17 +85,21 @@ Implemented:
 - equality-constrained paired optical comparisons, including the native
   negative-weight focal-length constraint;
 - a composite center/edge-thickness model that preserves grouped penalties,
-  with one course-sample result below default DLS within the tenfold time allowance.
+  with one course-sample result below default DLS within the tenfold time allowance;
+- full-dimensional asphere coordinates and sum/maximum boundary models;
+- a first comparison on an unmodified customer lens, with the independent
+  physical-scale baseline still above native DLS. Private inputs and results
+  are kept outside this repository.
 
 Not yet established:
 
-- a customer-lens benchmark;
+- an advantage across the customer lens set;
 - equivalence between GUI and API merit evaluation;
 - general superiority over a commercial optical optimizer.
 
 See [direct worker usage and validation limits](docs/zemax-worker.md).
-The next decisive comparison is transfer to the supplied customer lenses with
-their actual variables, merit settings and constraints preserved. Mathematical
+Current work compares constraint models and coordinates on the supplied lenses
+with their actual variables, merit settings and constraints preserved. Mathematical
 mechanisms and current limits are recorded in [research state](docs/research-state.md).
 
 ## Start here

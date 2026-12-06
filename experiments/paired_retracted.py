@@ -23,6 +23,8 @@ def main():
     parser.add_argument("--damping", type=float, default=1e-3)
     parser.add_argument("--jacobian-policy", choices=("exact", "secant"), default="exact")
     parser.add_argument("--step-scale-file", type=Path)
+    parser.add_argument("--coordinates", type=Path,
+                        help="NPZ containing a full-dimensional offset, scale, factor and variable_ids")
     parser.add_argument("--penalties", "--center-penalties", dest="penalties", type=Path)
     parser.add_argument("--seconds", type=float, help="Optimization time budget; an in-flight evaluation completes")
     parser.add_argument("--cores", type=int, default=1)
@@ -31,6 +33,8 @@ def main():
     parser.add_argument("--residual-curvature", action="store_true",
                         help="Learn a quadratic correction from already evaluated steps")
     args = parser.parse_args()
+    if args.coordinates and args.step_scale_file:
+        parser.error("--coordinates uses dimensionless difference scales; omit --step-scale-file")
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"lens": args.lens, "status": "starting"}
 
@@ -91,14 +95,47 @@ def main():
             # require appropriate physical scales supplied by the experiment.
             scales = (np.array(json.loads(args.step_scale_file.read_text())) if args.step_scale_file
                       else np.maximum(np.abs(x0), 1e-3))
+            coordinates = None
+            if args.coordinates:
+                from optical_design_optimizer.evaluators import LinearCoordinateResidual
+                data = np.load(args.coordinates)
+                if data["variable_ids"].tolist() != [v["id"] for v in description["variables"]]:
+                    raise ValueError("Coordinate map does not match the native variable order")
+                coordinates = LinearCoordinateResidual(evaluator, data["offset"], data["scale"], data["factor"])
+                if penalties is not None:
+                    for group in penalties.groups:
+                        if "matrix" in group:
+                            matrix = group["matrix"]
+                            group["offset"] = group["offset"] + matrix @ coordinates.offset
+                            group["matrix"] = np.linalg.solve(coordinates.factor.T,
+                                                              (matrix*coordinates.scale).T).T
+                evaluator = coordinates
+                x0 = coordinates.from_native(x0)
+                scales = np.ones(len(x0))
+                report["coordinates"] = str(args.coordinates)
             report["finite_difference_scales"] = scales.tolist()
+
+            def native_record(record):
+                if coordinates is None or "x" not in record:
+                    return record
+                return {**record, "coordinate_x": record["x"],
+                        "x": coordinates.to_native(record["x"]).tolist()}
 
             class Derivatives(FiniteDifferenceLeastSquares):
                 count = 0
                 def jacobian(self, x):
                     J = super().jacobian(x)
                     name = "initial-model.npz" if self.count == 0 else "last-model.npz"
-                    np.savez(args.output/name, x=x, residual=self._cached_residual, jacobian=J)
+                    if coordinates is None:
+                        np.savez(args.output/name, x=x, residual=self._cached_residual, jacobian=J)
+                    else:
+                        # Preserve the existing physical-model file contract,
+                        # while retaining the directly measured coordinate J.
+                        np.savez(args.output/name, x=coordinates.to_native(x), residual=self._cached_residual,
+                                 jacobian=(J @ coordinates.factor)/coordinates.scale,
+                                 coordinate_x=x, coordinate_jacobian=J,
+                                 coordinate_offset=coordinates.offset, coordinate_scale=coordinates.scale,
+                                 coordinate_factor=coordinates.factor)
                     self.count += 1
                     return J
 
@@ -111,12 +148,16 @@ def main():
             save()
 
             def progress(record):
+                record = native_record(record)
                 with (args.output/"iterations.jsonl").open("a") as stream:
                     stream.write(json.dumps(record)+"\n")
                 report["latest"] = record
                 save()
 
             result = solve(differenced, x0, equalities, options, progress, penalties=penalties)
+            if coordinates is not None:
+                result = native_record(result)
+                result["history"] = [native_record(row) for row in result["history"]]
             report["independent"] = result
             exact = client.request("evaluate", session=session, x=result["x"], value_source="api")
             report["full_precision_final_mf"] = exact["merit"]

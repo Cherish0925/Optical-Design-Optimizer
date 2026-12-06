@@ -103,3 +103,11 @@ cannot represent the resulting coupled inequalities. Merit constraints remain
 inside the original residual. Analytic checks establish unit consistency,
 allowed-span preservation and direct directional derivatives; they do not
 establish native optical derivative fidelity or optimizer performance.
+
+The comparison command accepts `--coordinates coordinates.npz`, containing
+`offset`, `scale`, `factor` and the native `variable_ids`. It differences the
+coordinate residual directly, transforms affine penalty models consistently,
+and converts reported and saved lens variables back to native units. Model
+files retain both Jacobians. `--reference-result` can reuse a completed native
+reference from the identical source, engine version and CPU setting; it does
+not run the reference optimizer again.
