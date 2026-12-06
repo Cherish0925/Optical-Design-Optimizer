@@ -20,6 +20,24 @@ coordinates. This [negative learning result](coordinate-policy.md) is retained;
 the selector is not installed into the optimizer. These are open-engine results,
 while original-objective native optical comparisons continue separately.
 
+The later [soft-observable experiment](observable-retraction.md) adds 36 runs.
+Preserving the affine spacing primitives repairs a measured error introduced
+by nonlinear focal correction, but the resulting method still wins four and
+loses five starts against the original. It is not a default improvement.
+
+The [aspheric-variable comparison](asphere-comparison-20261206.md) adds 27 runs
+on nine starts with 9–31 variables. At 1,500 forwards, physical structured LM
+wins six and loses three against TRF; sag/slope coordinates win four and lose
+five against physical coordinates. All rankings survive separate 24-ring
+evaluation. The three TRF wins have near-zero singlet errors, yet also require
+substantially fewer calls. Same-state measurements identify both secant error
+and finite-step curvature; improved polynomial coordinates do not improve the
+joint optical Jacobian condition number on the inspected Double Gauss/Tessar
+states. The complete public set now contains 189 algorithm processes and
+226,594 optimization forwards, with repeated methods and starts distinguished
+from independent optical designs. None of these counts establishes a commercial
+optimizer win.
+
 ## Established
 
 - The target is optical local optimization, expressed as weighted nonlinear least squares with bounds.

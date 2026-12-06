@@ -74,6 +74,16 @@ comparisons expose regressions and numerical failures. Focal coordinates,
 hybrid derivatives and a learned initial choice have mixed or negative transfer;
 the report retains those outcomes and their costs.
 
+Two later experiments add 36 [soft-observable runs](docs/observable-retraction.md)
+and 27 [aspheric-variable runs](docs/asphere-comparison-20261206.md). The latter
+uses 12 pupil rings and separate 24-ring verification: physical structured LM
+wins six starts and loses three against TRF, while sag/slope coordinates win
+four and lose five against physical coordinates. The three losses have very
+small absolute singlet errors but materially higher computation cost. The
+complete 189 processes use 226,594 optimization forward evaluations; repeated
+methods and starts do not represent 189 independent designs. No general
+superiority over Zemax has been established.
+
 Implemented:
 
 - a compact scaled DLS/LM reference solver;
