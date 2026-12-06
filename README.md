@@ -88,6 +88,15 @@ processes use 235,594 optimization forwards. Repeated methods and starts are
 distinct from independent designs; general superiority over Zemax remains
 unestablished.
 
+A further 66 [averaged-reference runs](docs/nonmonotone-motion.md) permit
+bounded temporary merit increases while retaining the best lens. Across 33
+matched starts they give nine wins, six losses and 18 ties against the original
+method, with 11.6% more forward work. The best variable-Tessar gain is 10.24%;
+all three retrofocus starts regress. The default remains monotone. These
+completed comparison campaigns total 261 processes and 312,107 optimization
+forwards; the separate learning and same-state probes are counted in their
+own reports.
+
 Implemented:
 
 - a compact scaled DLS/LM reference solver;

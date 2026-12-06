@@ -48,6 +48,16 @@ forwards; these counts include repeated methods and starts. The new adapter
 retains signed return-leg spacings and fixed annular pupil samples, verified
 against real rays, affine penalties and automatic derivatives.
 
+The optional [averaged-reference motion](nonmonotone-motion.md) completes
+another 66 runs. Original-objective outcomes are nine wins, six losses and
+18 ties across 33 matched starts, with 11.6% more forward work. Actual upward
+motion occurs, and variable Tessar000 improves 10.24%; all three retrofocus
+starts regress. Returning and reporting the best incumbent is explicit. The
+reference cost remains below the original initial cost; it offers no arbitrary
+barrier-crossing guarantee or general advantage. The default remains monotone.
+All completed comparison campaigns now total 261 processes and 312,107
+optimization forwards, separate from learning-label acquisition and probes.
+
 ## Established
 
 - The target is optical local optimization, expressed as weighted nonlinear least squares with bounds.
