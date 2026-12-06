@@ -7,7 +7,7 @@ import runpy
 from experiments.aggregate_components import AggregateComponents, original_opdx_groups
 from optical_design_optimizer.evaluators.finite_difference import (
     FiniteDifferenceLeastSquares, FiniteDifferenceOptions)
-from optical_design_optimizer.problem import Bounds
+from optical_design_optimizer.problem import Bounds, EvaluationWork
 
 
 def test_compression_preserves_original_objective_and_unselected_constraint_slots():
@@ -49,18 +49,24 @@ def test_compressed_residual_reaches_the_bounded_finite_difference_consumer():
     class Evaluator:
         n_variables = 1
         bounds = Bounds(np.array([0.]), np.array([1.]))
+        work = EvaluationWork()
 
         def residual(self, x):
             assert 0. <= x[0] <= 1.
+            self.work = EvaluationWork(residual_evaluations=self.work.residual_evaluations+1)
             return np.array([1., x[0], 2.*x[0]])
 
+    original = Evaluator()
+    compressed = AggregateComponents(original, [[0, 1]])
     evaluator = FiniteDifferenceLeastSquares(
-        AggregateComponents(Evaluator(), [[0, 1]]),
+        compressed,
         FiniteDifferenceOptions(method='forward-first', relative_step=1e-6))
     np.testing.assert_array_equal(evaluator.residual(np.array([0.])), [1., 0., 0.])
     jacobian = evaluator.jacobian(np.array([0.]))
     np.testing.assert_allclose(jacobian[:, 0], [0., 0., 2.], atol=1e-6)
     assert evaluator.work.residual_evaluations == 2
+    assert compressed.work is original.work
+    assert compressed.work.residual_evaluations == 2
 
 
 def test_paired_runner_compression_keeps_native_merits_and_counts_each_call_once(tmp_path):

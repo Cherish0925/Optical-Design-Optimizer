@@ -28,6 +28,10 @@ class AggregateComponents:
     def bounds(self):
         return self.evaluator.bounds
 
+    @property
+    def work(self):
+        return self.evaluator.work
+
     def residual(self, x):
         original = self.evaluator.residual(x)
         result = np.asarray(original, dtype=float).copy()
