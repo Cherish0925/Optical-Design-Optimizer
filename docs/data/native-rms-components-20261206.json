@@ -505,5 +505,51 @@
       "first_requested_point_difference_above_1e_minus_5_call": 58,
       "meaning": "Bulk readout changes original smooth residual precision as well as cost; this is not a bitwise identical trajectory accelerated in time."
     }
+  },
+  "initial_value_precision": {
+    "data_source": "saved initial models, no additional optical calls",
+    "original_aggregate_secant_vs_exact": {
+      "x": true,
+      "residual": true,
+      "jacobian": true,
+      "finite_difference_steps": true
+    },
+    "initial_reference_path": [
+      {
+        "run": "985378b/original",
+        "reused_reference": true,
+        "reset_after_reference": false
+      },
+      {
+        "run": "985378b/components",
+        "reused_reference": true,
+        "reset_after_reference": false
+      },
+      {
+        "run": "985378b-exact/original",
+        "reused_reference": true,
+        "reset_after_reference": false
+      },
+      {
+        "run": "985378b-exact/components",
+        "reused_reference": true,
+        "reset_after_reference": false
+      }
+    ],
+    "retained_original_rows": {
+      "operand_type": "EFFL",
+      "count": 5,
+      "api_original_components_vs_bulk_aggregate": {
+        "max_residual_absolute_difference": 6.560577710430782e-12,
+        "max_jacobian_absolute_difference": 1.8658522094483487e-05
+      },
+      "bulk_original_components_vs_bulk_aggregate": {
+        "x_bitwise_equal": true,
+        "finite_difference_steps_bitwise_equal": true,
+        "residual_rows_bitwise_equal": true,
+        "jacobian_rows_bitwise_equal": true
+      }
+    },
+    "interpretation": "The four-arm original comparison reused the reference in all arms. Its API-original component and bulk aggregate paths differ in retained-row precision, so full-run differences cannot be assigned solely to component representation. The later bulk component path and aggregate path have identical initial retained-row residuals and Jacobians."
   }
 }
