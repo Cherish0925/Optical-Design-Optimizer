@@ -26,6 +26,9 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--method',choices=['structured','trf'],default='structured')
     parser.add_argument('--coordinates',choices=['physical','focal'],default='physical')
+    parser.add_argument('--derivative',choices=['fd','forward-ad','reverse-ad'],default='fd')
+    parser.add_argument('--backend',choices=['numpy','torch'])
+    parser.add_argument('--device',choices=['cpu','cuda'])
     parser.add_argument('--evaluations',type=int,default=1500)
     parser.add_argument('--seconds',type=float)
     args=parser.parse_args()
@@ -33,6 +36,14 @@ def main():
         parser.error('--evaluations must be positive')
     args.output.mkdir(parents=True,exist_ok=False)
     task=json.loads(args.task.read_text())
+    if args.backend is not None:
+        task['backend']=args.backend
+    if args.device is not None:
+        task['device']=args.device
+    if args.derivative != 'fd':
+        if args.backend == 'numpy':
+            parser.error('Automatic derivatives require the torch backend')
+        task['backend']='torch'
     setup=perf_counter()
     evaluator=OptilandResidualEvaluator(task)
     initial=evaluator.residual(evaluator.x0)
@@ -46,12 +57,15 @@ def main():
     trace=(args.output/'trajectory.jsonl').open('w')
     evaluations=(args.output/'evaluations.jsonl').open('w')
 
-    def residual(x):
+    def check_budget():
         if evaluator.work.residual_evaluations >= args.evaluations:
             raise BudgetReached('evaluation_limit')
         if args.seconds is not None and perf_counter()-started >= args.seconds:
             raise BudgetReached('time_limit')
-        row={'x':np.asarray(x).tolist()}
+
+    def residual(x):
+        check_budget()
+        row={'kind':'residual','x':np.asarray(x).tolist()}
         try:
             value=original_residual(x)
             row.update(mf=float(np.linalg.norm(value)),valid=True)
@@ -79,10 +93,35 @@ def main():
             return record
         return {**record,'coordinate_x':record['x'],'x':native_point(record['x']).tolist()}
 
-    difference=FiniteDifferenceLeastSquares(numerical,
-        options=FiniteDifferenceOptions(method='forward-first',relative_step=6.055454452393343e-6,
-                                        response_scaled=args.method=='structured',domain_contraction=True),
-        step_scale=evaluator.step_scale)
+    if args.derivative=='fd':
+        difference=FiniteDifferenceLeastSquares(numerical,
+            options=FiniteDifferenceOptions(method='forward-first',relative_step=6.055454452393343e-6,
+                                            response_scaled=args.method=='structured',domain_contraction=True),
+            step_scale=evaluator.step_scale)
+    else:
+        original_jacobian=evaluator.jacobian
+        strategy={'forward-ad':'forward-mode','reverse-ad':'reverse-mode'}[args.derivative]
+        def jacobian(point):
+            check_budget()
+            x=native_point(point)
+            row={'kind':'jacobian','strategy':strategy,'x':x.tolist()}
+            begun=perf_counter()
+            try:
+                value=original_jacobian(x,strategy=strategy)
+                if geometry is not None:
+                    value=value@geometry.to_native_jacobian(point)
+                row.update(valid=True,shape=list(value.shape))
+                return value
+            except EvaluationFailure as error:
+                row.update(valid=False,error=str(error))
+                raise
+            finally:
+                row.update(calls=evaluator.work.residual_evaluations,
+                           jacobian_requests=evaluator.work.jacobian_requests,
+                           derivative_seconds=perf_counter()-begun,seconds=perf_counter()-started)
+                evaluations.write(json.dumps(row)+'\n');evaluations.flush()
+        numerical.jacobian=jacobian
+        difference=numerical
 
     def save_record(record):
         trajectory.append(record)
@@ -132,6 +171,8 @@ def main():
     work['residual_requests']=work['residual_evaluations']
     work['residual_evaluations']=evaluator.work.residual_evaluations
     work['residual_seconds']=evaluator.work.residual_seconds
+    work['automatic_jacobian_forward_evaluations']=evaluator.work.jacobian_evaluations
+    work['residual_only_evaluations']=evaluator.work.residual_evaluations-evaluator.work.jacobian_evaluations
     failures=evaluator.failures
     trace.close();evaluations.close()
     # Verification is explicit and outside the frozen optimization allowance.
@@ -143,6 +184,7 @@ def main():
     source=subprocess.run(['git','rev-parse','HEAD'],cwd=repository,text=True,capture_output=True)
     result={'status':status,'method':args.method,'engine':'Optiland','engine_version':evaluator.engine_version,
             'coordinates':args.coordinates,'focal_chart':geometry.description if geometry is not None else None,
+            'derivative_method':args.derivative,
             'source_revision':source.stdout.strip() if source.returncode==0 else None,
             'task':task,'initial_mf':reference,'final_mf':final,'relative_improvement':1-final/reference,
             'x':accepted['x'].tolist(),'variables':evaluator.n_variables,'residuals':len(initial),

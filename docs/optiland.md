@@ -30,6 +30,17 @@ PYTHONPATH=src python experiments/benchmark_optiland.py \
   --output /tmp/triplet-cuda --load-note 'Shared GPU with other research'
 ```
 
+The optimization runner accepts `--derivative reverse-ad` or `forward-ad`,
+which selects the Torch backend, and `--backend torch --derivative fd` to
+isolate the derivative method on that backend. The default remains NumPy FD.
+Automatic differentiation also works with `--coordinates focal` by applying
+the analytic chart Jacobian. An AD request records one optical forward trace
+and one native derivative evaluation; its total forward-plus-derivative time
+is `jacobian_seconds`. The separate `residual_seconds` covers ordinary forward
+requests, so these two times can be added without counting the same work twice.
+Compare full optimization at a common `--seconds` allowance: fewer forward
+calls alone do not make an expensive derivative sweep free.
+
 ```bash
 PYTHONPATH=src python experiments/run_optiland.py \
   --task benchmarks/optical/optiland/triplet-000.json \
