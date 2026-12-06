@@ -204,3 +204,46 @@ proposal exactly. A new `retract-affine` arm uses the same nine public tasks and
 [Counterfactual data](data/observable-retraction-20261206/affine-counterfactual.json)
 include all candidates and replay costs. Reproduce with
 `experiments/observable_retraction_counterfactual.py --run RUN_DIR --iteration 67 --output DIR`.
+
+## Affine-preserving follow-up result
+
+All nine added runs completed at 1,500 forward calls with source `910a624`;
+initial tasks, variables, merit and numerical scale match all frozen controls
+exactly. The new arm wins six and loses three against free normal correction,
+wins five and loses four against the analytic-derivative control, and wins four
+and loses five against the original physical method. The same `1e-6` relative
+tie tolerance applies; there were no ties or algorithm exceptions.
+
+| Task | Affine-preserving MF | Change vs original | Change vs free normal |
+| --- | ---: | ---: | ---: |
+| double_gauss-000 | 2.35538348e-05 | -1.859% | -0.277% |
+| double_gauss-001 | 2.35789829e-05 | -1.303% | +0.106% |
+| double_gauss-002 | 2.35942437e-05 | -1.438% | -0.971% |
+| retrofocus-000 | 4.83616387e-05 | +4.246% | +1.179% |
+| retrofocus-001 | 4.84379206e-05 | +4.538% | +0.958% |
+| retrofocus-002 | 4.60475146e-05 | -2.142% | -3.884% |
+| telephoto-000 | 5.32788245e-05 | +1.518% | -0.156% |
+| telephoto-001 | 5.28922558e-05 | +1.550% | -0.379% |
+| telephoto-002 | 5.28421491e-05 | +1.890% | -0.979% |
+
+Every one of the 589 recorded rejected trials with a finite model error is now
+spot-dominated. The maximum `abs(P q)` over all recorded full and half
+corrections is 7.11e-15; no reduced-rank failure occurred. There were
+4,574 converged endpoint requests and 193 correction-limit failures. All three
+telephoto endpoints improve over free normal correction but remain 1.52–1.89%
+worse than the original physical optimizer. Two retrofocus starts regress
+further; the third improves. Wall times were 70.9–86.2 seconds, with
+0.279–0.481 seconds spent in the analytic oracle.
+
+The fixed-state experiment establishes the affine-hinge consistency repair.
+The complete trajectories show that it does not provide a general optimizer
+improvement: coupled smooth image residuals and their physical secant models
+still control the outcome. Both variants remain experimental, with the default
+optimizer unchanged. This batch stops here without another normal metric,
+parameter sweep or case-specific correction.
+
+[Follow-up data](data/observable-retraction-20261206/affine9.json) retain the nine
+new runs and paired comparisons; the original 27 are preserved in their own
+file. Use `--observable-motion retract-affine` for the new arm. The summary
+script accepts repeated `--campaign` arguments to compare the original and
+follow-up result directories while verifying matching initial states and scale.

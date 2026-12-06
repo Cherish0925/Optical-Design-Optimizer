@@ -135,9 +135,10 @@ def main():
                'tasks':tasks, 'runs':rows, 'comparisons':paired}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(summary, indent=2)+'\n')
+    comparison_keys=sorted({key for row in paired for key in row if key != 'task_id'})
     print(json.dumps({'runs':len(rows), 'paired':len(paired),
-                     'outcomes':{key:dict(Counter(row[key]['outcome'] for row in paired))
-                                 for key in ['derivative_vs_none','retract_vs_derivative','retract_vs_none']}}, indent=2))
+                     'outcomes':{key:dict(Counter(row[key]['outcome'] for row in paired if key in row))
+                                 for key in comparison_keys}}, indent=2))
 
 
 if __name__ == '__main__':
