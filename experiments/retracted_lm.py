@@ -161,6 +161,7 @@ class Options:
     seconds: float | None = None
     residual_curvature: bool = False
     primitive_curvature: bool = False
+    half_step_trial: bool = False
 
 
 def solve(evaluator, x0, equality_indices, options=None, callback=None, penalties=None,
@@ -170,6 +171,8 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         raise ValueError("jacobian_policy must be exact or secant")
     if o.seconds is not None and o.seconds <= 0:
         raise ValueError("seconds must be positive")
+    if o.half_step_trial and (len(equality_indices) or o.residual_curvature or o.primitive_curvature):
+        raise NotImplementedError("The half-step experiment requires ordinary/composite least squares without equality retraction or curvature corrections")
     if o.primitive_curvature:
         if len(equality_indices):
             raise NotImplementedError("Primitive curvature currently requires no equality residuals; the baseline equality/retraction method is unchanged")
@@ -332,6 +335,33 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         actual = cost-trial_cost + float(multiplier @ (r[eq]-trial_r[eq]))
         ratio = actual/predicted if predicted > 0 else -np.inf
         accepted = bool(feasible and actual > 0 and ratio > 1e-4)
+        half_info = None
+        shortened = False
+        if o.half_step_trial and not accepted and can_evaluate():
+            # A short optical trial can be much cheaper than a new Jacobian.
+            # Retain the original positive-part model at the contracted point.
+            half_x = x + .5*(trial_x-x)
+            if not np.array_equal(half_x, x):
+                half_info = {"fraction": .5, "accepted": False,
+                             "full_ratio": float(ratio) if np.isfinite(ratio) else None}
+                try:
+                    half_r = evaluator.residual(half_x)
+                except EvaluationFailure as error:
+                    half_info["evaluation_failure"] = str(error)
+                else:
+                    half_linear = (r+J@(half_x-x) if penalties is None else
+                                   penalties.model(x, r, J, half_x-x))[obj]
+                    half_predicted = cost-.5*float(half_linear@half_linear)
+                    half_actual = cost-.5*float(half_r[obj]@half_r[obj])
+                    half_ratio = half_actual/half_predicted if half_predicted > 0 else -np.inf
+                    shortened = bool(half_actual > 0 and half_ratio > 1e-4)
+                    half_info.update(accepted=shortened, mf=merit(half_r),
+                                     actual_reduction=half_actual, predicted_reduction=half_predicted,
+                                     ratio=float(half_ratio) if np.isfinite(half_ratio) else None)
+                    if shortened:
+                        trial_x, trial_r, linear = half_x, half_r, half_linear
+                        actual, predicted, ratio = half_actual, half_predicted, half_ratio
+                        accepted = True
         record = {"iteration": iteration, "mf": merit(r),
                   "constraint": constraint, "tangent_gradient": gradient_norm,
                   "damping": damping, "ratio": float(ratio) if np.isfinite(ratio) else None,
@@ -342,6 +372,8 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                   "elapsed_seconds": perf_counter()-started}
         if primitive_info is not None:
             record["primitive_curvature"] = primitive_info
+        if half_info is not None:
+            record["half_step_trial"] = half_info
         if not accepted:
             model_cost_error = 0.5*(trial_r[obj]**2-linear**2)
             indices = np.flatnonzero(obj)
@@ -360,7 +392,12 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             displacement = trial_x-x
             residual_change = trial_r-r
             x, r = trial_x, trial_r
-            damping *= max(1/3, 1-(2*ratio-1)**3)
+            if shortened:
+                # The original full step failed. Preserve its contraction
+                # signal even though the shorter point is accepted.
+                damping = damping*4 if damping > 0 else 1e-3*float(np.linalg.norm(tangent, 2))**2
+            else:
+                damping *= max(1/3, 1-(2*ratio-1)**3)
             damping = max(1e-15, damping)
             if o.jacobian_policy == "secant":
                 metric_step = scale*displacement

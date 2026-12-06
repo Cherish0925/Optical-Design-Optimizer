@@ -39,6 +39,8 @@ def main():
                         help="Reuse a completed native_reference.py result for the identical source and engine")
     parser.add_argument("--residual-curvature", action="store_true",
                         help="Learn a quadratic correction from already evaluated steps")
+    parser.add_argument("--half-step-trial", action="store_true",
+                        help="Test one half step after a finite full-step rejection before rebuilding derivatives")
     parser.add_argument("--primitive-curvature", type=Path, metavar="MASK_JSON",
                         help="Optional curvature probes with a boolean smooth-row mask, including appended observations")
     args = parser.parse_args()
@@ -162,7 +164,8 @@ def main():
             options = Options(iterations=args.iterations, evaluations=args.evaluations, damping=args.damping,
                               jacobian_policy=args.jacobian_policy, seconds=args.seconds,
                               residual_curvature=args.residual_curvature,
-                              primitive_curvature=args.primitive_curvature is not None)
+                              primitive_curvature=args.primitive_curvature is not None,
+                              half_step_trial=args.half_step_trial)
             smooth_rows = None
             if args.primitive_curvature:
                 smooth_rows = json.loads(args.primitive_curvature.read_text())

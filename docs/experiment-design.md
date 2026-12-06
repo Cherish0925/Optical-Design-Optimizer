@@ -127,6 +127,30 @@ Run the repository DLS/LM baseline through the same evaluator. This establishes 
 
 Change one mathematical representation at a time: metric, damping, feasible geometry, subspace, derivative policy or trajectory policy. Each change should answer a specific question and be compared against both the repository reference and the commercial reference.
 
+## A short trial before a derivative refresh
+
+The optional `paired_retracted.py --half-step-trial` tests one contracted point
+after a finite full-step rejection. It is intended for expensive derivatives:
+a failed long step can have a descending half step even when the current
+direction remains useful. Levenberg–Marquardt with line search is an established
+approach; see [Yuan's survey, Algorithm 3.1](https://lsec.cc.ac.cn/pub/home/yyx/papers/2011NACO.pdf).
+This option is a bounded experiment, not a new convergence theorem.
+
+The existing acceptance test is applied at `x+p/2`, using the original native
+residual and the composite model at `p/2`. Hinge activity is recomputed at that
+point. Only an actual decrease with positive predicted decrease and their
+existing minimum ratio is accepted. Acceptance of a contracted point retains
+the full-step rejection's damping contraction, rather than enlarging the next
+step from the short-point ratio. A failed half trial leaves the ordinary
+Jacobian-refresh/damping path intact. A successful full trial adds no calls.
+
+The experiment is off by default, uses at most one additional forward call per
+finite rejected trial, and respects the existing evaluation/time allowance.
+Failed forward calls count. It currently applies to ordinary/composite least
+squares without equality retraction or the separate curvature experiments.
+Complete original-start optical comparisons must determine whether the extra
+trial saves enough derivative work to improve final MF at matched cost.
+
 ## Public problems
 
 Use analytic and public nonlinear least-squares problems to isolate mathematics, especially invariance, rank deficiency, bounds and derivative cost. Do not optimize the public suite at the expense of real optical behavior.
