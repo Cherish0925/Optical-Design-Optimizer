@@ -15,4 +15,13 @@
 - Ceres Solver documentation: trust-region nonlinear least squares and robust engineering implementation.
 - SciPy `least_squares` documentation and source: public implementations of TRF, dogbox and LM interfaces.
 
-Use primary papers or official documentation when a result depends on a specific algorithmic detail. A commercial brochure supports only the claims it states publicly; it does not reveal the private implementation.
+## Automated algorithm discovery and learning
+
+- Silver et al., [*Mastering the game of Go without human knowledge*](https://www.nature.com/articles/nature24270), 2017: self-generated experience, policy/value learning and search.
+- Google DeepMind, [AlphaZero and MuZero](https://deepmind.google/research/alphazero-and-muzero/): general search and learning across sequential decision problems.
+- Google DeepMind, [FunSearch](https://deepmind.google/blog/funsearch-making-new-discoveries-in-mathematical-sciences-using-large-language-models/): LLM-generated programs, executable evaluation and evolutionary selection.
+- Google DeepMind, [AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/): codebase evolution through language models, automated evaluators and a program population.
+- Hubert et al., [*Olympiad-level formal mathematical reasoning with reinforcement learning*](https://www.nature.com/articles/s41586-025-09833-y): AlphaProof, large generated problem distributions and test-time reinforcement learning in a verifiable environment.
+- Google DeepMind, [AlphaDev discovers faster sorting algorithms](https://deepmind.google/blog/alphadev-discovers-faster-sorting-algorithms/): reinforcement learning over low-level program construction with exact execution feedback.
+
+Use primary papers or official documentation when a result depends on a specific algorithmic detail. A commercial brochure supports only the claims it states publicly; it does not reveal the private implementation. An analogy to an Alpha system supports a research design only when the state, action, evaluator and learning signal are defined for the optical problem.
