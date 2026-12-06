@@ -81,6 +81,17 @@ The [native observation model note](native-observation-models.md) derives the
 aperture-motion terms that a fixed-radius sag Jacobian can miss, and distinguishes
 the convex upper-maximum model from a lower-maximum envelope.
 
+For independently variable or fixed conics, `export_center_penalties.py
+--conic-bounds` also exports the original `COGT`/`COLT` soft penalties. For conic
+`k`, lower target `L` and upper target `U`, these residuals are exactly
+`-a*[L-k]_+` and `a*[k-U]_+`. The conic remains a free design variable; the
+original weighted penalties remain in the merit function. A satisfied bound
+therefore has zero residual while its potential activation is retained in the
+step model. These single-primitive groups use the same QP as thickness groups.
+The [native operand definitions](https://ansyshelp.ansys.com/public/Views/Secured/Zemax/v26103/en/OpticStudio_User_Guide/OpticStudio_Help/topics/Optimization_Operands_Alphabetically.html)
+specify the surface and target. A pickup or another dependent conic solve needs
+its actual variable dependence and is not treated as a fixed constant.
+
 For existing operand-reference constraints, `export_operand_penalties.py` runs
 offline on a full `SaveMeritFunction` export and an API description from the
 same initial state:
