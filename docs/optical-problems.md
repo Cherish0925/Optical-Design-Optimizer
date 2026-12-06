@@ -83,14 +83,18 @@ For example, many Double-Gauss starts do not substitute for evaluation on an uns
 
 ## Computation path
 
-Use inexpensive environments for broad search and expensive environments for decisive comparisons:
+Use the environments for complementary purposes:
 
 1. analytic and algebraic cases for exact mathematical properties;
 2. open optical simulation for large numbers of physically valid trajectories;
 3. OpticStudio 2026 R1 for selected high-value comparisons;
 4. private industrial optics for engineering transfer.
 
-A candidate reaches a more expensive evaluator when the cheaper run gives a specific reason: strong improvement, disagreement with another method, uncertainty about the optical model, or coverage of a new structure.
+Native OpticStudio comparisons run in every candidate round and guide method
+selection. The native reference and independent optimizer share the same optical
+engine and unchanged problem definition. Open-engine experiments can explain a
+failure or suggest a method, but cannot substitute for the native comparison or
+establish a reward for beating Zemax.
 
 ## Results
 

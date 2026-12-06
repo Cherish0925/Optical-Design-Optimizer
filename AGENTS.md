@@ -44,6 +44,12 @@ Keep a change when the same relation survives different structures and parameter
 
 Private lenses measure engineering transfer. They must not be the only source of algorithm changes. Build public and generated optical problems across classical imaging, wide-angle, telephoto, microscopy, projection, reflective systems, aspheres, freeforms, zoom and other multi-configuration systems.
 
+The primary comparison runs native OpticStudio DLS and the independent optimizer
+on the same OpticStudio problem, preserving its initial state, variables, merit,
+weights and constraints. Include native comparisons in each candidate round and
+use those outcomes to select further changes. Open optical engines and SciPy
+TRF support mechanism research; their results cannot stand in for Zemax wins.
+
 Facts, deductions and hypotheses must remain distinct. Performance numbers must come from executable runs whose task, evaluator and computation are identified.
 
 ## Five-server work

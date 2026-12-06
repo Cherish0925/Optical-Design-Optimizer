@@ -93,7 +93,12 @@ $$
 
 while the numerical core computes the physical step. Useful state can include residual size, singular values of the local sensitivity, model agreement, active constraints, derivative age, recent accepted steps and measured evaluator cost.
 
-Train first in high-throughput open optical simulation. Use OpticStudio for selected high-fidelity learning and comparison. Evaluate the learned policy on optical families that did not influence it and on private industrial lenses. Count every evaluation used for adaptation in the reported computation.
+Open optical simulation can supply high-throughput experience. Native
+OpticStudio comparisons run throughout the research and directly influence
+policy evaluation and selection. Compare native DLS with the policy-controlled
+optimizer through the same engine and problem definition; an open-engine score
+does not establish a Zemax reward. Evaluate transfer on optical families that
+did not influence the policy and count every adaptation evaluation.
 
 A learned update direction is also a research option if its representation
 handles different numbers of surfaces, variables and configurations. Compare

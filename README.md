@@ -20,6 +20,12 @@ $$
 F(x)=\frac12\|r(x)\|_2^2,
 $$
 
+The primary comparison runs native OpticStudio DLS and our optimizer through
+the same OpticStudio evaluator, from the same lens state and with the same
+variables, merit weights and constraints. Native comparisons guide each research
+round. Open-engine and SciPy comparisons explain numerical mechanisms and remain
+separate from claims about Zemax.
+
 where the evaluator returns an already weighted residual vector. If an optical engine uses a different scalar normalization, its adapter must preserve the engine's physical merit while exposing a consistent residual representation.
 
 Damped least squares / Levenberg–Marquardt is the reference family, not a predetermined final answer. The short equation

@@ -34,7 +34,14 @@ Use executable program improvement as the current outer loop. For each line of w
 
 The five Linux servers share one job queue and one result format. Each job fixes the candidate code, optical problem, initial state, evaluator and computation budget. Parallelize different candidates, problems, starts and coordinate representations. Use separate worktrees or branches for independent hypotheses. Do not let several agents edit the same core file simultaneously.
 
-Run broad early experiments in analytic cases and open optical simulation. Send candidates to persistent OpticStudio workers when the lower-cost result gives a concrete reason. Keep private lens files, settings, trajectories and numerical outcomes outside the public repository.
+Run native comparisons in each candidate round using the available persistent
+OpticStudio workers. Both native DLS and the independent optimizer use the same
+initial lens, variables, merit function, weights and constraints. Their actual
+native quality and cost guide candidate selection. Use analytic cases, open
+optical simulation and SciPy references to explain mechanisms and accelerate
+exploration. Keep those results distinct from Zemax comparisons. Private lens
+files, settings, trajectories and numerical outcomes stay outside the public
+repository.
 
 Save complete trajectories. Use them to determine which optical or numerical state predicts that a coordinate, metric, model, subspace, step or derivative decision will help. Seek relations that survive different lens families and parameterizations. Do not add lens-name branches or private parameter tables.
 
@@ -48,9 +55,11 @@ $$
 
 while the numerical core computes the physical step. Learned update directions
 are also possible when their representation handles varying optical structures.
-Train primarily in high-throughput open optical simulation, retain direct
-OpticStudio research, and evaluate on families that did not influence the
-policy. Include all adaptation evaluations in the reported computation.
+Open simulation can supply experience, while native optical comparisons must
+directly influence policy evaluation and selection throughout the research.
+An open-engine reward is not a Zemax improvement signal. Evaluate transfer on
+families that did not influence the policy, and include all adaptation
+evaluations in the reported computation.
 
 For every completed line of work report only:
 
