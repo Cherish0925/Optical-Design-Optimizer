@@ -88,6 +88,31 @@ supplies derivatives, with `--step-scale-file`, `--fd-relative-step` and
 `--fd-minimum-step` available for the actual variable coordinates. Default
 steps are not established as appropriate for high-order optical coefficients.
 
+## Variable assignment and timing
+
+Each evaluation reads the actual current coordinates before applying the
+requested vector. Setters are skipped only for exactly equal coordinates in
+that fresh snapshot. The adapter still reads back the complete vector; a
+mismatch caused by setters or solves falls back to the original full write.
+Failure rollback always uses full writes. No cached requested vector stands
+in for the engine state.
+
+This can reduce assignment overhead for repeated or sparse coordinate changes.
+A full state transition may need every setter and should be timed separately.
+`total_seconds - residual_seconds` includes variable access and other
+bookkeeping; it does not isolate setter time. An evaluator speedup does not by
+itself establish a faster or better completed optimization.
+
+Skipping an unchanged setter and reapplying the same logical coordinate need
+not produce bitwise identical optical output. Coordinate conversion and native
+state updates can introduce small floating-point differences. Compare actual
+coordinates, residuals, raw observations and native merit, and report the
+observed differences instead of assuming exact identity. A controlled
+derivative comparison should reproduce the same applied native state before
+comparing Jacobians; a freshly loaded file and its fully reapplied coordinate
+vector are not guaranteed to agree in their last bits. Validation on one lens
+does not establish equivalence for every solve or configuration type.
+
 ## Bulk residual values
 
 `evaluate` and `evaluate_batch` accept `value_source="merit_file"`. This uses
