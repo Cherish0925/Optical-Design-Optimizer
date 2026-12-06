@@ -26,6 +26,8 @@ def main():
     parser.add_argument('--device', choices=['cpu', 'cuda'], default='cpu')
     parser.add_argument('--pupil-rings', type=int)
     parser.add_argument('--jacobian', choices=['none', 'fd', 'forward-mode', 'reverse-mode'], default='none')
+    parser.add_argument('--fd-method', choices=['central', 'forward-first'], default='central')
+    parser.add_argument('--fd-relative-step', type=float, default=1e-5)
     parser.add_argument('--repeats', type=int, default=5)
     parser.add_argument('--load-note', default='Uncontrolled shared host load')
     args = parser.parse_args()
@@ -40,6 +42,9 @@ def main():
         task['pupil_rings'] = args.pupil_rings
     result = {'status': 'failed', 'task': task, 'jacobian': args.jacobian,
               'load_note': args.load_note, 'architecture': platform.machine()}
+    if args.jacobian == 'fd':
+        result['finite_difference'] = {'method': args.fd_method,
+                                      'relative_step': args.fd_relative_step}
     synchronize = lambda: None
     if args.backend == 'torch':
         import torch
@@ -75,7 +80,8 @@ def main():
             synchronize(); started = perf_counter()
             if args.jacobian == 'fd':
                 difference = FiniteDifferenceLeastSquares(evaluator,
-                    FiniteDifferenceOptions(method='central', relative_step=1e-5),
+                    FiniteDifferenceOptions(method=args.fd_method,
+                                            relative_step=args.fd_relative_step),
                     evaluator.step_scale)
                 derivative = difference.jacobian(evaluator.x0)
                 result['finite_difference_work'] = asdict(difference.work)
