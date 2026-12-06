@@ -42,6 +42,69 @@ The implementation uses [OSQP](https://osqp.org/docs/interfaces/python.html).
 Nonlinear equality correction and secant reuse remain in `retracted_lm.py`.
 This is a composite Gauss–Newton construction, not a claim of a new general theory.
 
+## One model for the original optical aggregation
+
+The boundary construction and the measured [native wavefront components](aggregate-residual-curvature.md)
+share the representation
+
+\[
+F(x)=\Phi(g(x)),\qquad
+m_x(p)=\Phi(g(x)+J_g p)+\frac{\lambda}{2}\|Dp\|^2.
+\]
+
+The inner map contains the optical quantities actually used by the original
+merit definition: signed wavefront samples, ray coordinates, geometric gaps
+or other native outputs. The outer map retains their weights, targets,
+normalization, sums, norms and extrema. Configuration-dependent quantities
+keep their original variable dependencies and row context. Extra observations
+do not become new objective terms. This is the composite proximal model studied
+by [Lewis and Wright](https://people.orie.cornell.edu/aslewis/publications/hc_17.pdf),
+whose framework includes suitably regular nonconvex outer functions. Its
+conditions do not establish convergence for an arbitrary optical evaluator
+with invalid rays or changing state.
+
+For a zero-target RMS group, keeping its correctly weighted signed components
+gives `Phi(q)=||q||²/2`. For an original thickness operand it gives the square
+of the original sum or maximum of positive violations. These two constructions
+retain different outer operations; replacing the latter by independent
+violation squares changes the problem.
+
+A positive norm target instead requires `Phi(q)=(||q||-t)²/2`. At a nonzero
+component vector, with `rho=||q||` and `u=q/rho`, its Hessian is
+
+\[
+\nabla^2\Phi(q)=uu^T+(1-t/\rho)(I-uu^T).
+\]
+
+It has negative transverse curvature when `rho<t` and is nonsmooth at zero
+when `t>0`. The zero-target component expansion and convex hinge QP therefore
+do not implement this case. Preserving the original target remains necessary
+even when its local model requires a different subproblem solver.
+
+Where the maps are twice differentiable, the chain rule separates the curvature:
+
+\[
+\nabla^2F=J_g^T\nabla^2\Phi(g)J_g+
+\sum_i[\nabla\Phi(g)]_i\nabla^2 g_i.
+\]
+
+Retaining the outer aggregation already supplies the first term. A curvature
+memory learned for the old aggregate residual cannot simply be added after
+expansion: it may contain the same outer curvature again. Any additional
+correction must be defined relative to the current representation. The native
+MF still decides whether a proposed step improves the original design.
+
+For the smooth squared-norm block, thin QR of `[q J_q D^{-1}]` preserves its
+whole local model as `||R [1; Dp]||²`, including the constant. There are at most
+`n+1` compressed rows. The existing QP compresses `J` and its projected right
+hand side; its omitted orthogonal residual contributes only a step-independent
+constant, while actual prediction and acceptance retain the original residual.
+Norm groups with different nonzero targets and geometric primitives must keep
+their aggregation identities; a QR mixing those groups does not preserve their
+outer map. More components can improve the model without requiring a larger
+variable-space solve, but their native extraction and derivative costs still
+count.
+
 The implementation stores auxiliary violations in weighted-residual units,
 `z_bj >= a_b*[v_bj+G_bj*p]_+`. This is an exact change of QP variables:
 the group residual is their sum or maximum. Rescaling a measured length or
