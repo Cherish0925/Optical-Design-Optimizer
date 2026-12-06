@@ -12,8 +12,10 @@ from time import perf_counter
 
 
 class HingePenalties:
-    def __init__(self, groups, auxiliary_indices=(), *, inactive_least_squares=False):
-        self.inactive_least_squares = inactive_least_squares
+    def __init__(self, groups, auxiliary_indices=(), *, inactive_least_squares=False,
+                 whiten_active=False):
+        self.inactive_least_squares = inactive_least_squares or whiten_active
+        self.whiten_active = whiten_active
         self.groups = []
         for g in groups:
             group = {**g, "aggregation": g.get("aggregation", "sum")}
@@ -112,6 +114,17 @@ class HingePenalties:
             if zero:
                 return candidate, {**certificate, 'subproblem_method': 'inactive_least_squares',
                                    'qp_iterations': 0, 'qp_seconds': 0.}
+        if self.whiten_active:
+            if __package__:
+                from .whitened_composite import shifted_whitened_step
+            else:
+                from whitened_composite import shifted_whitened_step
+            candidate, information = shifted_whitened_step(
+                self, x, r, J, equality_indices, scale, damping, curvature_factor)
+            certificate.update(information)
+            if candidate is not None:
+                return candidate, certificate
+            certificate['subproblem_method'] = 'original_qp'
         m = R.shape[0]
         # Express auxiliary violations in weighted-residual units. This exact
         # variable change keeps angle/length units and small merit weights out

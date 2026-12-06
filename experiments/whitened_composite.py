@@ -1,6 +1,6 @@
 """An equivalent active-hinge QP in smooth-model residual coordinates.
 
-This optional numerical prototype is not installed in HingePenalties.step.
+This optional numerical prototype is called only by the explicit active mode.
 No singular value is floored. An unavailable full-rank transformation returns
 None so a caller can retain its original constrained model and solve path.
 """

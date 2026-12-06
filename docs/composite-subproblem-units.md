@@ -146,6 +146,14 @@ also has stopping thresholds and a small-column fallback that are separate
 from this QP representation; this note does not establish invariance of the
 entire optimizer under arbitrary unit changes.
 
+The explicit `run_optiland.py --whiten-active` experiment preserves the exact
+`7554bd1` inactive-certificate calculation first. Only the remaining active
+branch calls the transformed solver. If that map is unavailable, the complete
+original QP remains. The initial implementation repeats the small smooth QR/SVD
+preparation inside the independent module; that work is included in optimizer
+wall time, with certificate and whitening time recorded separately. It is not
+an uncounted oracle or a change to the optical evaluation budget.
+
 ## Discriminating calculations
 
 Take `delta=1e-7`, `lambda=1e-15`, historical `D=1`, and smooth residual

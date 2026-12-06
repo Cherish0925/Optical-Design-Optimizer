@@ -39,6 +39,8 @@ def main():
                         help='Reference-merit averaging weight in [0,1); zero retains the monotone control')
     parser.add_argument('--inactive-ls',action='store_true',
                         help='Use the smooth least-squares minimizer when all modeled hinge penalties vanish')
+    parser.add_argument('--whiten-active',action='store_true',
+                        help='Keep the inactive LS certificate and solve remaining full-rank composite models in whitened coordinates')
     args=parser.parse_args()
     if args.evaluations < 1:
         parser.error('--evaluations must be positive')
@@ -48,8 +50,8 @@ def main():
         parser.error('Reference-merit motion currently applies to the structured method')
     if args.observable_motion != 'none' and (args.coordinates != 'physical' or args.method != 'structured'):
         parser.error('Soft-observable motion currently compares physical structured methods')
-    if args.inactive_ls and (args.coordinates != 'physical' or args.method != 'structured'):
-        parser.error('The inactive least-squares experiment currently compares physical structured methods')
+    if (args.inactive_ls or args.whiten_active) and (args.coordinates != 'physical' or args.method != 'structured'):
+        parser.error('The composite subproblem experiments currently compare physical structured methods')
     args.output.mkdir(parents=True,exist_ok=False)
     task=json.loads(args.task.read_text())
     if args.backend is not None:
@@ -167,7 +169,8 @@ def main():
         if args.method=='structured':
             from composite_step import HingePenalties
             from retracted_lm import Options,solve
-            penalties=HingePenalties(evaluator.penalty_groups(),inactive_least_squares=args.inactive_ls)
+            penalties=HingePenalties(evaluator.penalty_groups(),inactive_least_squares=args.inactive_ls,
+                                    whiten_active=args.whiten_active)
             if args.observable_motion=='retract-affine':
                 from observable_retraction import affine_primitive_matrix
                 observables.affine_primitives=affine_primitive_matrix(penalties.groups,evaluator.n_variables)
@@ -254,7 +257,8 @@ def main():
             'returned_state':'best_accepted_incumbent' if args.nonmonotone_memory else 'last_accepted_state',
             'terminal_state':({'x':trajectory[-1]['x'],'mf':trajectory[-1]['accepted_mf']}
                               if args.nonmonotone_memory and trajectory else None),
-            'inactive_least_squares':args.inactive_ls,
+            'inactive_least_squares':args.inactive_ls or args.whiten_active,
+            'active_qp_whitening':args.whiten_active,
             'observable_motion':args.observable_motion,
             'observable_work':({'paraxial_calls':observables.calls,'paraxial_seconds':observables.seconds,
                                 'trial_requests':observables.trial_requests,
