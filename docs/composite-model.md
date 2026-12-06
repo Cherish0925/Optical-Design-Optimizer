@@ -141,9 +141,22 @@ implicit configuration prefixes and other dynamic state need their actual
 semantics before extraction. Initial agreement alone does not validate boundary
 crossings or changes of the maximizing primitive.
 
+Backward-reference `DIFF` graphs are supported when every leaf is a supported
+native scalar, including locally valid `DISG` values. The exporter checks each
+subtraction against its referenced API values and records the dependency rows
+and configuration labels. It observes the existing difference rows and models
+an upper bound as `a * max(0, d1 - target, ..., dn - target)`, so the local QP
+can change the maximizing difference. It does not differentiate only the
+currently largest branch. The [native math definitions](https://ansyshelp.ansys.com/public/views/secured/zemax/v26103/en/opticstudio_user_guide/OpticStudio_Help/topics/General_Math_Operands.html)
+define `DIFF` as subtraction; the [aberration operand definitions](https://ansyshelp.ansys.com/public/Views/Secured/Zemax/v26103/en/OpticStudio_User_Guide/OpticStudio_Help/topics/Aberrations_optimization_operands_by_category.html)
+describe the units and validity restrictions of generalized distortion `DISG`.
+This support does not imply smoothness through invalid ray traces or other
+optical singularities.
+
 A lower bound on a maximum is not the convex maximum-hinge model. `OPVA` is an
 ordinary signed equality residual. Neither is converted into a one-sided
-maximum group. Nested graphs and full-thickness extraction remain unsupported.
+maximum group. Other nested graphs and full-thickness extraction remain
+unsupported; a difference containing a hinge or extremum stays native.
 
 Run `paired_retracted.py` on Linux with `--command-file`, the worker's `--lens`,
 a private `--output`, `--penalties` pointing to that JSON, `--damping 0`, and

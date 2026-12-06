@@ -17,7 +17,7 @@ from optical_design_optimizer.zemax.merit import read_merit_export, weighted_res
 
 # Native scalar values with no boundary or extremum operation. Smoothness is
 # local to a valid optical evaluation, not a promise across ray-trace failures.
-SMOOTH_OPERANDS = frozenset({"TTHI", "TOTR", "FCGS", "FCGT", "RAID", "RAED", "WFNO", "RENC"})
+SMOOTH_OPERANDS = frozenset({"TTHI", "TOTR", "FCGS", "FCGT", "RAID", "RAED", "WFNO", "RENC", "DISG"})
 FLOW_OPERANDS = frozenset({"ENDX", "GOTO", "SKIS", "SKIN", "OOFF", "USYM"})
 STATE_OPERANDS = frozenset({"IMSF", "PRIM", "SVIG", "WLEN", "CVIG", "FDMO", "FDRE"})
 # MF values have 13 significant digits. A separate, small absolute allowance
@@ -99,6 +99,78 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
             return None
         return int(value) if np.isfinite(value) and value.is_integer() and 1 <= value < row else None
 
+    primitive_references, primitive_errors = {}, {}
+
+    def primitive_error(root):
+        """Validate a difference DAG, retaining its already computed Value cells.
+
+        References must point backward, so the iterative walk cannot cycle.
+        A difference of a hinge or maximum is not admitted as a smooth feature.
+        """
+        pending = [root]
+        while pending:
+            number = pending[-1]
+            if number in primitive_errors:
+                pending.pop()
+                continue
+            operand = original[number - 1]
+            reason = None
+            if blocks and configurations[number - 1] is None:
+                reason = "primitive precedes the first explicit CONF block"
+            elif not operand["active"]:
+                reason = f"primitive row {number} has inactive numeric cells"
+            elif operand["value"] is None or not np.isfinite(operand["value"]):
+                reason = f"primitive row {number} has no finite initial value"
+            elif operand["type"] == "DIFF":
+                if number not in primitive_references:
+                    first, second = earlier_reference(number, 1), earlier_reference(number, 2)
+                    try:
+                        unused = np.asarray([float(v) for v in fields[number - 1][3:9]])
+                        valid = len(unused) == 6 and np.all(unused == 0)
+                    except ValueError:
+                        valid = False
+                    if first is None or second is None or not valid:
+                        reason = f"DIFF row {number} requires two earlier operands and unused zero parameters"
+                    else:
+                        primitive_references[number] = [first, second]
+                if reason is None:
+                    references = primitive_references[number]
+                    missing = [ref for ref in references if ref not in primitive_errors]
+                    if missing:
+                        pending.extend(missing)
+                        continue
+                    reason = next((primitive_errors[ref] for ref in references if primitive_errors[ref]), None)
+                    if reason is None:
+                        left, right = [original[ref - 1]["value"] for ref in references]
+                        expected = left - right
+                        if not np.isfinite(expected):
+                            raise ValueError(f"DIFF references have no finite difference at row {number}")
+                        difference = abs(operand["value"] - expected)
+                        # API doubles are checked here, not rounded export
+                        # values. Include subtraction cancellation in the bound.
+                        unit = 8*np.finfo(float).eps
+                        tolerance = VALUE_ATOL + unit*abs(left) + unit*abs(right) + unit*abs(operand["value"])
+                        if difference > tolerance:
+                            raise ValueError(f"DIFF value differs from its references at row {number}")
+            elif operand["type"] not in SMOOTH_OPERANDS:
+                reason = f"primitive row {number} ({operand['type']}) is not supported as smooth"
+            primitive_references.setdefault(number, [])
+            primitive_errors[number] = reason
+            pending.pop()
+        return primitive_errors[root]
+
+    def dependency_graph(primitives):
+        pending, seen = list(primitives), set()
+        while pending:
+            number = pending.pop()
+            if number not in seen:
+                seen.add(number)
+                pending.extend(primitive_references[number])
+        return [{"row": number, "type": original[number - 1]["type"],
+                 "configuration": configurations[number - 1],
+                 "references": primitive_references[number]}
+                for number in sorted(seen)]
+
     def graph(row):
         if context_error:
             return [], context_error
@@ -125,13 +197,9 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
         else:
             primitives = [source]
         for primitive in primitives:
-            operand = original[primitive - 1]
-            if blocks and configurations[primitive - 1] is None:
-                return [], "primitive precedes the first explicit CONF block"
-            if operand["type"] not in SMOOTH_OPERANDS or not operand["active"]:
-                return [], f"primitive row {primitive} ({operand['type']}) is not supported as smooth"
-            if operand["value"] is None or not np.isfinite(operand["value"]):
-                return [], f"primitive row {primitive} has no finite initial value"
+            reason = primitive_error(primitive)
+            if reason:
+                return [], reason
         return primitives, None
 
     for index, row in enumerate(active):
@@ -165,6 +233,8 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
         if maximum:
             group["source_maximum_row"] = source
             group["source_maximum_configuration"] = configurations[source - 1]
+        if any(primitive_references[p] for p in primitives):
+            group["source_primitive_dependencies"] = dependency_graph(primitives)
         groups.append(group)
         checks.append({"residual_index": index, "modeled": float(modeled),
                        "native": float(residual[index]),
@@ -184,11 +254,11 @@ def export_operand_penalties(definition: Path, description: dict) -> dict:
                 "bulk_residual_norm": float(np.linalg.norm(bulk_residual)),
                 "api_residual_norm": float(np.linalg.norm(residual)),
             },
-            "scope": "Direct supported scalar OPGT/OPLT and OPLT(MAXX), including fixed positive CONF blocks; no conditional flow or other dynamic system state",
+            "scope": "Supported scalar or validated DIFF-DAG OPGT/OPLT and OPLT(MAXX), including fixed positive CONF blocks; no conditional flow or other dynamic system state",
             "observation_semantics": "Values captured during the original complete MFE calculation, using global row references; never reevaluate individual rows under a different configuration",
             "normalization": "sqrt(abs(weight)/sum(abs(active nonzero weights))); native units unchanged",
             "unresolved": ["Initial agreement does not validate inactive-to-active trials or maximum switches",
-                           "FTGT, MINN, nested graphs and unsupported primitives retain native residuals"]}
+                           "FTGT, MINN, nonlinear nested graphs and unsupported primitives retain native residuals"]}
 
 
 def main():

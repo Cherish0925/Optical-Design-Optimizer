@@ -210,3 +210,82 @@ def test_small_changed_zero_weight_observation_is_rejected_despite_identical_mer
     # merit agree exactly. The raw observation must still fail validation.
     with pytest.raises(ValueError, match="Initial operand value differs at row 2"):
         export_operand_penalties(path, changed)
+
+
+def test_nested_difference_dag_preserves_cross_config_values_and_maximum_switches(tmp_path):
+    rows = [("CONF", 0., 0., 0.), ("DISG", 5., 0., 0.), ("DISG", 2., 0., 0.),
+            ("DIFF", 3., 0., 0.), ("CONF", 0., 0., 0.), ("DISG", 4., 0., 0.),
+            ("DIFF", -1., 0., 0.), ("DIFF", 5., 0., 0.), ("MAXX", 5., 0., 0.),
+            ("OPLT", 5., 3., 4.), ("OPGT", 2., 2., 9.)]
+    refs = {1: [1], 4: [2, 3], 5: [2], 7: [4, 6], 8: [6, 7],
+            9: [7, 8], 10: [9], 11: [9]}
+    path, description = snapshot(tmp_path, rows, refs)
+    result = export_operand_penalties(path, description)
+    assert result["observation_rows"] == [7, 8]
+    assert result["observation_configurations"] == [2, 2]
+    assert result["native_residual_count"] == 2
+    assert [r["source_operand_row"] for r in result["retained_boundary_rows"]] == [11]
+    group, = result["groups"]
+    dependencies = {node["row"]: node for node in group["source_primitive_dependencies"]}
+    assert dependencies[4] == dict(row=4, type="DIFF", configuration=1, references=[2, 3])
+    assert dependencies[7] == dict(row=7, type="DIFF", configuration=2, references=[4, 6])
+    assert dependencies[8]["references"] == [6, 7]
+    # Observe the native DIFF rows, without reinterpreting config-1 leaves
+    # under config 2. Both branch switches and an inactive tie are covered.
+    for a, b, c in [(5., 2., 4.), (10., 1., 1.), (3., 1., 1.), (10., 1., 6.)]:
+        first = a-b-c
+        second = c-first
+        observed = np.r_[np.zeros(2), first, second]
+        modeled = group["coefficient"] * max(0., *(observed[group["feature_indices"]]-3.))
+        expected = np.sqrt(4/13)*max(0., max(a-b-c, 2*c-a+b)-3.)
+        assert modeled == pytest.approx(expected, abs=1e-14)
+
+
+def test_difference_maximum_qp_can_cross_the_current_maximizing_branch(tmp_path):
+    pytest.importorskip("osqp")
+    from experiments.composite_step import HingePenalties
+    # At x=1, differences are (x+1, 1-x). The unchanged native objective
+    # is ((x+2)^2 + max(0, x+1, 1-x)^2)/4, minimized at x=-1/2.
+    rows = [("DISG", 2., 0., 0.), ("DISG", 0., 0., 0.), ("DISG", 0., 0., 0.),
+            ("DIFF", 2., 0., 0.), ("DIFF", 0., 0., 0.), ("MAXX", 2., 0., 0.),
+            ("OPLT", 2., 0., 1.), ("REAY", 3., 0., 1.)]
+    path, description = snapshot(tmp_path, rows, {4: [1, 2], 5: [2, 3], 6: [4, 5], 7: [6]})
+    graph = export_operand_penalties(path, description)
+    assert graph["observation_rows"] == [4, 5]
+    penalties = HingePenalties(graph["groups"], range(2, 4))
+    weight = np.sqrt(.5)
+    residual = np.array([2*weight, 3*weight, 2., 0.])
+    jacobian = np.array([[weight], [weight], [1.], [-1.]])
+    step, _ = penalties.step(np.array([1.]), residual, jacobian, np.array([], dtype=int), np.ones(1), 0.)
+    np.testing.assert_allclose(1.+step, [-.5], atol=1e-8)
+    predicted = penalties.model(np.array([1.]), residual, jacobian, step)
+    np.testing.assert_allclose(predicted[:2], [1.5*weight, 1.5*weight], atol=1e-8)
+    assert 1-(1+step[0]) > 1+(1+step[0])  # the second primitive now maximizes
+
+
+@pytest.mark.parametrize("parameters", [[1, 3], [1, 99], [1, 1.5], [0, 2],
+                                         [1, 2, 1], [1, 2, np.nan]])
+def test_malformed_difference_references_and_extra_parameters_remain_native(tmp_path, parameters):
+    rows = [("DISG", 3., 0., 0.), ("DISG", 1., 0., 0.),
+            ("DIFF", 2., 0., 0.), ("OPLT", 2., 1., 1.)]
+    path, description = snapshot(tmp_path, rows, {3: parameters, 4: [3]})
+    result = export_operand_penalties(path, description)
+    assert result["groups"] == result["observation_rows"] == []
+    assert "DIFF row 3 requires" in result["retained_boundary_rows"][0]["reason"]
+
+
+def test_difference_of_a_native_hinge_is_not_declared_smooth(tmp_path):
+    rows = [("TTHI", 2., 0., 0.), ("OPLT", 2., 1., 0.), ("DISG", 1., 0., 0.),
+            ("DIFF", 1., 0., 0.), ("OPLT", 2., 2., 1.)]
+    path, description = snapshot(tmp_path, rows, {2: [1], 4: [2, 3], 5: [4]})
+    result = export_operand_penalties(path, description)
+    assert result["groups"] == []
+    assert "row 2 (OPLT) is not supported as smooth" in result["retained_boundary_rows"][0]["reason"]
+
+
+def test_inactive_boundary_does_not_hide_inconsistent_difference_values(tmp_path):
+    rows = [("DISG", 3., 0., 0.), ("DISG", 1., 0., 0.),
+            ("DIFF", 4., 0., 0.), ("OPLT", 5., 5., 1.)]
+    path, description = snapshot(tmp_path, rows, {3: [1, 2], 4: [3]})
+    with pytest.raises(ValueError, match="DIFF value differs from its references at row 3"):
+        export_operand_penalties(path, description)
