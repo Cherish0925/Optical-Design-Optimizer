@@ -1,0 +1,70 @@
+# Preserve the variable space while changing asphere coordinates
+
+For the existing variable powers `P` in a polynomial sag increment,
+
+\[
+\Delta z(r)=\sum_{p\in P}\Delta a_p r^p,
+\quad \rho=r/R_0,
+\quad b_p=R_0^{p-1}\Delta a_p,
+\]
+
+the normalized sag is `sum(b_p*rho**p)` and the slope is
+`sum(p*b_p*rho**(p-1))`. Choose a fixed reference aperture `R0` for the coordinate
+map. This diagonal normalization handles units, but it does not remove the
+coupling between high powers.
+
+For circular area averaging, the exact sag and slope Gram matrices are
+
+\[
+(G_z)_{pq}=\frac{2}{p+q+2},\qquad
+(G_s)_{pq}=\frac{2pq}{p+q}.
+\]
+
+For powers 4, 6, ..., 30, the normalized sag evaluation operator has condition
+number about `7.10e10`; normalizing each column still leaves about `5.58e10`.
+These are analytic basis calculations, not measurements on a customer lens.
+
+Build a weighted sag or slope sampling matrix `B` using only the columns that
+are already variable. A full-rank thin QR gives `B=QT`. With `b=T^-1*y`,
+geometry increments become `Q*y`. Use triangular solves, not an explicit inverse.
+Writing the complete physical map as `a=a0+S*y` preserves the original reachable
+coefficient space. Truncating singular directions would change that space and
+must be treated as a separate algorithm choice.
+
+Finite differences must evaluate `r(a +/- h*S[:,i])` directly. Multiplying an
+already inaccurate coordinate Jacobian by `S` does not recover lost information.
+Original constraints become `c(a0+S*y)`; physical box bounds become coupled
+linear inequalities `L-a0 <= S*y <= U-a0`, not independent bounds on `y`.
+Merit weights and the original aggregation of boundary violations stay fixed.
+
+A coordinate change alone does not imply a different optimization step.
+Preserving an old damping term requires `lambda*||D_old*S*delta_y||^2`.
+Using `lambda*||delta_y||^2` instead deliberately adopts the chosen geometric
+metric and is an algorithm change whose value needs an optical comparison.
+
+For the contiguous even powers 4 through 30, an explicit sag-orthonormal basis is
+
+\[
+q_n(\rho)=\sqrt{2n+5}\,\rho^4P_n^{(0,4)}(2\rho^2-1),
+\qquad n=0,\ldots,13.
+\]
+
+It spans exactly those powers. Missing or fixed coefficients require a basis
+for the actual allowed columns. High-order orthogonal modes can require large,
+cancelling monomial coefficients; external coordinate changes cannot remove
+rounding error inside an engine that evaluates the original representation.
+
+## Surface definitions determine the map
+
+An [Extended Asphere](https://ansyshelp.ansys.com/public/Views/Secured/Zemax/v251/en/OpticStudio_User_Guide/OpticStudio_Help/topics/Extended_Asphere.html)
+uses normalized powers `alpha_p*(r/N)^p`. For that definition, use
+`b_p=delta_alpha_p*(R0/N)^p/R0`, with the reference normalization recorded.
+Do not apply the unnormalized coefficient formula merely because the surface
+is called an asphere. Q-type and freeform surfaces require their actual basis
+functions and domain. A varying normalization or conic/base curvature also
+requires distinguishing the fixed coordinate map from changing local geometry.
+
+Before a lens experiment, obtain the surface definition, normalization radius,
+enabled terms, variable mask, solve/configuration relationships, aperture and
+coefficient constraints. This note defines a candidate representation; it has
+not established an improvement on the supplied customer lenses.
