@@ -1,0 +1,229 @@
+"""Prepare copied sequential optical problems through the installed ZOS-API.
+
+Run on Windows. Existing problems retain their merit and variables. The explicit
+``spot_focal`` profile builds a new problem with normalized RMS spot and focal
+length terms; it never claims to reproduce another ray tracer's residuals.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from datetime import datetime, timezone
+import hashlib
+import json
+import math
+from pathlib import Path
+import shutil
+import traceback
+
+from optical_design_optimizer.zemax.zosapi import ZOSAPIBackend
+
+
+def save(path, value):
+    temporary = path.with_suffix('.tmp')
+    temporary.write_text(json.dumps(value, indent=2, allow_nan=False)+'\n')
+    temporary.replace(path)
+
+
+def finite(value):
+    value = float(value)
+    return value if math.isfinite(value) else None
+
+
+def geometry(system):
+    result = []
+    for number in range(int(system.LDE.NumberOfSurfaces)):
+        surface = system.LDE.GetSurfaceAt(number)
+        radius = float(surface.Radius)
+        result.append({
+            'surface': number, 'type': str(surface.Type), 'material': str(surface.Material),
+            'radius': finite(radius), 'curvature': 0. if math.isinf(radius) else 1./radius,
+            'thickness': finite(surface.Thickness), 'semi_diameter': finite(surface.SemiDiameter),
+            'conic': finite(surface.Conic), 'radius_solve': str(surface.RadiusCell.Solve),
+            'thickness_solve': str(surface.ThicknessCell.Solve),
+        })
+    return result
+
+
+def physical_scales(variables, surfaces):
+    """A unit-consistent edge sag/spacing scale for supported native columns."""
+    scales = []
+    for variable in variables:
+        parts = variable['id'].split(':')
+        if len(parts) != 3 or parts[0] != 'LDE':
+            raise NotImplementedError('Supply physical scales for '+variable['id'])
+        surface, column = surfaces[int(parts[1])], int(parts[2])
+        aperture = surface['semi_diameter']
+        if aperture is None or aperture <= 0:
+            raise ValueError('A positive initial aperture is required for '+variable['id'])
+        if variable['coordinate'] == 'curvature':
+            scale = 1./aperture
+        elif column == 3:
+            scale = aperture
+        elif column == 11:
+            scale = 1.
+        elif surface['type'] == 'EvenAspheric' and column >= 12:
+            power = 2*(column-11)
+            scale = aperture**(1-power)
+        else:
+            raise NotImplementedError('Supply physical scales for '+variable['id'])
+        if not math.isfinite(scale) or scale <= 0:
+            raise ValueError('Nonfinite physical scale for '+variable['id'])
+        scales.append(scale)
+    return scales
+
+
+def spot_focal(backend):
+    system, api = backend.system, backend.api
+    if int(system.MCE.NumberOfConfigurations) != 1:
+        raise NotImplementedError('This explicit profile defines one fixed focal target for one configuration')
+    wavelengths = system.SystemData.Wavelengths
+    primary = next(i for i in range(1, int(wavelengths.NumberOfWavelengths)+1)
+                   if wavelengths.GetWavelength(i).IsPrimary)
+    kind = api.Editors.MFE.MeritOperandType.EFFL
+    focal = float(system.MFE.GetOperandValue(kind, primary, 0, 0., 0., 0., 0., 0., 0.))
+    if not math.isfinite(focal) or focal == 0:
+        raise ValueError('A finite nonzero nominal effective focal length is required')
+    mfe = system.MFE
+    mfe.RemoveOperandsAt(1, int(mfe.NumberOfOperands))
+    wizard = mfe.SEQOptimizationWizard2
+    wizard.ResetSettings()
+    wizard.Criterion = api.Wizards.CriterionTypes.Spot
+    wizard.Type = api.Wizards.OptimizationTypes.RMS
+    wizard.Reference = api.Wizards.ReferenceTypes.Centroid
+    wizard.UseGaussianQuadrature = True
+    wizard.Rings = 3
+    wizard.Arms = api.Wizards.PupilArmsCount.Arms_6
+    wizard.Obscuration = 0.
+    wizard.UseAllFields = True
+    wizard.UseAllConfigurations = True
+    wizard.AssumeAxialSymmetry = True
+    wizard.IgnoreLateralColor = False
+    wizard.DeleteVignetted = False
+    wizard.UseGlassBoundaryValues = False
+    wizard.UseAirBoundaryValues = False
+    wizard.UseMaximumDistortion = False
+    wizard.AddFavoriteOperands = False
+    wizard.OverallWeight = 1.
+    wizard.StartAt = 1
+    wizard.Apply()
+    for index in range(1, int(mfe.NumberOfOperands)+1):
+        row = mfe.GetOperandAt(index)
+        if row.WeightCell.IsActive and float(row.Weight) != 0:
+            row.Weight = float(row.Weight)/focal**2
+    operand = mfe.AddOperand()
+    operand.ChangeType(kind)
+    operand.GetCellAt(2).IntegerValue = primary
+    operand.Target = focal
+    operand.Weight = 1./focal**2
+    return {'profile': 'spot_focal', 'nominal_focal': focal,
+            'length_scale': abs(focal), 'focal_wavelength': primary,
+            'criterion': 'RMS spot', 'reference': 'native wizard centroid',
+            'rings': 3, 'arms': 6, 'pupil_sampling': 'native Gaussian quadrature',
+            'obscuration': 0., 'ignore_lateral_color': False, 'delete_vignetted': False,
+            'all_fields': True, 'all_configurations': True, 'axial_symmetry': True,
+            'boundary_terms_added': False,
+            'meaning': 'Native spot terms and focal error both use the fixed nominal absolute focal length. Native MF also divides by the sum of active absolute weights. No equality with another engine is assumed.'}
+
+
+def prepare(backend, task, folder):
+    source = Path(task['source']).resolve(strict=True)
+    folder.mkdir()
+    copied = folder/('source'+source.suffix.lower())
+    shutil.copyfile(source, copied)
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    backend.system.LoadFile(str(copied), False)
+    system = backend.system
+    if str(system.Mode) != 'Sequential':
+        raise NotImplementedError('This preparation command reads sequential examples')
+    backend.variables = backend._discover_variables()
+    original_variables = [v.describe() for v in backend.variables]
+    system.MFE.SaveMeritFunction(str(folder/'original.mf'))
+    original = {'variables': original_variables, 'geometry': geometry(system)}
+    save(folder/'original.json', original)
+    profile = task.get('profile', 'existing')
+    if profile == 'spot_focal':
+        definition = spot_focal(backend)
+    elif profile == 'existing':
+        definition = {'profile': 'existing', 'meaning': 'Original merit and variables retained'}
+    else:
+        raise ValueError('Unknown optical problem profile: '+profile)
+    backend.variables = backend._discover_variables()
+    variables = [v.describe() for v in backend.variables]
+    if variables != original_variables:
+        raise ValueError('Problem preparation changed the original variable definition')
+    backend.expected_merit = None
+    backend._merit_rows = None
+    backend.directory = folder
+    description = backend.describe()
+    state = geometry(system)
+    scales = task.get('physical_scales') or physical_scales(variables, state)
+    if len(scales) != len(variables) or not all(math.isfinite(s) and s>0 for s in scales):
+        raise ValueError('Physical scales must match the original variables')
+    save(folder/'physical-scales.json', scales)
+    save(folder/'geometry.json', state)
+    save(folder/'problem.json', description)
+    system.MFE.SaveMeritFunction(str(folder/'initial.mf'))
+    lens = folder/'initial.zos'
+    system.SaveAs(str(lens))
+    wavelengths = system.SystemData.Wavelengths
+    fields = system.SystemData.Fields
+    definition['wavelengths'] = [
+        {'micrometers': float(wavelengths.GetWavelength(i).Wavelength),
+         'weight': float(wavelengths.GetWavelength(i).Weight),
+         'primary': bool(wavelengths.GetWavelength(i).IsPrimary)}
+        for i in range(1, int(wavelengths.NumberOfWavelengths)+1)]
+    definition['fields'] = [
+        {'x': float(fields.GetField(i).X), 'y': float(fields.GetField(i).Y),
+         'weight': float(fields.GetField(i).Weight)}
+        for i in range(1, int(fields.NumberOfFields)+1)]
+    definition['field_type'] = str(fields.GetFieldType())
+    definition['native_active_weight_sum'] = sum(abs(o['weight']) for o in description['operands']
+                                                  if o['active'] and o['weight'] != 0)
+    if hashlib.sha256(source.read_bytes()).hexdigest() != digest:
+        raise RuntimeError('Installed source changed during preparation')
+    result = {**task, 'stage': 'finished', 'source_sha256': digest,
+              'lens': str(lens), 'variable_count': len(variables),
+              'residual_count': description['n_residuals'], 'initial_native_mf': description['merit'],
+              'negative_weight_rows': description['lagrangian_operand_rows'],
+              'physical_scales': str(folder/'physical-scales.json'),
+              'problem': str(folder/'problem.json'), 'definition': definition,
+              'surface_types': dict(Counter(s['type'] for s in state)), 'source_unchanged': True}
+    save(folder/'task.json', result)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--manifest', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--install-dir', type=Path)
+    parser.add_argument('--net-helper', type=Path)
+    args = parser.parse_args()
+    tasks = json.loads(args.manifest.read_text())
+    args.output.mkdir(parents=True, exist_ok=False)
+    result = {'stage': 'running', 'started_utc': datetime.now(timezone.utc).isoformat(), 'tasks': []}
+    backend = None
+    try:
+        backend = ZOSAPIBackend(args.install_dir, args.net_helper)
+        result['engine'] = backend.info()
+        for task in tasks:
+            name = task['id']
+            if Path(name).name != name or name in {'', '.', '..'}:
+                raise ValueError('Task id must be one directory name')
+            try:
+                record = prepare(backend, task, args.output/name)
+            except Exception:
+                record = {**task, 'stage': 'failed', 'error': traceback.format_exc()}
+            result['tasks'].append(record)
+            save(args.output/'result.json', result)
+        result['stage'] = 'finished'
+    finally:
+        if backend is not None:
+            backend.close()
+        result['finished_utc'] = datetime.now(timezone.utc).isoformat()
+        save(args.output/'result.json', result)
+
+
+if __name__ == '__main__':
+    main()

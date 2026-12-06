@@ -1,0 +1,67 @@
+# Copied native optical problems
+
+`experiments/prepare_native_problems.py` runs in the Windows environment that
+provides ZOS-API. It loads copied designs, preserves their independent variables
+and solves, and saves a prepared lens, native merit definition, geometry,
+physical finite-difference scales and task metadata. Source files are retained.
+Vendor examples and their prescriptions are not distributed by this repository.
+
+A manifest is a JSON list. `source` names an existing lens on that worker:
+
+```json
+[
+  {"id":"doublet-original", "family":"doublet", "source":"D:/lenses/Doublet.zmx", "profile":"existing"},
+  {"id":"cooke-spot", "family":"triplet", "source":"D:/lenses/Cooke.zmx", "profile":"spot_focal"}
+]
+```
+
+```sh
+python experiments/prepare_native_problems.py --manifest problems.json --output prepared
+```
+
+`--install-dir` and `--net-helper` select a particular installed engine when
+needed. Each output directory contains `initial.zos`, `initial.mf`, `problem.json`,
+`geometry.json`, `physical-scales.json` and `task.json`. The original variable
+definition and merit export are retained separately. Failed preparations remain
+in the aggregate result and do not prevent independent tasks from being read.
+
+`existing` keeps the entire original optimization problem. A lens needs both
+continuous variables and nonzero merit weights to define an optimization task;
+an installed optical example with neither is still a useful seed design.
+
+`spot_focal` explicitly creates a different problem for a one-configuration,
+centered imaging seed. It keeps its original variables, fields, wavelengths,
+aperture and solves. The native sequential wizard builds RMS spot terms about
+its centroid, using three Gaussian-quadrature rings and six arms, all fields,
+the existing wavelength weights, axial symmetry, no ignored lateral color,
+no deleted vignetted rays and zero pupil obscuration. No manufacturing boundary
+or distortion terms are silently added.
+
+Let `f0` be the nominal primary-wavelength effective focal length and `w_i`
+the wizard's spot weights. The unnormalized squared objective is
+
+```
+sum_i w_i * (spot_term_i / abs(f0))**2 + ((EFFL - f0) / abs(f0))**2.
+```
+
+The focal target and normalization remain fixed at preparation. OpticStudio's
+displayed MF additionally divides the weighted sum by the sum of absolute
+weights; the metadata records that sum. Thus the dimensionless cost is
+`0.5 * native_MF**2 * native_active_weight_sum`. Native Automatic DLS and the
+independent optimizer must use this identical saved MFE. This is an explicit
+image-quality problem, not a complete manufacturability specification.
+
+The [native wizard](https://developer.synopsys.com/docs/zemax-opticstudio-zos-api-2026-r1/reference/interface_z_o_s_a_p_i_1_1_wizards_1_1_i_s_e_q_optimization_wizard2.md)
+owns ray sampling and centroid semantics. An open engine may use different
+pupil nodes, vignetting, reference centroids or wavelength weighting even when
+the high-level purpose is similar. Cross-engine merit numbers are not treated
+as interchangeable; exported native operands and the actual task conditions
+remain available for direct comparison.
+
+For supported single-configuration LDE variables, the initial clear radius
+`a` gives curvature scale `1/a`, spacing scale `a`, conic scale `1`, and even
+asphere coefficient scale `a**(1-p)` for radial power `p`. Changing length units
+changes these scales with their physical dimensions. Explicit `physical_scales`
+in the task can describe other variable families; arbitrary coefficient scales
+are not inferred for unsupported dependencies. These scales choose derivative
+intervals. They do not themselves provide a full-rank asphere basis transform.
