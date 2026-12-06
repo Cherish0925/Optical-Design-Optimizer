@@ -161,7 +161,10 @@ def continuation(task, state, fd_state, action, cap, directory):
     return result
 
 
-def collect(task, output, thresholds=(64, 128, 256, 512), acquisition_cap=640, branch_cap=160):
+def collect(task, output, thresholds=(64, 128, 256, 512), acquisition_cap=640, branch_cap=160,
+            frozen_policy=None):
+    if frozen_policy is not None and frozen_policy["feature_names"] != FEATURE_NAMES:
+        raise ValueError("The frozen policy must use the recorded state feature definition")
     output.mkdir(parents=True, exist_ok=False)
     (output / "task.json").write_text(json.dumps(task, indent=2) + "\n")
     evaluator, difference, penalties = environment(task, acquisition_cap)
@@ -187,6 +190,11 @@ def collect(task, output, thresholds=(64, 128, 256, 512), acquisition_cap=640, b
                 "acquisition_calls": calls, "acquisition_seconds": perf_counter()-started,
                 "iteration": iteration, "mf": float(np.linalg.norm(state.residual)),
                 "features": features(state, difference, rows[-1], age, calls, branch_cap)}
+        if frozen_policy is not None:
+            from fit_refresh_decision import predict
+            value = predict(frozen_policy["model"], info["features"])
+            info["frozen_policy"] = {"predicted_log_refresh_value": value,
+                                     "choice": "refresh" if value > 0 else "reuse"}
         fd_state = difference.snapshot()
         save_state(output / f"state-{index}", state, fd_state, info)
         snapshots.append((state, fd_state, info))
@@ -240,8 +248,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--policy", type=Path, help="Already fitted model; records its choice before either continuation")
     args = parser.parse_args()
-    result = collect(json.loads(args.task.read_text()), args.output)
+    result = collect(json.loads(args.task.read_text()), args.output,
+                     frozen_policy=json.loads(args.policy.read_text()) if args.policy else None)
     print(json.dumps({key: result[key] for key in ("acquisition_status", "requested_states", "total_forward_calls")}))
 
 
