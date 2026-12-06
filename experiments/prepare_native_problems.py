@@ -35,13 +35,22 @@ def geometry(system):
     for number in range(int(system.LDE.NumberOfSurfaces)):
         surface = system.LDE.GetSurfaceAt(number)
         radius = float(surface.Radius)
-        result.append({
+        entry = {
             'surface': number, 'type': str(surface.Type), 'material': str(surface.Material),
             'radius': finite(radius), 'curvature': 0. if math.isinf(radius) else 1./radius,
             'thickness': finite(surface.Thickness), 'semi_diameter': finite(surface.SemiDiameter),
             'conic': finite(surface.Conic), 'radius_solve': str(surface.RadiusCell.Solve),
             'thickness_solve': str(surface.ThicknessCell.Solve),
-        })
+        }
+        if entry['type'] == 'Binary3':
+            entry['phase_zones'] = {
+                'boundary_radius': finite(surface.GetCellAt(14).DoubleValue),
+                'outer_normalization_radius': finite(surface.GetCellAt(15).DoubleValue),
+                'inner_diffraction_order': finite(surface.GetCellAt(16).DoubleValue),
+                'outer_diffraction_order': finite(surface.GetCellAt(17).DoubleValue),
+                'break_at_boundary': finite(surface.GetCellAt(19).DoubleValue),
+            }
+        result.append(entry)
     return result
 
 
@@ -70,6 +79,9 @@ def configured_geometry(backend):
             status = system.UpdateStatus()
             snapshots.append({'configuration': configuration,
                               'native_status': str(status) if status else None,
+                              'system_aperture': {
+                                  'type': str(system.SystemData.Aperture.ApertureType),
+                                  'value': finite(system.SystemData.Aperture.ApertureValue)},
                               'surfaces': geometry(system)})
     finally:
         mce.SetCurrentConfiguration(original)
@@ -85,11 +97,17 @@ def physical_scales(variables, surfaces, configured=None):
             raise NotImplementedError('Supply physical scales for '+variable['id'])
         if parts[0] == 'MCE' and configured is not None:
             owner = configured['mce'][int(parts[1])]
-            if owner['type'] != 'THIC':
-                raise NotImplementedError('Supply physical scales for '+variable['id'])
             snapshot = next(c for c in configured['configurations']
                             if c['configuration'] == int(parts[2]))
-            aperture = snapshot['surfaces'][owner['parameters'][0]]['semi_diameter']
+            if owner['type'] == 'THIC':
+                aperture = snapshot['surfaces'][owner['parameters'][0]]['semi_diameter']
+            elif owner['type'] == 'APER':
+                system_aperture = snapshot['system_aperture']
+                if system_aperture['type'] not in {'EntrancePupilDiameter', 'FloatByStopSize'}:
+                    raise NotImplementedError('Supply physical scales for '+variable['id'])
+                aperture = system_aperture['value']
+            else:
+                raise NotImplementedError('Supply physical scales for '+variable['id'])
             if aperture is None or not math.isfinite(aperture) or aperture <= 0:
                 raise ValueError('A positive initial aperture is required for '+variable['id'])
             scales.append(aperture)
@@ -112,6 +130,19 @@ def physical_scales(variables, surfaces, configured=None):
         elif surface['type'] == 'EvenAspheric' and column >= 12:
             power = 2*(column-11)
             scale = aperture**(1-power)
+        elif surface['type'] == 'Binary3':
+            # R2 and both zone radii are lengths; k2 is dimensionless.
+            # Polynomial groups are alpha1,beta1,alpha2,beta2. Alpha multiplies
+            # r**(2k); beta is phase in normalized radius, independent of length units.
+            if column in {12, 14, 15}:
+                scale = aperture
+            elif column == 13:
+                scale = 1.
+            elif column >= 25:
+                power = 2*((column-25)//4+1)
+                scale = aperture**(1-power) if (column-25) % 2 == 0 else 1.
+            else:
+                raise NotImplementedError('Supply physical scales for '+variable['id'])
         else:
             raise NotImplementedError('Supply physical scales for '+variable['id'])
         if not math.isfinite(scale) or scale <= 0:

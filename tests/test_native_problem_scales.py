@@ -54,3 +54,30 @@ def test_shared_shape_and_configuration_owned_spacing_use_their_apertures():
     configurations['mce'][0]['type'] = 'PRAM'
     with pytest.raises(NotImplementedError):
         module.physical_scales(variables, configurations['configurations'][0]['surfaces'], configurations)
+
+
+def test_binary_phase_and_sag_keep_distinct_length_dimensions():
+    # R2, k2, A1, A2, then inner/outer sag and phase powers 2 and 4.
+    columns = [12, 13, 14, 15, 25, 26, 27, 28, 29, 30, 31, 32]
+    variables = [{'id': f'LDE:0:{column}', 'coordinate': 'cell'} for column in columns]
+    original = np.array(module.physical_scales(variables, [{'semi_diameter': 2.3, 'type': 'Binary3'}]))
+    factor = 1000.
+    converted = np.array(module.physical_scales(variables, [{'semi_diameter': 2.3*factor, 'type': 'Binary3'}]))
+    dimensions = np.array([1, 0, 1, 1, -1, 0, -1, 0, -3, 0, -3, 0])
+    np.testing.assert_allclose(converted, original*factor**dimensions, rtol=2e-15)
+    # A unit coefficient displacement has one aperture of sag, or one radian
+    # of normalized phase coefficient, for either zone and polynomial order.
+    np.testing.assert_allclose(original[[4, 6, 8, 10]]*2.3**np.array([2, 2, 4, 4]), 2.3)
+    np.testing.assert_array_equal(original[[5, 7, 9, 11]], np.ones(4))
+
+
+def test_system_aperture_owner_retains_its_native_meaning():
+    configured = {'mce': [{'type': 'APER', 'parameters': [0, 0, 0]}],
+                  'configurations': [
+                      {'configuration': 1, 'system_aperture': {'type': 'EntrancePupilDiameter', 'value': 3.}},
+                      {'configuration': 2, 'system_aperture': {'type': 'FloatByStopSize', 'value': 2.}}]}
+    variables = [{'id': 'MCE:0:1', 'coordinate': 'cell'}, {'id': 'MCE:0:2', 'coordinate': 'cell'}]
+    np.testing.assert_array_equal(module.physical_scales(variables, [], configured), [3., 2.])
+    configured['configurations'][1]['system_aperture']['type'] = 'ObjectSpaceNA'
+    with pytest.raises(NotImplementedError):
+        module.physical_scales(variables, [], configured)

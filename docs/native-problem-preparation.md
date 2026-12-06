@@ -63,11 +63,25 @@ For supported LDE variables, the largest initial clear radius across configurati
 asphere coefficient scale `a**(1-p)` for radial power `p`. Changing length units
 changes these scales with their physical dimensions. An MCE `THIC` variable uses
 its actual operand's surface and configuration aperture for its spacing scale.
-The configuration ownership, cell solves and per-configuration surface geometry
-are saved in `configured-geometry.json`. Explicit `physical_scales`
+An MCE `APER` variable uses its initial system aperture value when the native
+type is entrance-pupil diameter or float-by-stop-size; these are lengths.
+Configuration ownership, cell solves, system aperture type/value and
+per-configuration surface geometry are saved in `configured-geometry.json`.
+Explicit `physical_scales`
 in the task can describe other variable families; arbitrary coefficient scales
 are not inferred for unsupported dependencies. These scales choose derivative
 intervals. They do not themselves provide a full-rank asphere basis transform.
+
+For a native [Binary 3 surface](https://ansyshelp.ansys.com/public/Views/Secured/Zemax/v261/en/OpticStudio_User_Guide/OpticStudio_Help/topics/Binary_3.html),
+the outer radius and zone radii use scale `a`, and conic parameters use `1`.
+Sag coefficients multiplying `r**p` use `a**(1-p)` in either zone. Phase
+coefficients multiply a normalized radius and use one radian as their natural
+coefficient scale. Diffraction order multiplies the resulting phase; it is
+retained as part of the original surface. The inner zone boundary is also its
+phase normalization radius, while the outer phase uses a separate normalization
+radius. Their original values, orders and boundary continuity setting are saved.
+Moving a boundary can therefore change both ray-zone membership and normalized
+phase; the preparation retains these native dependencies and the original merit.
 
 ## Running a serial campaign
 
