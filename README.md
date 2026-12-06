@@ -38,12 +38,18 @@ earlier accepted prefixes; it does not establish general superiority.
 The [native curvature study](docs/aggregate-residual-curvature.md) identifies
 geometry lost by RMS aggregation. Preserving the same merit while exposing
 signed wavefront components reduces a measured local-model error from 69.6%
-to 0.425%. Complete original-start comparisons lower MF by 32.17% against
-the matched aggregate solver with derivative reuse and 14.36% with fresh
-derivatives. The best still finishes 29.71% above native DLS at ten times
-its duration; the component implementation remains experimental.
+to 0.425%. Complete original-start component runs improve on aggregate runs
+under both derivative policies, but a measured retained-row precision difference
+also affects these trajectories. The best component variants still lose to
+native DLS at ten times its duration; the implementation remains experimental.
 A cheaper derivative-secant approximation improves Mirror but regresses on
 zoom transfer, so it remains optional.
+
+A [fixed model-agreement control](docs/native-model-agreement.md) improves
+three native-sample controls by 0.20–4.11% while retaining the zoom2 native win.
+Grid GRIN and Mirror still lose to native DLS. This tests a standard acceptance
+rule and its interaction with the existing solver, without a threshold sweep
+or a claim of a new algorithm.
 
 Damped least squares / Levenberg–Marquardt is the reference family, not a predetermined final answer. The short equation
 

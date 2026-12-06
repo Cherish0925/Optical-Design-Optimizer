@@ -20,13 +20,23 @@ campaigns below are earlier supporting experiments.
 
 The [native curvature study](aggregate-residual-curvature.md) recovers signed
 wavefront components while preserving Mirror's original MF. Four original-start
-trajectories distinguish representation from derivative policy: components
-improve the matched aggregate solver by 32.17% with reuse and 14.36% with fresh
-Jacobians, but every arm remains worse than native DLS. One augmented calculation
+trajectories cross representation and derivative policy: component runs improve
+by 32.17% with reuse and 14.36% with fresh Jacobians, but retained-row precision
+also differs between representations. The full gains cannot be attributed to
+representation alone, and every arm remains worse than native DLS. One augmented calculation
 per request removes the earlier duplicate native evaluation; setup and final
 original-editor verification remain separately counted. The cheaper structured
 derivative-secant route improves Mirror but regresses on the complete zoom2
 problem. None of these experimental changes is a default general improvement.
+
+The [fixed model-agreement control](native-model-agreement.md) completes three
+matched original-start pairs with identical initial x, residual, Jacobian and
+finite-difference intervals. Raising the existing acceptance ratio to 0.1
+improves Grid GRIN, Mirror and zoom2 controls; only zoom2 beats native DLS.
+The option remains experimental. Four additional original OPDX-component
+problems give practical native ties. Three start almost at their endpoints;
+Binocular supplies useful descent and takes fewer calls with its native
+components than with a deliberately norm-compressed control.
 
 ## Earlier open-engine comparisons
 

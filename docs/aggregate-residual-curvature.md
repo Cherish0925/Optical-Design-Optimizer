@@ -207,11 +207,16 @@ prefixes are in [the four-arm record](data/native-rms-components-20261206.json).
 | Components | Fresh after each accepted step | 0.722109712497 | 375 | 34 | 34 / 34 |
 
 Components lower MF by 32.17% with reuse and 14.36% with fresh derivatives.
-The improvement therefore occurs under both derivative policies; it cannot be
-explained solely by refreshing a poor aggregate Jacobian. Reuse remains better
-at this time allowance and affords many more accepted moves. The four arms
-follow different paths, so this comparison does not isolate the benefit of a
-single refresh at a shared later state. All four still lose to native DLS;
+The improvement occurs under both derivative policies. Subsequent saved-state
+analysis also finds a precision factor: aggregate arms read the original five
+EFFL residuals from the 13-digit bulk export, whereas component arms originally
+read them through the full-precision API. Their maximum initial residual
+difference is `6.56e-12`, and maximum Jacobian-entry difference is `1.87e-5`.
+All four reuse their native reference without resetting; this difference is
+in readout precision. The reported full-trajectory gains therefore cannot be
+assigned solely to component representation. Reuse remains better at this time
+allowance and affords many more accepted moves. The arms follow different paths,
+so they also do not isolate a single refresh at a shared later state. All four still lose to native DLS;
 the best component result is 29.71% above native, despite ten times the time.
 
 Each component request now uses one augmented native merit calculation.
@@ -237,4 +242,34 @@ Cold application/component preparation takes 43–113 seconds across these runs
 and remains separately reported. The timed table assumes an opened evaluator;
 it does not claim a faster complete cold task. The supported component definition
 and work accounting are documented in [the adapter description](native-rms-components.md).
-Cross-structure and polychromatic transfer remain open experiments.
+
+## Readout precision and component transfer
+
+The optional all-bulk component path gives the same initial retained EFFL
+residuals and Jacobian rows as the aggregate path. A separate matched API/bulk
+component pair reaches strict in-budget MF 0.472768681508 / 0.463701188748 with
+373 / 568 full-run native evaluations. Mean worker evaluation time falls from
+53.22 to 34.30 milliseconds. The bulk endpoint remains 26.85% above native DLS.
+Its shared early points begin to diverge at call 12; the 1.918% final improvement
+combines precision and timing effects. The all-bulk path is explicitly optional.
+
+Four original installed problems already expose OPDX components. Their native
+component representation and a deliberately group-norm-compressed control use
+the same original native merit, variables and initial bulk precision. All four
+finish within a relative `1e-6` of native DLS. Doubly telecentric, Maksutov and
+Schmidt start almost at those endpoints and offer little evidence about useful
+optimization. Binocular starts at 0.000230383059423 and reaches
+0.000213172568565 with 25 optimization forwards in 0.805 seconds. Compression
+requires 82 forwards and 2.477 seconds for a practical tie; native DLS reaches
+0.000213172567840 in 0.507 seconds. Final native checks are additional, one per
+arm. The component representation avoids work relative to this compressed
+control but does not beat native DLS.
+
+The finite-difference derivative of a group norm need not equal the chain rule
+applied to finite-difference component derivatives. This distinction matters
+when a nearly zero group changes substantially over the interval. Claims about
+positive-semidefinite missing Gauss–Newton curvature apply to exact derivatives;
+finite-interval comparisons also need to measure derivative error. Full scalar
+records, initial precision comparisons and failed earlier adapter attempts are
+retained in [the component data](data/native-rms-components-20261206.json).
+Polychromatic RWCE expansion and broad performance gains remain unestablished.
