@@ -1081,6 +1081,33 @@
       "DoubleGauss 5 degree",
       "Aspherical wedge",
       "Polychromatic Cooke"
-    ]
+    ],
+    "initial_derivative_diagnostic": {
+      "source": "Saved initial residuals, forward differences and unchanged physical scales; no new optical calls",
+      "relation": "The exact norm chain derivative is u^T Jq. A finite difference of the norm also includes finite-interval curvature.",
+      "cases": [
+        {
+          "case": "double_telecentric",
+          "finite_difference_vs_chain_relative_frobenius": 0.00024263478137253689,
+          "max_group_component_change_over_center_norm": 0.007586244925702596
+        },
+        {
+          "case": "binocular",
+          "finite_difference_vs_chain_relative_frobenius": 7.508132583958793e-05,
+          "max_group_component_change_over_center_norm": 0.008732714489947288
+        },
+        {
+          "case": "maksutov",
+          "finite_difference_vs_chain_relative_frobenius": 0.9017691883606265,
+          "max_group_component_change_over_center_norm": 23.150524397539087
+        },
+        {
+          "case": "schmidt",
+          "finite_difference_vs_chain_relative_frobenius": 0.02808771648700041,
+          "max_group_component_change_over_center_norm": 0.020359909007603424
+        }
+      ],
+      "limitation": "In Maksutov one component-group change over the initial requested interval is 23.15 times its center norm. Its finite-difference compressed Jacobian differs by 90.18% from the chain derivative formed from the measured component Jacobian. Differences between these measured GN matrices therefore include finite-interval effects, not solely the exact-derivative positive semidefinite information loss."
+    }
   }
 }
