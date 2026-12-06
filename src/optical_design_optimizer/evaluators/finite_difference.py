@@ -18,11 +18,14 @@ class FiniteDifferenceOptions:
     ``forward-first`` uses one extra point per free column. The existing
     ``forward`` method retains its two-point, second-order one-sided stencil
     where room permits; ``central`` uses that stencil at a one-sided bound.
+    Optional response-scaled intervals can override the geometric minimum
+    after the first measured Jacobian; see ``FiniteDifferenceLeastSquares``.
     """
 
     method: str = "central"
     relative_step: float | None = None
     minimum_step: float = 1.0e-12
+    response_scaled: bool = False
 
     def validate(self) -> None:
         if self.method not in {"central", "forward", "forward-first"}:
@@ -43,6 +46,14 @@ class FiniteDifferenceLeastSquares:
     ``step_scale[i]`` has the units of ``x[i]``. Supplying it requests steps
     ``s[i] * max(minimum_step, relative_step * max(1, abs(x[i] / s[i])))``.
     The returned Jacobian is always with respect to the original ``x``.
+
+    Experimental ``response_scaled`` intervals use the current primary
+    residual norm and column norms from the previous completed numerical
+    Jacobian. ``primary_residual_count`` selects a leading block, excluding
+    appended auxiliary observations; by default all rows are primary.
+    The first Jacobian uses the ordinary geometric intervals. No additional
+    residual evaluations are needed, and solver-side Jacobian updates cannot
+    change the retained column norms.
     """
 
     def __init__(
@@ -50,6 +61,8 @@ class FiniteDifferenceLeastSquares:
         evaluator: ResidualEvaluator,
         options: FiniteDifferenceOptions | None = None,
         step_scale: Array | None = None,
+        *,
+        primary_residual_count: int | None = None,
     ) -> None:
         self._evaluator = evaluator
         self._options = options or FiniteDifferenceOptions()
@@ -65,6 +78,15 @@ class FiniteDifferenceLeastSquares:
             if np.any(~np.isfinite(scale)) or np.any(scale <= 0.0):
                 raise ValueError("step_scale must be finite and positive")
             self._step_scale = scale.copy()
+        if primary_residual_count is not None and (
+            isinstance(primary_residual_count, bool)
+            or not isinstance(primary_residual_count, (int, np.integer))
+            or primary_residual_count <= 0
+        ):
+            raise ValueError("primary_residual_count must be a positive integer")
+        self._primary_residual_count = primary_residual_count
+        self._response_column_norms: Array | None = None
+        self._last_requested_steps: Array | None = None
         self._work = EvaluationWork()
         self._cached_x: Array | None = None
         self._cached_residual: Array | None = None
@@ -81,16 +103,34 @@ class FiniteDifferenceLeastSquares:
     def work(self) -> EvaluationWork:
         return self._work
 
+    @property
+    def last_requested_steps(self) -> Array | None:
+        """Last requested absolute intervals, before bounds and rounding."""
+        return None if self._last_requested_steps is None else self._last_requested_steps.copy()
+
     def residual(self, x: Array) -> Array:
         value = self._call_residual(np.asarray(x, dtype=float))
         self._cached_x = np.asarray(x, dtype=float).copy()
         self._cached_residual = value.copy()
         return value
 
-    def jacobian(self, x: Array) -> Array:
+    def jacobian(self, x: Array, *, absolute_steps: Array | None = None) -> Array:
+        """Differentiate with optional explicit absolute intervals in ``x``.
+
+        Explicit intervals override the geometric and response rules, including
+        ``minimum_step``. They must be finite and nonnegative; zero (including
+        an underflowed request) uses the nearest representable bounded points.
+        The stencil always divides by its actual point separations.
+        """
         x = np.asarray(x, dtype=float)
         if x.shape != (self._n_variables,):
             raise ValueError("x must have shape (n,)")
+        if absolute_steps is not None:
+            absolute_steps = np.asarray(absolute_steps, dtype=float)
+            if absolute_steps.shape != (self._n_variables,):
+                raise ValueError("absolute_steps must have shape (n,)")
+            if np.any(~np.isfinite(absolute_steps)) or np.any(absolute_steps < 0.0):
+                raise ValueError("absolute_steps must be finite and nonnegative")
 
         self._work = EvaluationWork(
             residual_evaluations=self._work.residual_evaluations,
@@ -107,6 +147,9 @@ class FiniteDifferenceLeastSquares:
             self._cached_x = x.copy()
             self._cached_residual = centre.copy()
 
+        if self._primary_residual_count is not None and self._primary_residual_count > centre.size:
+            raise ValueError("primary_residual_count exceeds the residual size")
+        primary = slice(None, self._primary_residual_count)
         jacobian = np.zeros((centre.size, self._n_variables), dtype=float)
         eps = np.finfo(float).eps
         default_relative = (
@@ -115,14 +158,27 @@ class FiniteDifferenceLeastSquares:
             else np.sqrt(eps)
         )
         relative = self._options.relative_step or default_relative
+        scale = np.ones(self._n_variables) if self._step_scale is None else self._step_scale
+        natural = np.maximum(np.abs(x), scale)
+        requested_steps = np.maximum(self._options.minimum_step * scale, relative * natural)
+        if absolute_steps is not None:
+            requested_steps = absolute_steps.copy()
+        elif self._options.response_scaled and self._response_column_norms is not None:
+            # hypot avoids squaring overflow/underflow under a uniform change
+            # of residual units. Zero residuals or columns retain geometric h.
+            residual_norm = float(np.hypot.reduce(centre[primary], initial=0.0))
+            nonzero = self._response_column_norms > 0.0
+            if residual_norm > 0.0:
+                with np.errstate(over="ignore", under="ignore"):
+                    response_length = residual_norm / self._response_column_norms[nonzero]
+                    requested_steps[nonzero] = relative * np.minimum(natural[nonzero], response_length)
+        self._last_requested_steps = requested_steps.copy()
 
         for index in range(self._n_variables):
             if self._bounds.lower[index] == self._bounds.upper[index]:
                 continue
 
-            scale = 1.0 if self._step_scale is None else float(self._step_scale[index])
-            natural = max(abs(float(x[index])), scale)
-            requested = max(self._options.minimum_step * scale, relative * natural)
+            requested = float(requested_steps[index])
             forward_room = float(self._bounds.upper[index] - x[index])
             backward_room = float(x[index] - self._bounds.lower[index])
 
@@ -173,6 +229,10 @@ class FiniteDifferenceLeastSquares:
 
         if not np.all(np.isfinite(jacobian)):
             raise FloatingPointError("finite-difference jacobian is non-finite")
+        if self._options.response_scaled:
+            # Save measured response before returning J: a solver may modify
+            # its matrix in place (for example with a secant update).
+            self._response_column_norms = np.hypot.reduce(jacobian[primary], axis=0, initial=0.0)
         return jacobian
 
     @staticmethod

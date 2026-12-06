@@ -34,13 +34,14 @@ class AnalyticBackend:
                          for i, v in enumerate(np.sqrt(2)*np.array([self.x[0]-2, 2*(self.x[1]+1)]))],
             "capabilities": {"unconstrained_baseline_comparable": True}}
 
-    def evaluate(self, x, **_):
+    def evaluate(self, x, observation_rows=None, **_):
         if len(x) != 2 or not np.all(np.isfinite(x)):
             raise ValueError("Expected two finite coordinates")
         self.x = np.array(x, dtype=float)
         r = np.array([self.x[0] - 2, 2 * (self.x[1] + 1)])
         return {"merit": float(np.linalg.norm(r)), "objective": float(r @ r / 2),
                 "residual": r.tolist(), "jacobian": None,
+                "observations": [float(np.sqrt(2)*r[row-1]) for row in (observation_rows or [])],
                 "work": {"residual_evaluations": 1, "native_jacobian_evaluations": 0},
                 "timing": {"residual_seconds": 0.001, "jacobian_seconds": 0., "total_seconds": 0.001}}
 

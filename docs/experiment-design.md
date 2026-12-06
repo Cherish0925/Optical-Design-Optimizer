@@ -64,6 +64,55 @@ asphere representation. In particular, `paired_retracted.py`'s fallback
 provide `--step-scale-file` for such cases. Customer-specific scales still need
 to be derived from readable lens definitions and verified against the evaluator.
 
+### Experimental local-response intervals
+
+`FiniteDifferenceOptions(response_scaled=True)` optionally shortens intervals
+after the first ordinary numerical Jacobian. In the current coordinates `q`,
+with physical scales `s` and the method's relative step `eta`, it requests
+
+```
+h[j] = eta * min(max(abs(q[j]), s[j]),
+                 norm(r_primary(q)) / norm(J_previous_fresh_primary[:, j]))
+```
+
+`J_previous_fresh` is the previous completed measured Jacobian, which can be
+from a different point. Its column norms are retained before returning the
+matrix to the solver, so secant updates cannot enter this rule. The numerator
+uses the current centre residual through the existing cache. A zero primary
+residual norm or zero measured column retains the ordinary geometric interval.
+This adds no centre or side evaluations to the chosen difference stencil.
+
+`primary_residual_count=m` selects the leading `m` residual rows for **both**
+norms; omitted means every row. Callers appending auxiliary observations must
+exclude them explicitly. In `paired_retracted.py`, `--fd-response-scaled` does
+this using the original native residual count, including weighted constraint
+rows, before any observations are appended. With `--coordinates`, the rule
+and recorded intervals are in the supplied solver coordinates. It does not
+change native variables, weights, constraints or trial acceptance.
+
+The response interval overrides `minimum_step`; that geometric minimum could
+otherwise erase the intended shortening. The generic `jacobian(x,
+absolute_steps=h)` API similarly accepts finite nonnegative absolute intervals
+and overrides both automatic rules. Bounds may shorten them and floating-point
+spacing may enlarge them. A zero/underflowed request uses the nearest bounded
+representable neighbours, and every stencil uses the actual separations.
+`last_requested_steps` exposes a copy of the pre-bound, pre-rounding intervals.
+The experiment saves this vector as `finite_difference_steps` in its initial
+and last model NPZ files, together with `finite_difference_primary_residual_count`.
+
+Under positive diagonal variable-unit changes, scaling `q`, `s` and bounds
+together scales these intervals by the same factors. Uniform nonzero residual
+scaling cancels between numerator and denominator. General rotations, changing
+relative weights and adding residual rows need not preserve the rule. Physical
+scales are still caller inputs; the first Jacobian is not corrected in place.
+
+This is an experimental local-response scaling heuristic, not a noise-optimal
+difference formula or new optimization theory. A stale or aliased previous
+Jacobian can misestimate the interval; near a zero residual, small differences
+can be dominated by evaluation noise or export precision. No error estimator,
+step search, extra probes or convergence guarantee is implied. Defaults remain
+unchanged, and optical improvement requires a separate native comparison.
+
 ## Three stages
 
 ### 1. Evaluator fidelity

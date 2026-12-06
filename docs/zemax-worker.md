@@ -99,6 +99,10 @@ room permits. Central differences remain second order, including their
 one-sided boundary fallback. A caller can choose a larger first-order step
 when evaluator precision requires it.
 With `--coordinates`, the relative step is applied in those supplied coordinates.
+The experimental `paired_retracted.py --fd-response-scaled` option shortens
+subsequent intervals using the current native residual norm and the previous
+measured Jacobian's column norms. Appended observations are excluded. The first
+Jacobian and default behavior are unchanged; see the [formula and limitations](experiment-design.md#experimental-local-response-intervals).
 
 ## Variable assignment and timing
 

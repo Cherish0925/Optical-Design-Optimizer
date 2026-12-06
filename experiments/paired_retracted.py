@@ -28,6 +28,8 @@ def main():
     parser.add_argument("--fd-method", choices=("central", "forward", "forward-first"), default="central")
     parser.add_argument("--fd-relative-step", type=float,
                         help="Override the finite-difference method's default relative step")
+    parser.add_argument("--fd-response-scaled", action="store_true",
+                        help="Experimentally shorten intervals using the previous measured primary Jacobian")
     parser.add_argument("--coordinates", type=Path,
                         help="NPZ containing a full-dimensional offset, scale, factor and variable_ids")
     parser.add_argument("--penalties", "--center-penalties", dest="penalties", type=Path)
@@ -42,7 +44,8 @@ def main():
     args = parser.parse_args()
     if args.coordinates and args.step_scale_file:
         parser.error("--coordinates uses dimensionless difference scales; omit --step-scale-file")
-    difference_options = FiniteDifferenceOptions(method=args.fd_method, relative_step=args.fd_relative_step)
+    difference_options = FiniteDifferenceOptions(method=args.fd_method, relative_step=args.fd_relative_step,
+                                                response_scaled=args.fd_response_scaled)
     difference_options.validate()
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"lens": args.lens, "status": "starting", "finite_difference": asdict(difference_options)}
@@ -138,8 +141,11 @@ def main():
                 def jacobian(self, x):
                     J = super().jacobian(x)
                     name = "initial-model.npz" if self.count == 0 else "last-model.npz"
+                    intervals = {"finite_difference_steps": self.last_requested_steps,
+                                 "finite_difference_primary_residual_count": len(active)}
                     if coordinates is None:
-                        np.savez(args.output/name, x=x, residual=self._cached_residual, jacobian=J)
+                        np.savez(args.output/name, x=x, residual=self._cached_residual, jacobian=J,
+                                 **intervals)
                     else:
                         # Preserve the existing physical-model file contract,
                         # while retaining the directly measured coordinate J.
@@ -147,11 +153,12 @@ def main():
                                  jacobian=(J @ coordinates.factor)/coordinates.scale,
                                  coordinate_x=x, coordinate_jacobian=J,
                                  coordinate_offset=coordinates.offset, coordinate_scale=coordinates.scale,
-                                 coordinate_factor=coordinates.factor)
+                                 coordinate_factor=coordinates.factor, **intervals)
                     self.count += 1
                     return J
 
-            differenced = Derivatives(evaluator, difference_options, step_scale=scales)
+            differenced = Derivatives(evaluator, difference_options, step_scale=scales,
+                                     primary_residual_count=len(active))
             options = Options(iterations=args.iterations, evaluations=args.evaluations, damping=args.damping,
                               jacobian_policy=args.jacobian_policy, seconds=args.seconds,
                               residual_curvature=args.residual_curvature,
