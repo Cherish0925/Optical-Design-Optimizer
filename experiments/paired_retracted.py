@@ -20,6 +20,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--command-file", type=Path, required=True)
     parser.add_argument("--iterations", type=int, default=80)
+    parser.add_argument("--evaluations", type=int, default=2500,
+                        help="Primitive residual-evaluation allowance, including finite differences")
     parser.add_argument("--damping", type=float, default=1e-3)
     parser.add_argument("--jacobian-policy", choices=("exact", "secant"), default="exact")
     parser.add_argument("--step-scale-file", type=Path)
@@ -140,7 +142,7 @@ def main():
                     return J
 
             differenced = Derivatives(evaluator, step_scale=scales)
-            options = Options(iterations=args.iterations, damping=args.damping,
+            options = Options(iterations=args.iterations, evaluations=args.evaluations, damping=args.damping,
                               jacobian_policy=args.jacobian_policy, seconds=args.seconds,
                               residual_curvature=args.residual_curvature)
             report["options"] = asdict(options)
