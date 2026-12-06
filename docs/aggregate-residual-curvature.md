@@ -74,3 +74,95 @@ objective. Native comparisons determine whether this approximation transfers
 to optical problems. Long intervals between measured Jacobians, derivative
 noise, changing residual weights and negative curvature can make it inaccurate;
 the analytic example alone establishes no native performance advantage.
+
+## Native outcomes
+
+The fixed derivative-secant prototype `78f8aa1` completes comparisons on three
+original OpticStudio 26.1.0 samples. Each pair retains its native problem and
+reference. Values below are the accepted incumbents within ten times native
+Automatic DLS time; end-of-call returns outside that allowance are separate.
+`J` counts measured finite-difference sweeps, whose forwards are included in
+the evaluation count. The data are in
+[derivative-secant.json](data/native-curvature-20261206/derivative-secant.json).
+
+| Problem and derivative policy | Original model MF | Derivative-secant MF | Native DLS MF | Original / candidate forwards | Original / candidate J |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mirror, reused derivatives | 0.583864542256 | 0.542548822356 | 0.365555800531 | 736 / 585 | 39 / 27 |
+| Mirror, measured each accepted step | 0.875586511533 | 0.754825495223 | 0.365555800531 | 601 / 568 | 54 / 50 |
+| sc_zoom2, original composite geometry | 0.030951444497 | 0.034708394725 | 0.032147795166 | 2926 / 2897 | 82 / 64 |
+| Grid GRIN, reused derivatives | 0.996455653978 | 0.996455653931 | 0.980699029370 | 108 / 100 | 11 / 9 |
+
+Mirror's shared allowance is 20.2497 seconds; sc_zoom2's is 198.0776 seconds.
+Grid uses 10.2665 and 9.5252 seconds before both stop at `damping_limit`, well
+inside its 429.6265-second allowance. The candidate improves Mirror by 7.08%
+under reused derivatives and 13.79% with measured derivatives, while both
+still lose to native DLS. It regresses by 12.14% on the complete sc_zoom2
+optimizer and removes its native advantage. Grid's `4.63e-11` MF difference
+is immaterial. The default therefore remains unchanged.
+
+An earlier sc_zoom2 pair omitted the prepared composite groups and used
+ordinary linearizations of the original clipped residuals. Its control and
+candidate reach 0.041419017755 and 0.039671914848 within the same allowance,
+both worse than native. These are valid ungrouped comparisons, not the
+complete-candidate transfer test. All four zoom trajectories are retained;
+the original merit, weights and variable set remain identical.
+
+Grid supplies a separate derivative lesson. At the original solver's stalled
+endpoint, a forward interval of `8.136e-6` gives derivative `-1.039e-4`, while
+two central intervals give about `+1.223e-4`. Native symmetric probes show
+curvature large enough to explain this truncation bias. Correcting the
+terminal point improves MF by only `1.33e-10`, against a native gap of about
+0.01576. An original-start central-difference control reaches a worse narrow
+well, MF 0.997924333456. Terminal derivative accuracy does not explain the
+major basin difference. The derivative-secant experiment also leaves that
+difference unresolved.
+
+## Recovering native wavefront components
+
+The original Mirror problem has five EFFL rows and ten zero-target RWCE
+rows across five configurations. The native Gaussian quadrature and centroid
+wavefront convention provide signed OPDX components. Keeping the five EFFL
+rows and expanding these ten norms gives 65 residual components instead of
+15 aggregate residuals.
+
+The independent native experiment uses a second optical system, retaining the
+original system and merit editor. Complete component groups are constructed
+from the native quadrature templates with the original configuration, field,
+wavelength and ring count. OPDX values depend on the whole same-field and
+same-wavelength group; isolated operand calls do not preserve its centering.
+The observed wizard output omitted one final quadrature ray, so blindly using
+its row list was not equivalent. Complete groups use the same native template,
+with no weight fitting to the desired MF.
+
+Across 49 native states, the reconstructed MF differs from the original by
+at most `1.54e-11`; the largest relative squared-group discrepancy is
+`7.45e-10`. The states include five optimization endpoints, four weak-direction
+points and forty difference points at two intervals. This verifies the tested
+positive-weight, zero-target, monochromatic Gaussian/centroid case; it does
+not establish arbitrary polychromatic, vignetted or nonzero-target expansion.
+
+At the previously studied Mirror endpoint, the forty difference points also
+give the component Jacobian without another optical call. Compare its model
+with the independently measured original cost Hessian in the five-dimensional
+first-order EFFL nullspace:
+
+| Local model | Largest curvature eigenvalue | Relative Frobenius error against measured Hessian |
+| --- | ---: | ---: |
+| Aggregate-residual Gauss–Newton | 0.0216892 | 0.696394 |
+| Native-component Gauss–Newton | 0.0713079 | 0.004247 |
+| Measured original cost Hessian | 0.0714291 | — |
+
+Halving the difference interval gives component-model error 0.004245 and
+relative Jacobian change `2.37e-6`. The added weak-space curvature is positive.
+The two native Hessian measurements agree on the dominant modes, while their
+smallest eigenvalues remain interval-sensitive; no full-space definiteness
+claim follows. The earlier measured-curvature trial at unchanged damping
+improves actual cost reduction from `1.73076e-4` to `3.28081e-4`, and the
+actual/predicted ratio from 0.4293 to 0.9966, at a high 146-call measurement cost.
+
+These results explain why keeping the original MF does not make two residual
+representations equivalent for Gauss–Newton optimization. Exact component
+expansion recovers the dominant missing local geometry here. A full native
+optimization with those components is in progress; the local model comparison
+is not yet a final-MF win. Compact numerical measurements are in
+[native-component-curvature.json](data/native-curvature-20261206/native-component-curvature.json).

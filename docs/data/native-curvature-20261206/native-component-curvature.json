@@ -1,0 +1,86 @@
+{
+  "states": 49,
+  "residuals": 15,
+  "components": 65,
+  "definition": "Positive-weight zero-target monochromatic RWCE; same native Gaussian rings, centroid, configurations and fields.",
+  "maximum_merit_difference": 1.5438761380437427e-11,
+  "maximum_group_relative_squared_difference": 7.44729563549667e-10,
+  "steps": [
+    {
+      "h_in_saved_D_coordinates": 0.0001,
+      "raw_weak_eigenvalues": [
+        2.335802115392689e-07,
+        1.0219844075021203e-06,
+        8.757195786128267e-06,
+        0.0011243061217573965,
+        0.0216891983725222
+      ],
+      "component_weak_eigenvalues": [
+        1.3553769016385916e-06,
+        3.2965663220181684e-06,
+        4.338926970365425e-05,
+        0.0027264684575149197,
+        0.07130789178603812
+      ],
+      "omitted_curvature_eigenvalues": [
+        8.742375981750054e-08,
+        2.477023845509397e-06,
+        2.3083397872273826e-05,
+        0.0015981147502485554,
+        0.04963512160606942
+      ],
+      "measured_H_eigenvalues": [
+        1.4617242086814923e-06,
+        2.3558509693276595e-05,
+        4.9873164801574577e-05,
+        0.0026155663537716974,
+        0.07142910602708619
+      ],
+      "raw_relative_H_error": 0.6963937681646414,
+      "component_relative_H_error": 0.004247168586711804,
+      "raw_relative_prior_G_error": 9.697921657829715e-06,
+      "scaled_gradient_relative_difference": 1.7394321401358523e-05,
+      "scaled_gradient_max_absolute_difference": 3.864776646565868e-08
+    },
+    {
+      "h_in_saved_D_coordinates": 5e-05,
+      "raw_weak_eigenvalues": [
+        2.333955828865663e-07,
+        1.0205690850334335e-06,
+        8.758163353433637e-06,
+        0.0011242414107275908,
+        0.02168922909305003
+      ],
+      "component_weak_eigenvalues": [
+        1.3536795225844797e-06,
+        3.2958446956271227e-06,
+        4.339420288568447e-05,
+        0.0027264459232460656,
+        0.07130796007114297
+      ],
+      "omitted_curvature_eigenvalues": [
+        8.722807895212591e-08,
+        2.475775025106976e-06,
+        2.30827211194297e-05,
+        0.0015981621456369445,
+        0.04963515921983352
+      ],
+      "measured_H_eigenvalues": [
+        1.4617242086814923e-06,
+        2.3558509693276595e-05,
+        4.9873164801574577e-05,
+        0.0026155663537716974,
+        0.07142910602708619
+      ],
+      "raw_relative_H_error": 0.6963933530976196,
+      "component_relative_H_error": 0.004244577303769086,
+      "raw_relative_prior_G_error": 1.5808909406017117e-05,
+      "scaled_gradient_relative_difference": 2.359687819503124e-05,
+      "scaled_gradient_max_absolute_difference": 5.0462113699649934e-08
+    }
+  ],
+  "component_J_relative_halfstep_change": 2.365877526188847e-06,
+  "raw_J_relative_halfstep_change": 1.141944816972748e-06,
+  "scope": "Mirror zoom, one saved endpoint; exact native Gaussian OPDX components, original positive zero-target monochromatic RWCE.",
+  "status": "Forward and local curvature comparisons; complete component-optimizer result pending."
+}
