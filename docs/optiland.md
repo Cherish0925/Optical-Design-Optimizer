@@ -229,3 +229,47 @@ NumPy ray calculations preserve the nominal prescriptions; reverse AD agrees
 with independent scaled finite differences for the declared shape variables.
 These checks establish the evaluator and coordinate path, not optimizer
 superiority on this expanded design space.
+
+## Centered reflected paths
+
+Tasks can select `axial_path: "signed"` for centered axial reflections. The
+physical spacing coordinate remains the signed distance between successive
+vertices: after a reflection, a return leg has negative spacing. Scale uses
+its absolute length; multiplying the nominal spacing by the lower/upper
+fractions and sorting the endpoints gives the two original soft bounds.
+The same affine positive-part model is passed to the optimizer. No absolute
+value is applied to a moving coordinate, and no negative spacing is dropped.
+Seeded spacing perturbations preserve the first-order total path length.
+
+For the vertex-curvature focal model, reflection changes the first-column
+propagation rule to `nu_after = -nu_before - 2*n*c_vertex*y`. Translation still
+uses the signed spacing. This agrees with the engine paraxial result and
+independent small real rays on the bundled two-mirror telescope. The reference
+for the engine convention is its [signed axial path documentation](https://optiland.readthedocs.io/en/stable/developers_guide/folded_systems.html).
+This adapter currently handles centered axes; tilted powered surfaces and
+off-axis folds need their actual coordinate and image-plane model. The
+experimental focal-coordinate chart is refractive-only; physical coordinates
+and ordinary/composite updates are available for reflected tasks.
+
+`pupil_inner_radius` declares a fixed normalized annular entrance pupil. Its
+ring radii are `sqrt(a^2 + (1-a^2)*(j-0.5)/rings)`, with equal-area ring weights
+and no center point when `a > 0`. All sampled rays must survive the original
+physical apertures. The objective never discards a newly clipped ray or changes
+the pupil with the optimized design. Existing circular-pupil tasks keep their
+original samples exactly.
+
+The three tasks in `benchmarks/optical/optiland-reflected/` use the bundled
+HubbleTelescope prescription, with two curvatures, two signed spacings and
+two conics. `curvature_surfaces` and `spacing_surfaces` select the independent
+internal surfaces explicitly; their omission keeps the previous selection.
+The dummy entrance-plane spacing is fixed. The annulus inner radius is the
+original obscuration radius divided by the entrance-pupil radius. Twelve
+rings define optimization, and a separate 24-ring check evaluates the original
+and final states. Nominal and two 2% perturbations are three starts of one
+optical family, not three independent telescope designs.
+
+```sh
+OPENBLAS_NUM_THREADS=1 PYTHONPATH=src:experiments python experiments/run_optiland.py \
+  --task benchmarks/optical/optiland-reflected/hubble_two_mirror-000.json \
+  --method structured --coordinates physical --evaluations 1500 --output result-mirror
+```

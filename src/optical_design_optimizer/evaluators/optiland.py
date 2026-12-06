@@ -40,6 +40,13 @@ class OptilandResidualEvaluator:
         if name not in samples.__all__:
             raise ValueError(f"Unknown public Optiland sample {name!r}")
         self.lens = getattr(samples, name)()
+        self.axial_path = task.get('axial_path', 'forward')
+        if self.axial_path not in {'forward', 'signed'}:
+            raise ValueError('axial_path must be forward or signed')
+        self.reflective_surfaces = [i for i, surface in enumerate(self.lens.surfaces)
+                                    if surface.interaction_model.is_reflective]
+        if self.reflective_surfaces and self.axial_path != 'signed':
+            raise ValueError('Reflected-path spacings require axial_path="signed"')
         # This declares a different public design problem when a spherical
         # surface receives new aspheric degrees of freedom. Existing tasks
         # retain their original surface types and variable sets.
@@ -89,27 +96,35 @@ class OptilandResidualEvaluator:
         requested = task.get("variables", "curvature_and_spacing")
         if requested not in {"curvature", "curvature_and_spacing"}:
             raise ValueError("variables must be curvature or curvature_and_spacing")
+        curvature_surfaces = task.get('curvature_surfaces')
+        spacing_surfaces = task.get('spacing_surfaces')
+        for selected in (curvature_surfaces, spacing_surfaces):
+            if selected is not None and (len(set(selected)) != len(selected) or
+                    any(not isinstance(i, int) or not 0 < i < len(self.lens.surfaces)-1
+                        for i in selected)):
+                raise ValueError('Variable surfaces must be distinct internal surface indices')
         for i in range(1, len(self.lens.surfaces)-1):
             surface = self.lens.surfaces[i]
             cs = surface.geometry.cs.to_dict()
             if any(self._scalar(cs[k]) != 0 for k in ("x", "y", "rx", "ry", "rz")):
                 raise ValueError("This first adapter requires centered axial geometry")
-            # Surface geometry and ray interaction are distinct in Optiland;
-            # a spherical surface can refract or reflect.
-            if getattr(surface.interaction_model, "is_reflective", False):
-                raise ValueError("Reflected-path spacings require their path model")
             radius = self._scalar(self.lens.surfaces.radii[i])
-            if np.isfinite(radius) and radius != 0:
+            if (np.isfinite(radius) and radius != 0 and
+                    (curvature_surfaces is None or i in curvature_surfaces)):
                 self.variables.append({"kind": "curvature", "surface": i})
                 nominal.append(1/radius)
                 scales.append(max(abs(1/radius), 1/self.length))
-                power.append(self._scalar(surface.material_post.n(primary_wave))-
+                power.append(2*self._scalar(surface.material_pre.n(primary_wave))
+                             if surface.interaction_model.is_reflective else
+                             self._scalar(surface.material_post.n(primary_wave))-
                              self._scalar(surface.material_pre.n(primary_wave)))
             thickness = self._scalar(self.lens.surfaces.get_thickness(i))
-            if requested == "curvature_and_spacing" and thickness > 0 and np.isfinite(thickness):
+            nonzero_spacing = thickness != 0 if self.axial_path == 'signed' else thickness > 0
+            if (requested == "curvature_and_spacing" and nonzero_spacing and np.isfinite(thickness)
+                    and (spacing_surfaces is None or i in spacing_surfaces)):
                 self.variables.append({"kind": "thickness", "surface": i})
                 nominal.append(thickness)
-                scales.append(max(thickness, self.length*.01))
+                scales.append(max(abs(thickness), self.length*.01))
                 power.append(0.)
         for parameter, value, scale in shape_parameters:
             self.variables.append(parameter)
@@ -124,6 +139,10 @@ class OptilandResidualEvaluator:
                                            if v["kind"] == "thickness"],dtype=int)
         self.thickness_lower = self.nominal[self._thickness_indices]*task.get("spacing_lower_fraction", .2)
         self.thickness_upper = self.nominal[self._thickness_indices]*task.get("spacing_upper_fraction", 3.)
+        if self.axial_path == 'signed':
+            self.thickness_lower, self.thickness_upper = (
+                np.minimum(self.thickness_lower, self.thickness_upper),
+                np.maximum(self.thickness_lower, self.thickness_upper))
         self.focal_weight = float(task.get("focal_weight", 1.))
         self.spacing_weight = float(task.get("spacing_weight", 1.))
 
@@ -132,9 +151,14 @@ class OptilandResidualEvaluator:
         rings = int(task.get("pupil_rings", 3))
         if rings < 1:
             raise ValueError("pupil_rings must be positive")
-        pupil = [(0.,0.)]
+        self.pupil_inner_radius = float(task.get('pupil_inner_radius', 0.))
+        if not 0 <= self.pupil_inner_radius < 1:
+            raise ValueError('pupil_inner_radius must lie in [0, 1)')
+        pupil = [(0.,0.)] if self.pupil_inner_radius == 0 else []
         for ring in range(1,rings+1):
-            radius = np.sqrt((ring-.5)/rings)
+            area = (ring-.5)/rings
+            radius = (np.sqrt(area) if self.pupil_inner_radius == 0 else
+                      np.sqrt(self.pupil_inner_radius**2 + (1-self.pupil_inner_radius**2)*area))
             count = 6*rings
             for angle in np.arange(count)*2*np.pi/count:
                 pupil.append((radius*np.cos(angle),radius*np.sin(angle)))
@@ -170,7 +194,10 @@ class OptilandResidualEvaluator:
             if type(geometry).__name__ == 'EvenAsphere' and geometry.coefficients:
                 curvature = curvature + 2.*geometry.coefficients[0]
             before, after = self._paraxial_indices[i-1:i+1]
-            reduced_angle = reduced_angle - (after-before)*curvature*height
+            if surface.interaction_model.is_reflective:
+                reduced_angle = -reduced_angle - 2*before*curvature*height
+            else:
+                reduced_angle = reduced_angle - (after-before)*curvature*height
             height = height + self.lens.surfaces.get_thickness(i)/after*reduced_angle
         return -self._paraxial_indices[-1]/reduced_angle
 
@@ -245,7 +272,12 @@ class OptilandResidualEvaluator:
         if spacing and len(self._thickness_indices)>1:
             indices = self._thickness_indices
             direction = rng.normal(size=len(indices))*self.nominal[indices]
-            direction -= self.nominal[indices]*direction.sum()/self.nominal[indices].sum()
+            if self.axial_path == 'signed':
+                # Preserve total path length to first order, including return legs.
+                signs = np.sign(self.nominal[indices])
+                direction -= self.nominal[indices]*(signs@direction)/np.abs(self.nominal[indices]).sum()
+            else:
+                direction -= self.nominal[indices]*direction.sum()/self.nominal[indices].sum()
             direction /= max(1., np.linalg.norm(direction/self.step_scale[indices]))
             x[indices] += spacing*direction
         return x
@@ -395,6 +427,8 @@ class OptilandResidualEvaluator:
                 "variables":self.variables,"nominal":self.nominal.tolist(),"initial_x":self.x0.tolist(),
                 "physical_scales":self.step_scale.tolist(),"focal_target":self._focal_reference,
                 "focal_definition":self.focal_definition,
+                "axial_path":self.axial_path,"reflective_surfaces":self.reflective_surfaces,
+                "pupil_inner_radius":self.pupil_inner_radius,
                 "length_unit":"mm","field_coordinates":self._fields.tolist(),"wavelengths_um":self._waves,
                 "pupil_coordinates":self._pupil.tolist(),"field_weights":self._field_weights.tolist(),
                 "wavelength_weights":self._wave_weights.tolist(),

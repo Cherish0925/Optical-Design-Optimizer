@@ -1,0 +1,37 @@
+{
+  "family": "hubble_two_mirror",
+  "sample": "HubbleTelescope",
+  "variables": "curvature_and_spacing",
+  "axial_path": "signed",
+  "curvature_surfaces": [
+    2,
+    3
+  ],
+  "spacing_surfaces": [
+    2,
+    3
+  ],
+  "pupil_inner_radius": 0.14816695833333335,
+  "pupil_rings": 12,
+  "verification_pupil_rings": 24,
+  "focal_definition": "vertex_curvature",
+  "focal_weight": 1.0,
+  "spacing_weight": 1.0,
+  "spacing_lower_fraction": 0.2,
+  "spacing_upper_fraction": 3.0,
+  "surface_parameters": [
+    {
+      "surface": 2,
+      "conic": true
+    },
+    {
+      "surface": 3,
+      "conic": true
+    }
+  ],
+  "perturbation": {
+    "seed": 1,
+    "bending": 0.02,
+    "spacing": 0.02
+  }
+}

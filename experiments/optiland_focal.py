@@ -12,6 +12,8 @@ from focal_coordinates import ParaxialFocalMap
 class TangentFocalGeometry:
     def __init__(self, evaluator):
         lens = evaluator.lens
+        if getattr(evaluator, 'reflective_surfaces', []):
+            raise ValueError('The focal coordinate chart currently models refractive surfaces; use physical coordinates for reflected paths')
         scalar = evaluator._scalar
         focal_definition = getattr(evaluator, 'focal_definition', 'engine')
         if focal_definition not in {'engine', 'vertex_curvature'}:
