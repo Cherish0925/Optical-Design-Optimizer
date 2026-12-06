@@ -58,6 +58,8 @@ def argument_parser():
     parser.add_argument("--focal-map", type=Path,
                         help="JSON containing original variable_ids and independent paraxial maps")
     parser.add_argument("--penalties", "--center-penalties", dest="penalties", type=Path)
+    parser.add_argument("--aggregate-opdx", type=Path,
+                        help="Controlled norm compression of explicit original positive-weight OPDX row groups")
     parser.add_argument("--inactive-ls", action="store_true",
                         help="Use the smooth constrained minimizer when all modeled soft penalties vanish")
     parser.add_argument("--whiten-active", action="store_true",
@@ -171,6 +173,12 @@ def run(args, client, *, keep_application=False):
                     evaluator.evaluation_options[key] = definition[key]
         else:
             evaluator = NativeEvaluator(client, session, value_source="merit_file", description=description)
+        if args.aggregate_opdx:
+            from aggregate_components import AggregateComponents, original_opdx_groups
+            aggregation = json.loads(args.aggregate_opdx.read_text())
+            groups = original_opdx_groups(description, aggregation['operand_rows'])
+            evaluator = AggregateComponents(evaluator, groups)
+            report['component_aggregation'] = aggregation
         # Explicit initial relative scales; high-order and zero variables
         # require appropriate physical scales supplied by the experiment.
         scales = (np.array(json.loads(args.step_scale_file.read_text())) if args.step_scale_file
