@@ -149,11 +149,13 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     backend = ZOSAPIBackend(args.install_dir, args.install_dir / "ZOSAPI_NetHelper.dll")
     try:
-        backend.open(args.lens, args.output)
+        opened = backend.open(args.lens, args.output)
         system = backend.system
         if str(system.Mode) != "Sequential" or int(system.MCE.NumberOfConfigurations) != 1:
             raise NotImplementedError("This affine extraction requires one sequential configuration")
-        d = backend.describe()
+        d = opened.pop("description", None)
+        if d is None:
+            d = backend.describe()
         variables = {v["id"]: i for i, v in enumerate(d["variables"])}
         n = len(variables)
         surfaces = []

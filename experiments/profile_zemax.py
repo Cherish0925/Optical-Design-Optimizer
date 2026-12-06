@@ -26,7 +26,9 @@ def main():
     backend = ZOSAPIBackend(args.install_dir, args.install_dir / "ZOSAPI_NetHelper.dll")
     try:
         result["opened"] = backend.open(args.lens, args.output)
-        description = backend.describe()
+        description = result["opened"].pop("description", None)
+        if description is None:
+            description = backend.describe()
         (args.output / "problem.json").write_text(json.dumps(description, indent=2))
         x0 = np.asarray([v["value"] for v in description["variables"]])
         mfe = backend.system.MFE

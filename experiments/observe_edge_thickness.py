@@ -103,7 +103,9 @@ def main():
     backend = ZOSAPIBackend(args.install_dir, args.install_dir / "ZOSAPI_NetHelper.dll")
     try:
         opened = backend.open(args.lens, args.output)
-        d = backend.describe()
+        d = opened.pop("description", None)
+        if d is None:
+            d = backend.describe()
         original_r = weighted_residual(d["operands"], d["merit"])
         if str(backend.system.Mode) != "Sequential":
             raise NotImplementedError("Edge observations require a sequential system")

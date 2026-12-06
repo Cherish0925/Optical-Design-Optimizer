@@ -27,7 +27,9 @@ def main():
         opened = client.request("open", lens_path=args.lens)
         session = opened["session"]
         try:
-            description = client.request("describe", session=session)
+            description = opened.pop("description", None)
+            if description is None:
+                description = client.request("describe", session=session)
             if [v["id"] for v in description["variables"]] != definition["variable_ids"]:
                 raise ValueError("The variable map differs from the saved local model")
             active = [row for row in description["operands"] if row["active"] and row["weight"] != 0]

@@ -37,7 +37,9 @@ def main():
         (args.output / "export-profile.json").write_text(json.dumps(report, indent=2))
     try:
         report["opened"] = backend.open(args.lens, args.output)
-        description = backend.describe()
+        description = report["opened"].pop("description", None)
+        if description is None:
+            description = backend.describe()
         (args.output / "problem.json").write_text(json.dumps(description, indent=2))
         active = [row for row in description["operands"] if row["active"] and row["weight"] != 0]
         report["constraints"] = [row for row in active if row["weight"] < 0]

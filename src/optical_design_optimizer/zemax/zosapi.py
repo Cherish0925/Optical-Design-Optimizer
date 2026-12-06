@@ -224,15 +224,20 @@ class ZOSAPIBackend:
 
     def _operands(self):
         rows = []
-        for index in range(1, int(self.system.MFE.NumberOfOperands) + 1):
-            operand = self.system.MFE.GetOperandAt(index)
+        editor = self.system.MFE
+        for index in range(1, int(editor.NumberOfOperands) + 1):
+            operand = editor.GetOperandAt(index)
+            # These are remote API properties. Read the shared editor once
+            # per table and each cell's activity once per row. Nothing is
+            # retained across merit calculations or lens changes.
+            weight_active = bool(operand.WeightCell.IsActive)
             # IsActive on the row means that it exists. Blank and control rows
             # can still have inactive numeric cells returning NaN or infinity.
             row = {"row": index, "type": str(operand.Type),
-                   "active": bool(operand.IsActive and operand.WeightCell.IsActive)}
+                   "active": bool(operand.IsActive and weight_active)}
             for name in ("Target", "Weight", "Value"):
-                cell = getattr(operand, name + "Cell")
-                value = float(getattr(operand, name)) if cell.IsActive else math.nan
+                active = weight_active if name == "Weight" else getattr(operand, name + "Cell").IsActive
+                value = float(getattr(operand, name)) if active else math.nan
                 row[name.lower()] = value if math.isfinite(value) else None
             rows.append(row)
         return rows

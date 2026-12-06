@@ -74,6 +74,10 @@ may still have inactive numeric cells returning NaN or infinity. The adapter
 uses the weight cell's activity to identify evaluable rows and represents
 unavailable numeric metadata as `null`. A nonfinite value in a weighted
 evaluation remains an error; it is never silently removed from the objective.
+The full-precision reader obtains the editor once per table and each numeric
+cell's activity once per row, avoiding repeated remote property calls. Targets,
+weights and values remain fresh native doubles; no metadata is reused across
+calculations.
 
 The adapter scans the editor-provided column ranges, including multi-configuration
 variables and the varying model-glass coordinates. Surface radius is exposed

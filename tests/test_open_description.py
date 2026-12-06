@@ -113,6 +113,16 @@ def test_open_delivers_one_full_initial_calculation_and_frozen_metadata(tmp_path
         np.testing.assert_allclose(evaluator.residual(np.array([3., 2.])), [1., 6.])
         assert client.backend.calculation_calls == 2
         assert json.dumps(description) == frozen
+        current = client.request("describe", session=opened["session"])
+        assert [v["value"] for v in current["variables"]] == [3., 2.]
+        assert current["merit"] == np.sqrt(37.)
+        assert client.backend.calculation_calls == 3
+        assert json.dumps(description) == frozen
+        # Explicit descriptions still read the native definition, so an
+        # out-of-contract edit cannot hide behind the initial snapshot.
+        client.backend.rows[0].Target = 1.
+        with pytest.raises(ValueError, match="Merit definition changed"):
+            client.request("describe", session=opened["session"])
         assert source.read_text() == json.dumps([.12345678901234567, -.25])
 
 
