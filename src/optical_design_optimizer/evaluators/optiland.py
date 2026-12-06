@@ -17,8 +17,9 @@ from ..problem import Bounds, EvaluationFailure, EvaluationWork
 class OptilandResidualEvaluator:
     """Polychromatic spot residuals with focal and thickness soft constraints.
 
-    Coordinates are curvature, positive nominal axial spacings and explicitly
-    declared surface parameters. Refractive indices, apertures, fields and wavelengths remain fixed. The
+    Coordinates are curvature, axial spacings and explicitly declared surface
+    parameters. Signed spacing is selected explicitly for reflected paths.
+    Refractive indices, apertures, fields and wavelengths remain fixed. The
     centroid for a field includes all wavelengths, retaining lateral colour.
     No failed ray is silently discarded. One instance belongs to one process;
     Optiland's backend selection is process-global.
