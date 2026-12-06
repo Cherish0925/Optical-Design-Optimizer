@@ -165,12 +165,16 @@ class Options:
 
 
 def solve(evaluator, x0, equality_indices, options=None, callback=None, penalties=None,
-          smooth_rows=None):
+          smooth_rows=None, observables=None, retract_observables=False):
     o = options or Options()
     if o.jacobian_policy not in {"exact", "secant"}:
         raise ValueError("jacobian_policy must be exact or secant")
     if o.seconds is not None and o.seconds <= 0:
         raise ValueError("seconds must be positive")
+    if retract_observables and observables is None:
+        raise ValueError("Soft-observable motion requires its value and derivative model")
+    if observables is not None and (len(equality_indices) or o.primitive_curvature or o.residual_curvature):
+        raise NotImplementedError("Soft-observable comparisons currently use ordinary/composite residuals without other curvature corrections")
     if o.half_step_trial and (len(equality_indices) or o.residual_curvature or o.primitive_curvature):
         raise NotImplementedError("The half-step experiment requires ordinary/composite least squares without equality retraction or curvature corrections")
     if o.primitive_curvature:
@@ -212,6 +216,7 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
     history = []
     status = "iteration_limit"
     scale = None
+    initial_scale = None
     curvature = None
     if o.residual_curvature:
         curvature = ResidualCurvature()
@@ -230,6 +235,13 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         norms = np.linalg.norm(J[obj], axis=0)
         norms = np.where(norms > np.finfo(float).eps, norms, 1.0)
         scale = norms if scale is None else np.maximum(scale, norms)
+        if initial_scale is None:
+            initial_scale = scale.copy()
+        if observables is not None:
+            # Preserve the same initial metric as the unmodified method.
+            # Thereafter all three arms retain their physical secant updates;
+            # this control replaces only the declared observable rows.
+            observables.refresh(x, r, J)
         B = J[obj]/scale
         A = J[eq]/scale
         u, s, vt = np.linalg.svd(A, full_matrices=True)
@@ -263,12 +275,18 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             step, step_info = penalties.step(x, r, J, eq, scale, damping,
                                             curvature_factor=factor)
         trial_x = x + step
+        model_step = step
+        observable_info = None
         corrections = 0
         target_feasibility = max(o.constraint_tolerance, 0.1*constraint)
         evaluation_failure = None
         failure_stage = "trial"
         try:
-            trial_r = evaluator.residual(trial_x)
+            if retract_observables:
+                trial_x, trial_r, observable_info = observables.trial(
+                    evaluator, x, r, step, scale, can_evaluate)
+            else:
+                trial_r = evaluator.residual(trial_x)
             for _ in range(o.retraction_iterations):
                 if not eq.size or np.max(np.abs(trial_r[eq])) <= target_feasibility:
                     break
@@ -281,6 +299,9 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                 trial_r = evaluator.residual(trial_x)
         except EvaluationFailure as error:
             evaluation_failure = str(error)
+            if hasattr(error, "information"):
+                observable_info = error.information
+                failure_stage = "soft_observable"
         primitive_info = half_info = None
         accepted = shortened = False
         if evaluation_failure is None:
@@ -318,13 +339,14 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             feasible = not eq.size or np.max(np.abs(trial_r[eq])) <= target_feasibility
             cost = 0.5 * float(r[obj] @ r[obj])
             trial_cost = 0.5 * float(trial_r[obj] @ trial_r[obj])
-            linear = (r + model_offset + J @ (trial_x-x) if penalties is None
-                      else penalties.model(x, r+model_offset, J, trial_x-x))[obj]
+            model_step = step if retract_observables else trial_x-x
+            linear = (r + model_offset + J @ model_step if penalties is None
+                      else penalties.model(x, r+model_offset, J, model_step))[obj]
             # Retraction has finite accuracy. Compare the first-order corrected
             # constrained objective so a tiny feasibility defect cannot masquerade
             # as progress or prevent a later tangential improvement.
             multiplier = np.linalg.lstsq(A.T, -(B.T @ r[obj]), rcond=None)[0]
-            predicted = cost-0.5*float(linear @ linear) - float(multiplier @ (J[eq] @ (trial_x-x)))
+            predicted = cost-0.5*float(linear @ linear) - float(multiplier @ (J[eq] @ model_step))
             if factor is not None:
                 predicted -= .5 * float(np.linalg.norm(factor @ (trial_x-x))**2)
             actual = cost-trial_cost + float(multiplier @ (r[eq]-trial_r[eq]))
@@ -335,17 +357,26 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             if o.half_step_trial and not accepted and can_evaluate():
                 # A short optical trial can be much cheaper than a new Jacobian.
                 # Retain the original positive-part model at the contracted point.
-                half_x = x + .5*(trial_x-x)
+                half_step = .5*step if retract_observables else .5*(trial_x-x)
+                half_x = x+half_step
                 if not np.array_equal(half_x, x):
                     half_info = {"fraction": .5, "accepted": False,
                                  "full_ratio": float(ratio) if np.isfinite(ratio) else None}
                     try:
-                        half_r = evaluator.residual(half_x)
+                        if retract_observables:
+                            half_x, half_r, half_observable = observables.trial(
+                                evaluator, x, r, half_step, scale, can_evaluate)
+                            half_info["soft_observable"] = half_observable
+                        else:
+                            half_r = evaluator.residual(half_x)
                     except EvaluationFailure as error:
                         half_info["evaluation_failure"] = str(error)
+                        if hasattr(error, "information"):
+                            half_info["soft_observable"] = error.information
                     else:
-                        half_linear = (r+J@(half_x-x) if penalties is None else
-                                       penalties.model(x, r, J, half_x-x))[obj]
+                        half_model_step = half_step if retract_observables else half_x-x
+                        half_linear = (r+J@half_model_step if penalties is None else
+                                       penalties.model(x, r, J, half_model_step))[obj]
                         half_predicted = cost-.5*float(half_linear@half_linear)
                         half_actual = cost-.5*float(half_r[obj]@half_r[obj])
                         half_ratio = half_actual/half_predicted if half_predicted > 0 else -np.inf
@@ -356,6 +387,7 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                         if shortened:
                             trial_x, trial_r, linear = half_x, half_r, half_linear
                             actual, predicted, ratio = half_actual, half_predicted, half_ratio
+                            model_step = half_model_step
                             accepted = True
         record = {"iteration": iteration, "mf": merit(r), "jacobian_fresh": fresh,
                   "constraint": constraint, "tangent_gradient": gradient_norm,
@@ -364,6 +396,8 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                   **step_info,
                   "residual_evaluations": evaluator.work.residual_evaluations-work0.residual_evaluations,
                   "elapsed_seconds": perf_counter()-started}
+        if iteration == 0:
+            record["initial_scale"] = initial_scale.tolist()
         if evaluation_failure is not None:
             record.update(evaluation_failure=evaluation_failure,
                           evaluation_failure_stage=failure_stage,
@@ -375,6 +409,9 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             record["primitive_curvature"] = primitive_info
         if half_info is not None:
             record["half_step_trial"] = half_info
+        if observable_info is not None:
+            record["soft_observable"] = observable_info
+            record["tangent_step"] = model_step.tolist()
         if not accepted and evaluation_failure is None:
             model_cost_error = 0.5*(trial_r[obj]**2-linear**2)
             indices = np.flatnonzero(obj)
@@ -446,4 +483,5 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
     return {"x": x.tolist(), "residual": r.tolist(), "mf": merit(r),
             "constraint_inf": float(np.max(np.abs(r[eq]))) if eq.size else 0.0,
             "status": status, "iterations": len(history), "history": history,
+            "initial_scale": initial_scale.tolist() if initial_scale is not None else None,
             "work": asdict(evaluator.work-work0), "elapsed_seconds": perf_counter()-started}

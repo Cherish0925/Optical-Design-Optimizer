@@ -28,6 +28,8 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--method',choices=['structured','trf'],default='structured')
     parser.add_argument('--coordinates',choices=['physical','focal'],default='physical')
+    parser.add_argument('--observable-motion',choices=['none','derivative','retract'],default='none',
+                        help='Compare actual focal derivatives with optional local soft-observable motion')
     parser.add_argument('--derivative',choices=['fd','forward-ad','reverse-ad'],default='fd')
     parser.add_argument('--backend',choices=['numpy','torch','hybrid'])
     parser.add_argument('--device',choices=['cpu','cuda'])
@@ -36,6 +38,8 @@ def main():
     args=parser.parse_args()
     if args.evaluations < 1:
         parser.error('--evaluations must be positive')
+    if args.observable_motion != 'none' and (args.coordinates != 'physical' or args.method != 'structured'):
+        parser.error('Soft-observable motion currently compares physical structured methods')
     args.output.mkdir(parents=True,exist_ok=False)
     task=json.loads(args.task.read_text())
     if args.backend is not None:
@@ -52,6 +56,10 @@ def main():
                     else OptilandResidualEvaluator)
     evaluator=evaluator_type(task)
     initial=evaluator.residual(evaluator.x0)
+    observables=None
+    if args.observable_motion != 'none':
+        from observable_retraction import optiland_focal_geometry
+        observables=optiland_focal_geometry(evaluator)
     (args.output/'problem.json').write_text(json.dumps(evaluator.describe(),indent=2)+'\n')
     setup_seconds=perf_counter()-setup
     evaluator._work=type(evaluator.work)()
@@ -149,7 +157,8 @@ def main():
             solution=solve(difference,evaluator.x0,[],Options(
                 iterations=100000,evaluations=args.evaluations,damping=.001,
                 jacobian_policy='secant',half_step_trial=True,seconds=args.seconds),
-                callback=callback,penalties=penalties)
+                callback=callback,penalties=penalties,observables=observables,
+                retract_observables=args.observable_motion=='retract')
             accepted.update(x=native_point(solution['x']),mf=solution['mf'])
             status=solution['status']
         else:
@@ -197,6 +206,14 @@ def main():
     repository=Path(__file__).resolve().parents[1]
     source=subprocess.run(['git','rev-parse','HEAD'],cwd=repository,text=True,capture_output=True)
     result={'status':status,'method':args.method,'engine':'Optiland','engine_version':evaluator.engine_version,
+            'observable_motion':args.observable_motion,
+            'observable_work':({'paraxial_calls':observables.calls,'paraxial_seconds':observables.seconds,
+                                'trial_requests':observables.trial_requests,
+                                'residual_requests':observables.residual_requests,
+                                'correction_residual_requests':observables.correction_residual_requests,
+                                'trial_outcomes':dict(observables.outcomes)}
+                               if observables is not None else None),
+            'initial_scale':trajectory[0].get('initial_scale') if trajectory else None,
             'coordinates':args.coordinates,'focal_chart':geometry.description if geometry is not None else None,
             'derivative_method':args.derivative,
             'source_revision':source.stdout.strip() if source.returncode==0 else None,
