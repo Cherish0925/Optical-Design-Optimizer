@@ -87,6 +87,16 @@ thicknesses remain constants; dependent solves need their actual variable
 relation. This extension supplies affine center models and does not make
 configuration-dependent edge queries available.
 
+For nonlinear solver coordinates `x=phi(q)`, `MappedHingePenalties` retains a
+native affine primitive `A*x+b` as `A*phi(q)+b`. Its step model uses
+`A*phi(q)+b + A*phi'(q)*p` before the original positive-part aggregation. This
+is needed when a focal coordinate replaces a thickness participating in a
+center bound. The hinge remains exact at the current native point; only the
+smooth coordinate map is linearized. Observation-based primitives already use
+the solver-coordinate Jacobian and are not transformed a second time. The
+map is evaluated once per distinct point and shared by the groups. This model
+does not include second derivatives of the coordinate map.
+
 The [native observation model note](native-observation-models.md) derives the
 aperture-motion terms that a fixed-radius sag Jacobian can miss, and distinguishes
 the convex upper-maximum model from a lower-maximum envelope.
