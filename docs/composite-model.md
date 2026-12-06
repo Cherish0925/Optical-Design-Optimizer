@@ -77,6 +77,10 @@ Mode 0 (mechanical) or Mode 1 (clear semi-diameters). The original group mode
 selects each native query; neither mode is substituted for the other. Nonzero
 Zone and configuration-dependent observations remain unsupported.
 
+The [native observation model note](native-observation-models.md) derives the
+aperture-motion terms that a fixed-radius sag Jacobian can miss, and distinguishes
+the convex upper-maximum model from a lower-maximum envelope.
+
 For existing operand-reference constraints, `export_operand_penalties.py` runs
 offline on a full `SaveMeritFunction` export and an API description from the
 same initial state:
