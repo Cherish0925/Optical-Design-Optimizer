@@ -117,6 +117,28 @@ well, MF 0.997924333456. Terminal derivative accuracy does not explain the
 major basin difference. The derivative-secant experiment also leaves that
 difference unresolved.
 
+Four further native runs reset to the same original Grid GRIN snapshot and
+change only the native cycle setting. Each uses 16 cores; these are independent
+runs, not observations of one Automatic trajectory. Their
+[scalar record](data/native-curvature-20261206/grid-native-cycles.json)
+retains all 59.005 seconds of native solver time; internal native forward counts
+are unavailable.
+
+| Native cycle setting | Final MF | Native seconds |
+| --- | ---: | ---: |
+| One | 0.995919634472 | 1.544 |
+| Five | 0.995626438608 | 4.065 |
+| Ten | 0.992878540544 | 8.144 |
+| Automatic | 0.980699029370 | 45.252 |
+
+Even the one-cycle result beats the independent solver's full endpoint
+0.996455653978. Its variable displacement is +0.008396; the independent
+solver first accepts +0.419634, with actual/predicted reduction only 0.00204,
+after rejecting larger proposals. The ten-cycle and Automatic endpoints move
+to the opposite side of the initial point. This locates a useful question in
+early step geometry and basin selection. It does not identify the native
+derivative, damping or acceptance implementation.
+
 ## Recovering native wavefront components
 
 The original Mirror problem has five EFFL rows and ten zero-target RWCE
@@ -162,7 +184,57 @@ actual/predicted ratio from 0.4293 to 0.9966, at a high 146-call measurement cos
 
 These results explain why keeping the original MF does not make two residual
 representations equivalent for Gauss–Newton optimization. Exact component
-expansion recovers the dominant missing local geometry here. A full native
-optimization with those components is in progress; the local model comparison
-is not yet a final-MF win. Compact numerical measurements are in
+expansion recovers the dominant missing local geometry here. Compact numerical
+measurements are in
 [native-component-curvature.json](data/native-curvature-20261206/native-component-curvature.json).
+
+## Complete original-start representation comparison
+
+Four completed trajectories cross aggregate/component representation with
+reused/fresh finite-difference Jacobians. They keep the original Mirror state,
+variables, targets, weights, numerical solver `051e119` and a fixed
+20.2616546-second optimization allowance. No derivative-curvature correction
+is added to either representation. The reference reaches MF 0.365555800531
+in 2.02617 seconds; a post-update repeat returns the same MF in 2.02563 seconds.
+The original allowance is retained. Full scalar results and 1/2/5/10-time
+prefixes are in [the four-arm record](data/native-rms-components-20261206.json).
+
+| Representation | Jacobian policy | MF inside allowance | Full-run native evaluations | Measured Jacobians | Accepted / attempted steps |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Aggregate | Reused | 0.699062078163 | 591 | 31 | 170 / 203 |
+| Components | Reused | 0.474157699727 | 368 | 10 | 225 / 239 |
+| Aggregate | Fresh after each accepted step | 0.843186692929 | 592 | 53 | 53 / 53 |
+| Components | Fresh after each accepted step | 0.722109712497 | 375 | 34 | 34 / 34 |
+
+Components lower MF by 32.17% with reuse and 14.36% with fresh derivatives.
+The improvement therefore occurs under both derivative policies; it cannot be
+explained solely by refreshing a poor aggregate Jacobian. Reuse remains better
+at this time allowance and affords many more accepted moves. The four arms
+follow different paths, so this comparison does not isolate the benefit of a
+single refresh at a shared later state. All four still lose to native DLS;
+the best component result is 29.71% above native, despite ten times the time.
+
+Each component request now uses one augmented native merit calculation.
+The copied editor retains all original rows and appends complete positive-weight
+OPDX groups. Original-row values reconstruct the original MF; the augmented
+editor's differently normalized scalar is not the comparison value. A separate
+check of the strict best component state through the untouched original editor
+returns 0.47415769972706473, differing by `5.55e-17`. Final verification work
+is recorded outside optimization. The component full return at 20.2853 seconds
+lies beyond the allowance and is not substituted for the strict prefix.
+
+The first two-system experiment required two native calculations per request
+and reached 0.537056 versus aggregate 0.699062, with ten false rejections from
+a near-zero-group relative check. The replacement compares summed absolute
+group squared-cost discrepancies on the original objective scale, preserving
+the existing precision requirement without cancellation or fitted weights.
+All four new runs have zero failed native attempts. A separate 61-state probe
+rejects zero appended OPDX weights: they preserve the original scalar but
+change the native component centering, giving component norm 2.42941 for initial
+MF 1.00779. Positive native group weights are necessary in the tested path.
+
+Cold application/component preparation takes 43–113 seconds across these runs
+and remains separately reported. The timed table assumes an opened evaluator;
+it does not claim a faster complete cold task. The supported component definition
+and work accounting are documented in [the adapter description](native-rms-components.md).
+Cross-structure and polychromatic transfer remain open experiments.

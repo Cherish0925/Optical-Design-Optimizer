@@ -11,6 +11,25 @@ claims; they explain mechanisms and do not replace Zemax evaluation.
 
 ## Latest public results
 
+The [native original-sample comparison](native-samples-20261206.md) completes
+14 problems under one frozen numerical candidate. At ten times fresh native DLS
+duration, two zooms have about 3% lower MF, one near-zero result is numerically
+lower, eight cases tie and three lose. Earlier time prefixes are retained.
+These original optical problems are the primary comparison; the open-engine
+campaigns below are earlier supporting experiments.
+
+The [native curvature study](aggregate-residual-curvature.md) recovers signed
+wavefront components while preserving Mirror's original MF. Four original-start
+trajectories distinguish representation from derivative policy: components
+improve the matched aggregate solver by 32.17% with reuse and 14.36% with fresh
+Jacobians, but every arm remains worse than native DLS. One augmented calculation
+per request removes the earlier duplicate native evaluation; setup and final
+original-editor verification remain separately counted. The cheaper structured
+derivative-secant route improves Mirror but regresses on the complete zoom2
+problem. None of these experimental changes is a default general improvement.
+
+## Earlier open-engine comparisons
+
 Two fixed Optiland campaigns complete 126 processes across 42 starts and 14
 prescriptions on five CPU hosts. The 24-start, 1,500-forward-call comparison
 gives the structured method 18 lower merits and six practical ties against

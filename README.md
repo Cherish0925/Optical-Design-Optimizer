@@ -38,7 +38,10 @@ earlier accepted prefixes; it does not establish general superiority.
 The [native curvature study](docs/aggregate-residual-curvature.md) identifies
 geometry lost by RMS aggregation. Preserving the same merit while exposing
 signed wavefront components reduces a measured local-model error from 69.6%
-to 0.425%; complete optimization with those components is being tested.
+to 0.425%. Complete original-start comparisons lower MF by 32.17% against
+the matched aggregate solver with derivative reuse and 14.36% with fresh
+derivatives. The best still finishes 29.71% above native DLS at ten times
+its duration; the component implementation remains experimental.
 A cheaper derivative-secant approximation improves Mirror but regresses on
 zoom transfer, so it remains optional.
 
