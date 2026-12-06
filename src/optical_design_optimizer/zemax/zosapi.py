@@ -317,11 +317,12 @@ class ZOSAPIBackend:
             reported_merit = float(tool.CurrentMeritFunction)
         finally:
             tool.Close()
-        final_merit, _, _ = self._calculate()
+        final_merit, final_residual, _ = self._calculate()
         if not np.isclose(final_merit, reported_merit, rtol=1e-8, atol=1e-12):
             raise ValueError("Reference optimizer merit disagrees with subsequent evaluation")
         result = {"initial_merit": initial_merit, "final_merit": final_merit,
-                  "final_x": self._x(), "elapsed_seconds": elapsed, "settings": settings,
+                  "final_x": self._x(), "final_residual": final_residual.tolist(),
+                  "elapsed_seconds": elapsed, "settings": settings,
                   "work": {"residual_evaluations": None, "native_jacobian_evaluations": None},
                   "snapshot_sha256": self.initial_sha256}
         self._record({"operation": "run_reference_local_optimization", **result})
