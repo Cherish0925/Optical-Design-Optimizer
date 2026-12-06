@@ -8,10 +8,12 @@ auxiliary residuals keep the QP free of explicit normal equations.
 import numpy as np
 import osqp
 from scipy import sparse
+from time import perf_counter
 
 
 class HingePenalties:
-    def __init__(self, groups, auxiliary_indices=()):
+    def __init__(self, groups, auxiliary_indices=(), *, inactive_least_squares=False):
+        self.inactive_least_squares = inactive_least_squares
         self.groups = []
         for g in groups:
             group = {**g, "aggregation": g.get("aggregation", "sum")}
@@ -72,6 +74,44 @@ class HingePenalties:
             factor = np.atleast_2d(curvature_factor) / scale
             R = np.vstack((R, factor))
             rhs = np.r_[rhs, np.zeros(len(factor))]
+        certificate = {}
+        if self.inactive_least_squares:
+            begun = perf_counter()
+            # Removing nonnegative hinge squares gives a lower bound. If its
+            # minimizer makes every weighted hinge exactly zero, it is also a
+            # minimizer of the original composite subproblem. The native trial
+            # is still accepted or rejected by the unchanged nonlinear solver.
+            matrix = np.vstack((R, np.sqrt(damping) * np.eye(n)))
+            target = np.r_[-rhs, np.zeros(n)]
+            if len(equality_indices):
+                C, d = J[equality_indices] / scale, -r[equality_indices]
+                U, singular, vt = np.linalg.svd(C, full_matrices=True)
+                threshold = np.finfo(float).eps * max(C.shape) * singular.max(initial=0.)
+                rank = np.count_nonzero(singular > threshold)
+                normal = (vt[:rank].T / singular[:rank]) @ (U[:, :rank].T @ d)
+                null = vt[rank:].T
+                equality_error = np.linalg.norm(C @ normal - d)
+                roundoff = 64 * np.finfo(float).eps * (
+                    np.linalg.norm(C) * np.linalg.norm(normal) + np.linalg.norm(d))
+                consistent = equality_error <= roundoff
+            else:
+                normal, null, consistent = np.zeros(n), np.eye(n), True
+            if consistent:
+                reduced, _, rank, _ = np.linalg.lstsq(
+                    matrix @ null, target - matrix @ normal, rcond=None)
+                candidate = (normal + null @ reduced) / scale
+                zero = all(group['coefficient'] == 0 or
+                           np.all(offset + derivative @ candidate <= 0)
+                           for group in self.groups
+                           for derivative, offset in [self.linearized_violations(group, x, r, J)])
+                certificate.update(inactive_ls_used=bool(zero), inactive_ls_reduced_rank=int(rank))
+            else:
+                zero = False
+                certificate.update(inactive_ls_used=False, inactive_ls_equality_consistent=False)
+            certificate['inactive_ls_seconds'] = perf_counter() - begun
+            if zero:
+                return candidate, {**certificate, 'subproblem_method': 'inactive_least_squares',
+                                   'qp_iterations': 0, 'qp_seconds': 0.}
         m = R.shape[0]
         # Express auxiliary violations in weighted-residual units. This exact
         # variable change keeps angle/length units and small merit weights out
@@ -130,7 +170,7 @@ class HingePenalties:
         # it is distinct from infeasibility or an unfinished subproblem.
         if result.info.status_val not in (1, 2):
             raise RuntimeError(f"Composite subproblem: {result.info.status}")
-        return result.x[sy] / scale, {"qp_iterations": result.info.iter,
+        return result.x[sy] / scale, {**certificate, "qp_iterations": result.info.iter,
                                     "qp_status": result.info.status,
                                     "qp_seconds": result.info.run_time,
                                     "qp_primal_residual": result.info.prim_res,
