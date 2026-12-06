@@ -184,9 +184,20 @@ normalization, not a newly imposed aperture or manufacturing constraint.
 singlet and generated aspheric Double-Gauss and Tessar variants. The singlet
 uses its existing asphere; the latter variants allow shape changes on their
 first and last curved surfaces. All three retain the original glass, fields,
-wavelengths, focal target and spacing penalties. These are extensions of known
+wavelengths and spacing penalties, with their nominal physical focal target.
+These are extensions of known
 prescriptions, not three previously unseen lens topologies. Reference radii are
 the largest nominal sampled ray heights over all fields and wavelengths.
+
+These new tasks explicitly select `focal_definition: "vertex_curvature"`.
+The bundled singlet has a fixed nonzero quadratic sag coefficient `a2`.
+Its actual vertex curvature is `1/R + 2*a2`; Optiland's built-in paraxial
+calculation uses `1/R`. The new model propagates `(height, n*angle)` through
+each actual vertex curvature and computes image-space focal length as
+`-n_out / ABCD[1,0]`. Small actual rays independently verify this value.
+Conic and powers four and above do not alter the vertex curvature. The older
+published tasks retain their explicitly identified engine focal convention;
+their numerical results are not retroactively reinterpreted.
 
 The new tasks use twelve pupil rings. A denser twenty-four-ring integration
 evaluates the final lens afterward, with its own calls and time recorded in

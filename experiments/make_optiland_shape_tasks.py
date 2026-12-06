@@ -36,7 +36,7 @@ def main():
     for family,sample in [('aspheric_singlet','AsphericSinglet'),
                           ('aspheric_double_gauss','DoubleGauss'),('aspheric_tessar','TessarLens')]:
         task={'family':family,'sample':sample,'variables':'curvature_and_spacing',
-              'pupil_rings':12,'verification_pupil_rings':24,
+              'pupil_rings':12,'verification_pupil_rings':24,'focal_definition':'vertex_curvature',
               'focal_weight':1.,'spacing_weight':1.,
               'spacing_lower_fraction':.2,'spacing_upper_fraction':3.}
         task['surface_parameters']=shape_definition(task)

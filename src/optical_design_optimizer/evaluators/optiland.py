@@ -48,7 +48,14 @@ class OptilandResidualEvaluator:
         self._work = EvaluationWork()
         self.failures = 0
         self.last_x = self.last_residual = None
-        self._focal_reference = self._scalar(self.lens.paraxial.f2())
+        self.focal_definition = task.get('focal_definition', 'engine')
+        if self.focal_definition not in {'engine', 'vertex_curvature'}:
+            raise ValueError('focal_definition must be engine or vertex_curvature')
+        primary_wave = self.lens.wavelengths.primary_wavelength.value
+        self._paraxial_indices = [self._scalar(self.lens.surfaces[1].material_pre.n(primary_wave))]
+        self._paraxial_indices += [self._scalar(s.material_post.n(primary_wave))
+                                  for s in list(self.lens.surfaces)[1:-1]]
+        self._focal_reference = self._scalar(self._focal_length())
         self.length = abs(self._focal_reference)
         if not np.isfinite(self.length) or self.length == 0:
             raise ValueError("The current problem requires finite nonzero focal length")
@@ -150,6 +157,22 @@ class OptilandResidualEvaluator:
 
     def _scalar(self, value):
         return float(np.asarray(self.be.to_numpy(value)).reshape(-1)[0])
+
+    def _focal_length(self):
+        if self.focal_definition == 'engine':
+            return self.lens.paraxial.f2()
+        # Propagate the first ABCD column for state (height, n*angle).
+        # An even sag a2*r**2 contributes 2*a2 to vertex curvature.
+        height, reduced_angle = 1., 0.
+        for i, surface in enumerate(list(self.lens.surfaces)[1:-1], start=1):
+            geometry = surface.geometry
+            curvature = 1./geometry.radius
+            if type(geometry).__name__ == 'EvenAsphere' and geometry.coefficients:
+                curvature = curvature + 2.*geometry.coefficients[0]
+            before, after = self._paraxial_indices[i-1:i+1]
+            reduced_angle = reduced_angle - (after-before)*curvature*height
+            height = height + self.lens.surfaces.get_thickness(i)/after*reduced_angle
+        return -self._paraxial_indices[-1]/reduced_angle
 
     def _prepare_shape_parameters(self, definitions):
         """Add only explicitly selected conics and even sag coefficients.
@@ -259,7 +282,7 @@ class OptilandResidualEvaluator:
         cy=be.reshape(be.sum(be.sum(ys*weights,axis=0),axis=1),(1,len(self._fields),1))
         rx=be.ravel((xs-cx)*self._image_weights/self.length)
         ry=be.ravel((ys-cy)*self._image_weights/self.length)
-        focal=be.reshape((self.lens.paraxial.f2()-self._focal_reference)*self.focal_weight/self.length,(1,))
+        focal=be.reshape((self._focal_length()-self._focal_reference)*self.focal_weight/self.length,(1,))
         targets=[focal]
         if self.magnification_target is not None:
             magnification=(self.lens.paraxial.magnification()-self.magnification_target)
@@ -371,6 +394,7 @@ class OptilandResidualEvaluator:
         return {"engine":"Optiland","version":self.engine_version,"task":self.task,
                 "variables":self.variables,"nominal":self.nominal.tolist(),"initial_x":self.x0.tolist(),
                 "physical_scales":self.step_scale.tolist(),"focal_target":self._focal_reference,
+                "focal_definition":self.focal_definition,
                 "length_unit":"mm","field_coordinates":self._fields.tolist(),"wavelengths_um":self._waves,
                 "pupil_coordinates":self._pupil.tolist(),"field_weights":self._field_weights.tolist(),
                 "wavelength_weights":self._wave_weights.tolist(),
