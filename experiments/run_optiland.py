@@ -35,9 +35,15 @@ def main():
     parser.add_argument('--device',choices=['cpu','cuda'])
     parser.add_argument('--evaluations',type=int,default=1500)
     parser.add_argument('--seconds',type=float)
+    parser.add_argument('--nonmonotone-memory',type=float,default=0.,
+                        help='Reference-merit averaging weight in [0,1); zero retains the monotone control')
     args=parser.parse_args()
     if args.evaluations < 1:
         parser.error('--evaluations must be positive')
+    if not 0 <= args.nonmonotone_memory < 1:
+        parser.error('--nonmonotone-memory must lie in [0,1)')
+    if args.nonmonotone_memory and args.method != 'structured':
+        parser.error('Reference-merit motion currently applies to the structured method')
     if args.observable_motion != 'none' and (args.coordinates != 'physical' or args.method != 'structured'):
         parser.error('Soft-observable motion currently compares physical structured methods')
     args.output.mkdir(parents=True,exist_ok=False)
@@ -112,7 +118,11 @@ def main():
     def native_record(record):
         if geometry is None:
             return record
-        return {**record,'coordinate_x':record['x'],'x':native_point(record['x']).tolist()}
+        mapped={**record,'coordinate_x':record['x'],'x':native_point(record['x']).tolist()}
+        if 'best_x' in record:
+            mapped.update(best_coordinate_x=record['best_x'],
+                          best_x=native_point(record['best_x']).tolist())
+        return mapped
 
     if args.derivative=='fd':
         difference=FiniteDifferenceLeastSquares(numerical,
@@ -163,11 +173,13 @@ def main():
             np.testing.assert_allclose(penalties.residual(numerical_x0,initial),
                                        initial[penalties.indices],rtol=1e-13,atol=1e-15)
             def callback(record):
-                accepted.update(x=native_point(record['x']),mf=record['accepted_mf'])
+                accepted.update(x=native_point(record.get('best_x',record['x'])),
+                                mf=record.get('best_mf',record['accepted_mf']))
                 save_record(native_record(record))
             solution=solve(difference,numerical_x0,[],Options(
                 iterations=100000,evaluations=args.evaluations,damping=.001,
-                jacobian_policy='secant',half_step_trial=True,seconds=args.seconds),
+                jacobian_policy='secant',half_step_trial=True,seconds=args.seconds,
+                nonmonotone_memory=args.nonmonotone_memory),
                 callback=callback,penalties=penalties,observables=observables,
                 retract_observables=args.observable_motion in {'retract','retract-affine'})
             accepted.update(x=native_point(solution['x']),mf=solution['mf'])
@@ -234,6 +246,10 @@ def main():
     repository=Path(__file__).resolve().parents[1]
     source=subprocess.run(['git','rev-parse','HEAD'],cwd=repository,text=True,capture_output=True)
     result={'status':status,'method':args.method,'engine':'Optiland','engine_version':evaluator.engine_version,
+            'nonmonotone_memory':args.nonmonotone_memory,
+            'returned_state':'best_accepted_incumbent' if args.nonmonotone_memory else 'last_accepted_state',
+            'terminal_state':({'x':trajectory[-1]['x'],'mf':trajectory[-1]['accepted_mf']}
+                              if args.nonmonotone_memory and trajectory else None),
             'observable_motion':args.observable_motion,
             'observable_work':({'paraxial_calls':observables.calls,'paraxial_seconds':observables.seconds,
                                 'trial_requests':observables.trial_requests,

@@ -162,6 +162,7 @@ class Options:
     residual_curvature: bool = False
     primitive_curvature: bool = False
     half_step_trial: bool = False
+    nonmonotone_memory: float = 0.0
 
 
 def solve(evaluator, x0, equality_indices, options=None, callback=None, penalties=None,
@@ -171,6 +172,10 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         raise ValueError("jacobian_policy must be exact or secant")
     if o.seconds is not None and o.seconds <= 0:
         raise ValueError("seconds must be positive")
+    if not 0 <= o.nonmonotone_memory < 1:
+        raise ValueError("nonmonotone_memory must lie in [0, 1)")
+    if o.nonmonotone_memory and (len(equality_indices) or o.residual_curvature or o.primitive_curvature):
+        raise NotImplementedError("Reference-merit motion currently compares ordinary/composite least squares without equality retraction or curvature corrections")
     if retract_observables and observables is None:
         raise ValueError("Soft-observable motion requires its value and derivative model")
     if observables is not None and (len(equality_indices) or o.primitive_curvature or o.residual_curvature):
@@ -212,6 +217,12 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
     def can_evaluate():
         return (evaluator.work.residual_evaluations-work0.residual_evaluations < o.evaluations
                 and (o.seconds is None or perf_counter()-started < o.seconds))
+    if o.nonmonotone_memory:
+        reference_cost = 0.5 * float(r[obj] @ r[obj])
+        reference_weight = 1.0
+        best_cost = reference_cost
+        best_x, best_r = x.copy(), r.copy()
+        best_iteration = -1
     damping = o.damping
     history = []
     status = "iteration_limit"
@@ -352,6 +363,10 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             actual = cost-trial_cost + float(multiplier @ (r[eq]-trial_r[eq]))
             ratio = actual/predicted if predicted > 0 else -np.inf
             accepted = bool(feasible and actual > 0 and ratio > 1e-4)
+            if o.nonmonotone_memory:
+                reference_actual = reference_cost-trial_cost
+                reference_ratio = reference_actual/predicted if predicted > 0 else -np.inf
+                accepted = bool(feasible and reference_actual > 0 and reference_ratio > 1e-4)
             half_info = None
             shortened = False
             if o.half_step_trial and not accepted and can_evaluate():
@@ -381,12 +396,22 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                         half_actual = cost-.5*float(half_r[obj]@half_r[obj])
                         half_ratio = half_actual/half_predicted if half_predicted > 0 else -np.inf
                         shortened = bool(half_actual > 0 and half_ratio > 1e-4)
+                        if o.nonmonotone_memory:
+                            half_reference_actual = reference_cost-.5*float(half_r[obj]@half_r[obj])
+                            half_reference_ratio = (half_reference_actual/half_predicted
+                                                    if half_predicted > 0 else -np.inf)
+                            shortened = bool(half_reference_actual > 0 and half_reference_ratio > 1e-4)
+                            half_info.update(reference_reduction=half_reference_actual,
+                                             reference_ratio=float(half_reference_ratio)
+                                             if np.isfinite(half_reference_ratio) else None)
                         half_info.update(accepted=shortened, mf=merit(half_r),
                                          actual_reduction=half_actual, predicted_reduction=half_predicted,
                                          ratio=float(half_ratio) if np.isfinite(half_ratio) else None)
                         if shortened:
                             trial_x, trial_r, linear = half_x, half_r, half_linear
                             actual, predicted, ratio = half_actual, half_predicted, half_ratio
+                            if o.nonmonotone_memory:
+                                reference_actual, reference_ratio = half_reference_actual, half_reference_ratio
                             model_step = half_model_step
                             accepted = True
         record = {"iteration": iteration, "mf": merit(r), "jacobian_fresh": fresh,
@@ -412,6 +437,12 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         if observable_info is not None:
             record["soft_observable"] = observable_info
             record["tangent_step"] = model_step.tolist()
+        if o.nonmonotone_memory:
+            record.update(reference_cost=reference_cost, reference_weight=reference_weight)
+            if evaluation_failure is None:
+                record.update(reference_reduction=reference_actual,
+                              reference_ratio=float(reference_ratio) if np.isfinite(reference_ratio) else None,
+                              uphill_accepted=bool(accepted and actual < 0))
         if not accepted and evaluation_failure is None:
             model_cost_error = 0.5*(trial_r[obj]**2-linear**2)
             indices = np.flatnonzero(obj)
@@ -423,7 +454,12 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
         # A useful shorter point does not establish that a reused derivative
         # model is accurate. Preserve the original full-failure refresh rule,
         # but rebuild at the accepted point rather than discarding its descent.
-        refresh = bool(shortened and not fresh)
+        # Reference slack can permit motion despite poor local prediction.
+        # It does not certify the model: retain the ordinary rejection response
+        # for damping and derivative refresh, now at the accepted new point.
+        poor_model_motion = bool(o.nonmonotone_memory and accepted
+                                 and not (actual > 0 and ratio > 1e-4))
+        refresh = bool((shortened or poor_model_motion) and not fresh)
         if curvature is not None and evaluation_failure is None:
             weights = curvature_weights(x, r, obj, eq, multiplier, penalties)
             target = 2 * float(weights @ (trial_r-r-J @ (trial_x-x)))
@@ -433,7 +469,15 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             displacement = trial_x-x
             residual_change = trial_r-r
             x, r = trial_x, trial_r
-            if shortened:
+            if o.nonmonotone_memory:
+                accepted_cost = .5*float(r[obj]@r[obj])
+                reference_weight = o.nonmonotone_memory*reference_weight+1.
+                reference_cost += (accepted_cost-reference_cost)/reference_weight
+                if accepted_cost < best_cost:
+                    best_cost = accepted_cost
+                    best_x, best_r = x.copy(), r.copy()
+                    best_iteration = iteration
+            if shortened or poor_model_motion:
                 # The original full step failed. Preserve its contraction
                 # signal even though the shorter point is accepted.
                 damping = damping*4 if damping > 0 else 1e-3*float(np.linalg.norm(tangent, 2))**2
@@ -456,6 +500,10 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
                 damping = damping*4 if damping > 0 else 1e-3*float(np.linalg.norm(tangent, 2))**2
         record["accepted_mf"] = merit(r)
         record["x"] = x.tolist()
+        if o.nonmonotone_memory:
+            record.update(reference_cost_next=reference_cost, best_mf=merit(best_r),
+                          best_x=best_x.tolist(), best_iteration=best_iteration,
+                          poor_model_motion=poor_model_motion)
         history.append(record)
         if callback is not None:
             callback(record)
@@ -480,7 +528,12 @@ def solve(evaluator, x0, equality_indices, options=None, callback=None, penaltie
             jacobian_seconds = perf_counter()-jacobian_started
             fresh = True
     from dataclasses import asdict
-    return {"x": x.tolist(), "residual": r.tolist(), "mf": merit(r),
+    terminal = {}
+    if o.nonmonotone_memory:
+        terminal = {"terminal_x": x.tolist(), "terminal_mf": merit(r),
+                    "best_iteration": best_iteration, "reference_cost": reference_cost}
+        x, r = best_x, best_r
+    return {"x": x.tolist(), "residual": r.tolist(), "mf": merit(r), **terminal,
             "constraint_inf": float(np.max(np.abs(r[eq]))) if eq.size else 0.0,
             "status": status, "iterations": len(history), "history": history,
             "initial_scale": initial_scale.tolist() if initial_scale is not None else None,

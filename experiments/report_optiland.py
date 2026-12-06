@@ -14,11 +14,12 @@ RELATIVE_TIE = 1e-6
 def method_name(result):
     if result["method"] == "trf":
         return "trf_fd"
+    suffix = "_nonmonotone" if result.get("nonmonotone_memory", 0.) else ""
     if result.get("coordinates", "physical") == "focal":
-        return "structured_focal_fd"
+        return "structured_focal_fd"+suffix
     if result["task"].get("backend") == "hybrid":
-        return "structured_hybrid_ad"
-    return "structured_fd"
+        return "structured_hybrid_ad"+suffix
+    return "structured_fd"+suffix
 
 
 def terminal_failure(result):
@@ -50,16 +51,18 @@ def select_state(result, trajectory, evaluations, cutoff):
     for row in trajectory:
         if row["elapsed_seconds"] > cutoff:
             continue
-        candidates = [trial for trial in by_point[tuple(row["x"])]
+        point = row.get("best_x", row["x"])
+        merit = row.get("best_mf", row["accepted_mf"])
+        candidates = [trial for trial in by_point[tuple(point)]
                       if trial["calls"] <= row["residual_evaluations"]]
         if not candidates:
             raise ValueError("Accepted state has no recorded optical evaluation")
         trial = candidates[-1]
         if trial["seconds"] > cutoff:
             continue
-        if abs(trial["mf"]-row["accepted_mf"]) > 1e-10*max(abs(trial["mf"]),1e-300):
+        if abs(trial["mf"]-merit) > 1e-10*max(abs(trial["mf"]),1e-300):
             raise ValueError("Accepted merit differs from the corresponding optical evaluation")
-        selected = {"mf": row["accepted_mf"], "x": row["x"],
+        selected = {"mf": merit, "x": point,
                     "solver_seconds": row["elapsed_seconds"],
                     "evaluation_seconds": trial["seconds"],
                     "calls": row["residual_evaluations"],
